@@ -964,6 +964,7 @@ function nextCase() {
 function loadCase() {
   rooms.forEach((r,i) => { r.clue = cur.clues[i]; r.img = i === 3 ? cur.img : null; });
   { const th = FLOOR_THEMES[floorNo() - 1]; rooms.forEach(r => { r.palette = th.slice(); }); }
+  shuffleLetters();
   const pat = [cur.word+"(?:s|es)?", ...(cur.extra || [])].join("|");
   hlRe = new RegExp("\\b("+pat+")\\b", "gi");
   const tpat = [...cur.word.split(" ").map(w => w+"(?:s|es)?"), ...(cur.extra || [])].join("|");
@@ -2182,6 +2183,24 @@ function drawIntro() {
   const fa = t < 0.5 ? 1 - t / 0.5 : (t > INTRO_LEN - 1 ? t - (INTRO_LEN - 1) : 0);
   if (fa > 0) { ctx.fillStyle = "rgba(0,0,0," + Math.min(1, fa).toFixed(3) + ")"; ctx.fillRect(0, 0, W, H); }
   if (t > 1) { ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.font = '9px "Press Start 2P"'; ctx.textAlign = "right"; ctx.fillText("TAP TO SKIP", W - 14, H - 14); ctx.textAlign = "left"; }
+}
+
+
+/* ================= Hidden letters: every floor the four letters hide in new places ================= */
+const LETTER_SPOTS = [   // [x, y, description] inside the room, in design size (450 x 285)
+  [[175,235,"under the bed"],[345,225,"behind the wardrobe"],[60,160,"behind the plant"],[60,225,"inside the box"],[300,205,"under the nightstand"],[110,205,"between the books"]],
+  [[360,185,"inside the drawer"],[90,215,"under the desk"],[255,175,"behind the bookshelf"],[125,155,"beside the lamp"],[395,240,"inside the box"],[200,240,"under the bed"]],
+  [[55,130,"behind the curtain"],[215,245,"under the coffee table"],[350,165,"behind the plant"],[75,240,"inside the box"],[200,180,"under the sofa cushion"],[335,95,"behind the picture frame"]],
+  [[300,165,"beside the picture frame"],[75,175,"inside the cabinet"],[125,135,"beside the candles"],[165,245,"under the chair"],[375,245,"behind the doll"],[345,200,"under the books"]]
+];
+const letterPick = [-1, -1, -1, -1];
+function shuffleLetters() {
+  rooms.forEach((r, i) => {
+    const list = LETTER_SPOTS[i]; let k;
+    do { k = Math.floor(Math.random() * list.length); } while (k === letterPick[i] && list.length > 1);
+    letterPick[i] = k; ROOM_BASE[i] = {lx: list[k][0], ly: list[k][1]}; r.letter.place = list[k][2];
+  });
+  layoutRooms();
 }
 
 /* ---------------- PIXEL ART ---------------- */
