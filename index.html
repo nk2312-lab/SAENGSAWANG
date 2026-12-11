@@ -335,6 +335,59 @@ html.touch #touchPad { flex: none; margin: 0; padding: 4px 22px 10px; }
   #letterBody img { max-height: calc(100dvh - 120px) !important; }
 }
 
+/* ===== Detective notebook (replaces the report to the police) ===== */
+.nb-card {
+  --nbl: 26px;
+  background-color: #f6efd6 !important;
+  background-image:
+    linear-gradient(to right, transparent 44px, rgba(205,70,70,.65) 44px, rgba(205,70,70,.65) 46px, transparent 46px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--nbl) - 1px), rgba(70,110,170,.38) calc(var(--nbl) - 1px), rgba(70,110,170,.38) var(--nbl)),
+    radial-gradient(circle at 20px 30px, #2a2536 0, #2a2536 6px, transparent 7px);
+  background-size: 100% 100%, 100% 100%, 40px 130px;
+  background-repeat: no-repeat, no-repeat, repeat-y;
+  background-position: 0 0, 0 12px, 0 0;
+  background-attachment: local;
+  border: 4px solid #7a5a32 !important;
+  color: #2b2a33;
+  padding: 14px 16px 14px 60px !important;
+  font-family: 'Segoe Print','Bradley Hand','Comic Sans MS','Kanit',cursive;
+}
+.nb-head { display:flex; justify-content:space-between; align-items:center; gap:8px; font-family:'Press Start 2P',monospace; font-size:9px; color:#8a2f2f; line-height:var(--nbl); }
+.nb-title { font-size:15px; line-height:var(--nbl); font-weight:700; color:#33405f; }
+.nb-clues { margin:0; }
+.nb-line { font-size:14px; line-height:var(--nbl); color:#22222c; animation:nbIn .55s both; }
+.nb-line b { color:#b3261e; margin-right:4px; }
+.nb-line img { vertical-align:top; display:inline-block; }
+.nb-line .hl-role { box-shadow:none; background:#ffe36e; color:#22222c; border-radius:2px; }
+@keyframes nbIn { from { opacity:0; transform:translateX(-10px); } to { opacity:1; transform:none; } }
+.nb-q { font-family:'Press Start 2P',monospace; font-size:11px; line-height:var(--nbl); color:#1d1b2b; margin:var(--nbl) 0 0; }
+.nb-hint { font-size:12px; line-height:var(--nbl); color:#5b5666; margin:0; }
+.nb-msg { font-size:12px; line-height:var(--nbl); color:#b3261e; min-height:var(--nbl); margin:0; font-weight:700; }
+.nb-card .choice { background:rgba(255,252,236,.92); border:2px solid #7a5a32; color:#2b2a33; border-radius:10px; font-family:inherit; }
+.nb-card .choice:hover { background:#fff3c4; border-color:#b3261e; }
+.nb-card .choice .pixel { color:#a33 !important; }
+.nb-close { display:block; width:100%; margin-top:8px; font-size:12px; color:#6b5a45; text-decoration:underline; line-height:var(--nbl); }
+@media (orientation: landscape) and (max-height: 520px) {
+  #meetingModal .nb-card { --nbl: 21px; padding: 8px 12px 8px 50px !important; }
+  #meetingModal .nb-line, #meetingModal .nb-title { font-size: 12px; }
+  #meetingModal .nb-q { font-size: 9px; margin-top: 8px; }
+  #meetingModal .nb-card .choice { padding: 6px 10px !important; }
+}
+
+/* ===== Elevator transition ===== */
+#elevOverlay { position:fixed; inset:0; z-index:90; overflow:hidden; }
+.ev-door { position:absolute; top:0; bottom:0; width:50.6%; background:linear-gradient(90deg,#5d626c,#c9ced6 40%,#8a8f98 56%,#555a64); border:4px solid #3d414a; transition:transform .8s steps(8); }
+.ev-door.l { left:0; transform:translateX(-101%); }
+.ev-door.r { right:0; transform:translateX(101%); }
+#elevOverlay.closed .ev-door { transform:none; }
+.ev-panel { position:absolute; left:50%; top:8%; transform:translateX(-50%); background:#0d0b12; border:4px solid #3d414a; padding:12px 22px; text-align:center; font-family:'Press Start 2P',monospace; opacity:0; transition:opacity .2s; }
+#elevOverlay.closed .ev-panel { opacity:1; }
+.ev-arrow { width:0; height:0; margin:0 auto; border-left:10px solid transparent; border-right:10px solid transparent; border-bottom:16px solid #ff6a4a; animation:evBlink .5s steps(2) infinite; }
+@keyframes evBlink { 50% { opacity:.25; } }
+#evFloor { font-size:30px; margin-top:8px; color:#ff6a4a; }
+.ev-lbl { position:absolute; left:0; right:0; bottom:9%; text-align:center; font-family:'Press Start 2P',monospace; font-size:11px; color:#2d313a; opacity:0; transition:opacity .3s; }
+#elevOverlay.closed .ev-lbl { opacity:1; }
+
 /* ===== Mission bar: centred banner above the game on tablets / notebooks, auto pop-up pill on phones only ===== */
 #missionBar { flex: none; width: fit-content; max-width: min(94vw, 960px); margin: 0 auto; padding: 4px 14px; text-align: center; background: #282332; border: 2px solid #67596f; border-radius: 8px; }
 #caseChip { font-size: 9px; color: #d9b0b8; line-height: 1.4; }
@@ -608,49 +661,26 @@ RETURN TO ROOM
 </div>
 </div>
 
-<!-- Spirit Meeting Modal -->
+<!-- Detective notebook: the four letters are copied into it, then the case is solved -->
 <div id="meetingModal" class="modal hidden">
-<div class="modal-card rounded-2xl p-4 sm:p-5 border-[#9d5961]" style="background:#18151e;">
-<div class="text-center">
-<div class="pixel text-[9px] text-[#f0a69b]">REPORT TO THE POLICE</div>
-<div class="text-[10px] text-[#a99eaa] mt-2">Check your notes. What does the evidence say?</div>
+<div class="modal-card nb-card rounded-2xl">
+<div class="nb-head"><span>DETECTIVE'S NOTEBOOK</span><span id="nbFloor">FLOOR 1</span></div>
+<div class="nb-title">Clues from the 4 letters</div>
+<div id="meetingClues" class="nb-clues"></div>
+<h2 class="nb-q">What does "<span id="qWord"></span>" mean?</h2>
+<p class="nb-hint">Connect the clues, then circle the best answer.</p>
+<p id="answerMsg" class="nb-msg"></p>
+<div class="grid sm:grid-cols-2 gap-2 mt-2">
+<button class="choice rounded-xl p-3 text-left text-xs" onclick="chooseAnswer(0)"><span class="pixel text-[8px]">A</span><br><span id="opt0"></span></button>
+<button class="choice rounded-xl p-3 text-left text-xs" onclick="chooseAnswer(1)"><span class="pixel text-[8px]">B</span><br><span id="opt1"></span></button>
+<button class="choice rounded-xl p-3 text-left text-xs" onclick="chooseAnswer(2)"><span class="pixel text-[8px]">C</span><br><span id="opt2"></span></button>
+<button class="choice rounded-xl p-3 text-left text-xs" onclick="chooseAnswer(3)"><span class="pixel text-[8px]">D</span><br><span id="opt3"></span></button>
 </div>
-
-
-<h2 class="pixel text-[11px] sm:text-sm text-[#f2d58b] text-center mt-4">
-WHAT DOES "<span id="qWord"></span>" MEAN?
-</h2>
-<p class="text-xs text-[#bcb3c3] text-center mt-2">
-Use the four clues and your background knowledge.
-</p>
-
-<div id="meetingClues" class="mt-3 space-y-1 text-[11px] text-[#cfc4d0]"></div>
-<p id="answerMsg" class="text-xs text-center text-[#f0a69b] mt-3 min-h-[16px]"></p>
-
-<div class="grid sm:grid-cols-2 gap-2 mt-4">
-<button class="choice rounded-xl p-3 text-left text-xs" onclick="chooseAnswer(0)">
-<span class="pixel text-[8px] text-[#e7c76a]">A</span><br>
-<span id="opt0"></span>
-</button>
-<button class="choice rounded-xl p-3 text-left text-xs" onclick="chooseAnswer(1)">
-<span class="pixel text-[8px] text-[#e7c76a]">B</span><br>
-<span id="opt1"></span>
-</button>
-<button class="choice rounded-xl p-3 text-left text-xs" onclick="chooseAnswer(2)">
-<span class="pixel text-[8px] text-[#e7c76a]">C</span><br>
-<span id="opt2"></span>
-</button>
-<button class="choice rounded-xl p-3 text-left text-xs" onclick="chooseAnswer(3)">
-<span class="pixel text-[8px] text-[#e7c76a]">D</span><br>
-<span id="opt3"></span>
-</button>
-</div>
-
-<button onclick="closeMeeting()" class="w-full mt-4 text-xs text-[#aaa1b0] underline">
-Back to the lobby
-</button>
+<button onclick="closeMeeting()" class="nb-close">Close notebook</button>
 </div>
 </div>
+
+<div id="elevOverlay" class="hidden"><div class="ev-door l"></div><div class="ev-door r"></div><div class="ev-panel"><div class="ev-arrow"></div><div id="evFloor">1</div></div><div class="ev-lbl">GOING UP...</div></div>
 
 <div id="reviewModal" class="modal hidden"><div class="modal-card rounded-2xl p-4">
 <div class="flex justify-between items-center pixel text-[8px] text-[#e7c76a]"><span id="rvLevel">LEVEL 1 · CASE FILE REVIEW</span><span id="rvProg"></span></div>
@@ -886,7 +916,7 @@ clue: "Gigg Suwajanee is known for her roles in Thai television dramas.", img: R
 const missions = [
   "Meet the staff at the service desk.",
   "Take the stairs on the right. Find the hidden letter in each room.",
-  "All letters found! Go down to the lobby ({PAD}) and report to the police officer.",
+  "All four letters found! Your notebook is ready. Choose the right meaning.",
   "Case closed!"
 ];
 const speakers = {
@@ -906,12 +936,15 @@ function openMission(on, auto) {            // phones: the mission bar slides in
   clearTimeout(missionTimer);
   if (on && document.documentElement.classList.contains("phone")) missionTimer = setTimeout(() => openMission(false), 6500);
 }
-const caseLabel = () => `CASE ${caseNo}/${runTotal} ${cur ? cur.word.toUpperCase() + "(" + cur.pos + ")" : ""}`;
+const caseLabel = () => `FLOOR ${caseNo}/${runTotal} ${cur ? cur.word.toUpperCase() + "(" + cur.pos + ")" : ""}`;
 function setStage(n) {
   stage = n;
   $("caseChip").textContent = caseLabel();
   $("phoneCase").textContent = caseLabel();
-  $("missionText").innerHTML = missions[n].replace("{PAD}", '<span class="padIco">↓</span>');
+  let mt = missions[n];
+  if (n === 1 && caseNo > 1) mt = "Find the hidden letter in each of the 4 rooms on this floor.";
+  if (n === 3 && queue.length) mt = "Case closed! Take the elevator up to the next floor.";
+  $("missionText").innerHTML = mt;
   openMission(true, true);
 }
 function shuffle(a) {
@@ -929,6 +962,7 @@ function nextCase() {
 }
 function loadCase() {
   rooms.forEach((r,i) => { r.clue = cur.clues[i]; r.img = i === 3 ? cur.img : null; });
+  { const th = FLOOR_THEMES[floorNo() - 1]; rooms.forEach(r => { r.palette = th.slice(); }); }
   const pat = [cur.word+"(?:s|es)?", ...(cur.extra || [])].join("|");
   hlRe = new RegExp("\\b("+pat+")\\b", "gi");
   const tpat = [...cur.word.split(" ").map(w => w+"(?:s|es)?"), ...(cur.extra || [])].join("|");
@@ -943,24 +977,52 @@ function updateHud() {
   $("score").textContent = score;
   $("foundCount").textContent = found.filter(Boolean).length;
 }
-const anyModal = () => ["letterModal","meetingModal","endModal","reviewModal"].some(id => !$(id).classList.contains("hidden"));
+const anyModal = () => ["letterModal","meetingModal","endModal","reviewModal","elevOverlay"].some(id => !$(id).classList.contains("hidden"));
 
+let caseSolved = false;
 function beginCase() {
-  found = [false,false,false,false]; allDone = false;
-  scene = "lobby"; dialogue = null; active = null; applyCanvasMode();
-  player.x = LB.cx; player.y = LB.vh + 20; player.dx = player.dy = 0;
+  found = [false,false,false,false]; allDone = false; caseSolved = false;
+  dialogue = null; active = null; auto = null; player.dx = player.dy = 0;
   ["letterModal","meetingModal","endModal"].forEach(hide);
-  updateHud(); setStage(0);
+  updateHud();
+  if (caseNo === 1) startIntro(); else enterFloor();
+}
+function beginLobby() {                                  // floor 1 only: walk into the lobby and talk to the staff
+  scene = "lobby"; dialogue = null; active = null; auto = null; applyCanvasMode();
+  player.x = LB.cx; player.y = LB.vh + 20; player.dx = player.dy = 0;
+  setStage(0);
   walkTo(LB.cx, LB.deskY + 80, () => say([
     {who:"detective", side:"left", text:"Good evening! I am a detective. I have a case to solve."},
     {who:"detective", side:"left", text:`Excuse me. What is the meaning of "${cur.word}"?`},
     {who:"staff", text:"Hmm... I cannot tell you the answer myself."},
+    {who:"staff", text:"The tower has ten floors. Every floor holds one case."},
     {who:"staff", text:"Go and search Rooms 1, 2, 3 and 4. Each room has a hidden letter with a clue!"},
     {who:"detective", side:"left", text:"Understood! I will search every room."}
   ], () => setStage(1)));
 }
+function enterFloor() {                                  // floors 2+: the elevator doors open straight onto the new floor
+  scene = "rooms"; dialogue = null; active = null; auto = null; applyCanvasMode(); goScene("rooms");
+  setStage(1);
+  say([{who:"detective", text:`Floor ${caseNo}. Let me search these four rooms for hidden letters.`}]);
+}
+function useElevator() {
+  const n = found.filter(Boolean).length;
+  if (n < 4) say([{who:"detective", text:`The elevator will not move until this floor's case is solved. Letters found: ${n}/4.`}]);
+  else say([{who:"detective", text:"Let me read my notebook again."}], openMeeting);
+}
+function elevatorAnim(from, to, mid) {
+  const ov = $("elevOverlay"); $("evFloor").textContent = from;
+  ov.classList.remove("closed"); show("elevOverlay");
+  requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("closed")));
+  setTimeout(() => { $("evFloor").textContent = to; }, 1500);
+  setTimeout(mid, 2300);
+  setTimeout(() => ov.classList.remove("closed"), 2500);
+  setTimeout(() => hide("elevOverlay"), 3500);
+}
+function rideElevator() { hide("endModal"); const from = caseNo; elevatorAnim(from, from + 1, nextCase); }
 
 function doAction() {
+  if (scene === "intro") { finishIntro(); return; }
   if (anyModal()) return;
   if (dialogue) advance();
   else if (!auto && active) active.act();
@@ -1596,26 +1658,18 @@ function goScene(sc) {
 
 function talkStaff() {
   const n = found.filter(Boolean).length;
-  if (n === 4) say([{who:"staff", text:"You found all four letters? Great! Tell the police officer."}]);
+  if (n === 4) say([{who:"staff", text:"You found all four letters? Great! Use the elevator and solve the case."}]);
   else say([{who:"staff", text:`Rooms 1, 2, 3 and 4 have the hidden letters. You have found ${n} of 4.`}]);
 }
 function talkPolice() {
-  if (!found.every(Boolean)) {
-    say([{who:"police", text:"Detective, come back when you have all four clues."}]);
-    return;
-  }
-  say([
-    {who:"police", text:"Detective! Did you solve the case?"},
-    {who:"detective", text:"Yes, officer. I have read all four clues."},
-    {who:"police", text:`Good. So... what is the meaning of "${cur.word}"?`}
-  ], openMeeting);
+  say([{who:"police", text:"Detective, the rooms are up the stairs on the right. Good luck!"}]);
 }
 
 function interactables() {
-  if (scene === "title" || scene === "level2") return [];
+  if (scene === "title" || scene === "level2" || scene === "intro") return [];
   if (scene === "rooms") {
     const a = rooms.map((r,i) => ({x:r.letter.x, y:r.letter.y, click:27, near:56, label:"CLICK", act:() => openLetter(i)}));
-    a.push({x:ROOM_GEO.cx, y:ROOM_GEO.cy, click:28, near:50, label:"LOBBY", act:() => goScene("lobby")});
+    a.push({x:ROOM_GEO.cx, y:ROOM_GEO.cy, click:30, near:56, label:"ELEVATOR", act:useElevator});
     return a;
   }
   return [
@@ -1637,6 +1691,7 @@ function keyDown(e) {
   }
   if (isActKey(e)) {
     e.preventDefault();
+    if (scene === "intro") { if (!e.repeat) finishIntro(); return; }
     if (e.repeat || anyModal()) return;
     if (dialogue) advance();
     else if (!auto && active) active.act();
@@ -1653,6 +1708,7 @@ function canvasClick(e) {
     titleClick((e.clientX - rc.left) * canvas.width / rc.width, (e.clientY - rc.top) * canvas.height / rc.height);
     return;
   }
+  if (scene === "intro") { finishIntro(); return; }
   if (dialogue) { advance(); return; }
   if (auto) return;
   const rect = canvas.getBoundingClientRect();
@@ -1843,11 +1899,15 @@ function closeLetter() {
   hide("letterModal");
   if (found.every(Boolean) && !allDone) {
     allDone = true; setStage(2);
-    say([{who:"detective", text:"That is all four letters! Now I must report to the police in the lobby."}]);
+    say([
+      {who:"detective", text:"That is all four letters!"},
+      {who:"detective", text:"Let me take out my notebook and write the clues down."}
+    ], openMeeting);
   }
 }
 function openMeeting() {
-  $("meetingClues").innerHTML = rooms.map(r => `<div class="bg-[#121019] border border-[#51485b] rounded p-2">📜 ${r.img ? (scopeMode() ? scopeHTML(r.img, true) : `<img src="${r.img}" alt="Clue picture" style="max-height:200px;max-width:100%;margin:6px auto 0;border-radius:6px">`) : hl(r.clue)}</div>`).join("");
+  $("nbFloor").textContent = "FLOOR " + floorNo();
+  $("meetingClues").innerHTML = rooms.map((r,i) => `<div class="nb-line" style="animation-delay:${(i*0.45).toFixed(2)}s"><b>${i+1}.</b> ${r.img ? (scopeMode() ? scopeHTML(r.img, true) : `<img src="${r.img}" alt="Clue picture" style="max-height:200px;max-width:100%;margin:6px 0;border-radius:6px;border:2px solid #7a5a32">`) : hl(r.clue)}</div>`).join("");
   $("answerMsg").textContent = "";
   document.querySelectorAll("#meetingModal .choice").forEach(b => { b.disabled = false; b.style.opacity = ""; });
   show("meetingModal");
@@ -1864,7 +1924,7 @@ function chooseAnswer(i) {
     $("answerMsg").textContent = "Not yet! −50 points. Re-read your notes and connect the evidence.";
     return;
   }
-  score += 100; updateHud(); closeMeeting();
+  score += 100; updateHud(); closeMeeting(); caseSolved = true;
   if (!learned.includes(cur.word)) learned.push(cur.word);
   if (!caseWrong) missed1 = missed1.filter(w => w !== cur.word);      // answered cleanly: no longer a missed word
   const justCleared = !cleared1 && learnedCount() >= CASES.length;
@@ -1873,8 +1933,8 @@ function chooseAnswer(i) {
   writeSave();
   const meaning = cur.opts[cur.ans];
   say([
-    {who:"police", text:`Correct! "${cur.word}" means: ${meaning}.`},
-    {who:"detective", text:"Thank you, officer. Case closed!"}
+    {who:"detective", text:`That's it! "${cur.word}" means: ${meaning}.`},
+    {who:"detective", text:queue.length ? "Case closed! Time to take the elevator up." : "Case closed! That was the last floor."}
   ], () => {
     setStage(3);
     const lvlEnd = justCleared || !queue.length;
@@ -1882,10 +1942,10 @@ function chooseAnswer(i) {
     $("finalScore").textContent = score;
     $("endWord").textContent = cur.word;
     $("endMeaning").textContent = meaning;
-    $("endCase").textContent = justCleared ? "LEVEL 1 CLEARED! LEVEL 2 UNLOCKED!" : (queue.length ? `Case ${caseNo} of ${runTotal}` : "LEVEL 1 COMPLETE");
+    $("endCase").textContent = justCleared ? "LEVEL 1 CLEARED! LEVEL 2 UNLOCKED!" : (queue.length ? `Floor ${caseNo} cleared · ${runTotal - caseNo} to go` : "LEVEL 1 COMPLETE");
     const nMiss = CASES.filter(c => missed1.includes(c.word)).length;
     if (queue.length) {
-      $("endBtn").textContent = "NEXT CASE"; $("endBtn").onclick = nextCase; $("endMiss").classList.add("hidden"); $("endTitle").classList.add("hidden");
+      $("endBtn").textContent = "TAKE THE ELEVATOR UP"; $("endBtn").onclick = rideElevator; $("endMiss").classList.add("hidden"); $("endTitle").classList.add("hidden");
     } else {          // end of the level: START OVER, MISSED WORDS ONLY (n), BACK TO TITLE
       $("endBtn").textContent = "START OVER"; $("endBtn").onclick = () => { hide("endModal"); startLevel1("all"); };
       $("endMiss").textContent = "MISSED WORDS ONLY (" + nMiss + ")";
@@ -1897,6 +1957,219 @@ function chooseAnswer(i) {
   });
 }
 
+
+/* ================= FLOORS: every case is one floor of the tower, getting fancier as you climb ================= */
+const FLOOR_THEMES = [
+  ["#a9a49b","#6f6a62","#47423d"],   // 1  abandoned, grey dust
+  ["#b8ad98","#7d7260","#4f4638"],   // 2  faded beige
+  ["#a7b3a0","#76826f","#46503f"],   // 3  mouldy green
+  ["#d8cfae","#a8946d","#6b5a3c"],   // 4  restored cream
+  ["#c7dbd8","#8fb0a8","#4f726c"],   // 5  clean teal
+  ["#e5c7c4","#b97f86","#7b4650"],   // 6  rose
+  ["#2f3a63","#4a3f62","#d7b25a"],   // 7  navy and gold
+  ["#4d2f5e","#6a4678","#e0bb62"],   // 8  plum and gold
+  ["#1f5646","#2d6b57","#e6c36a"],   // 9  emerald and gold
+  ["#17141c","#2a2530","#f0cf70"]    // 10 black marble and gold
+];
+const floorNo = () => Math.max(1, Math.min(10, caseNo || 1));
+
+function floorUnder(i) {                         // drawn on the walls / floor, BEFORE the furniture
+  const r = rooms[i], f = floorNo(), th = FLOOR_THEMES[f - 1], fy = r.y + r.wh, fh = r.h - r.wh;
+  if (f >= 4) {
+    ctx.fillStyle = f >= 7 ? "rgba(255,225,140,.10)" : "rgba(255,255,255,.16)";
+    for (let x = r.x + 10; x < r.x + r.w - 8; x += 24) ctx.fillRect(x, r.y + 4, 8, r.wh - 10);
+  }
+  if (f >= 6) {
+    ctx.fillStyle = "rgba(0,0,0,.16)"; ctx.fillRect(r.x + 3, r.y + r.wh * 0.58, r.w - 6, r.wh * 0.42 - 6);
+    ctx.strokeStyle = f >= 7 ? th[2] : "rgba(255,255,255,.4)"; ctx.lineWidth = 2;
+    ctx.strokeRect(r.x + 6, r.y + r.wh * 0.62, r.w - 12, r.wh * 0.34 - 6);
+  }
+  if (f >= 9) {
+    for (let ty = 0; ty * 30 < fh; ty++) for (let tx = 0; tx * 30 < r.w; tx++) if ((tx + ty) % 2 === 0) {
+      ctx.fillStyle = f === 10 ? "rgba(255,255,255,.07)" : "rgba(255,255,255,.12)";
+      ctx.fillRect(r.x + tx * 30, fy + ty * 30, Math.min(30, r.w - tx * 30), Math.min(30, fh - ty * 30));
+    }
+  }
+  if (f >= 5) {
+    const rx = r.x + r.w * 0.27, rw = r.w * 0.46, ry = fy + fh * 0.28, rh = fh * 0.52;
+    ctx.fillStyle = f >= 7 ? "#7c1f2c" : f === 6 ? "#a85d68" : "#5f8f8a";
+    ctx.fillRect(rx, ry, rw, rh);
+    ctx.strokeStyle = f >= 7 ? th[2] : "rgba(255,255,255,.5)"; ctx.lineWidth = 3; ctx.strokeRect(rx + 4, ry + 4, rw - 8, rh - 8);
+    ctx.lineWidth = 1; ctx.strokeRect(rx + 10, ry + 10, rw - 20, rh - 20);
+  }
+  if (f >= 8) {
+    ctx.fillStyle = th[2]; ctx.fillRect(r.x + 3, r.y + 3, 9, r.wh - 3); ctx.fillRect(r.x + r.w - 12, r.y + 3, 9, r.wh - 3);
+    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(r.x + 5, r.y + 3, 2, r.wh - 3); ctx.fillRect(r.x + r.w - 10, r.y + 3, 2, r.wh - 3);
+  }
+}
+function drawCobweb(x, y, dir, s) {
+  ctx.strokeStyle = "rgba(235,235,240,.55)"; ctx.lineWidth = 1;
+  for (let k = 0; k < 5; k++) { const a = k / 4 * Math.PI / 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dir * Math.cos(a) * s, y + Math.sin(a) * s); ctx.stroke(); }
+  for (let q = 0.3; q <= 1; q += 0.23) { ctx.beginPath(); for (let k = 0; k < 5; k++) { const a = k / 4 * Math.PI / 2, px = x + dir * Math.cos(a) * s * q, py = y + Math.sin(a) * s * q; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); }
+}
+function drawChandelier(cx, y0, s, gold) {
+  const t = Date.now() / 400;
+  [-34, -17, 0, 17, 34].forEach((dx, k) => {
+    ctx.fillStyle = "rgba(255,220,130," + (0.16 * (0.75 + 0.25 * Math.sin(t + k * 1.7))).toFixed(3) + ")";
+    ctx.beginPath(); ctx.arc(cx + dx * s, y0 + 22 * s, 13 * s, 0, 6.283); ctx.fill();
+  });
+  ctx.fillStyle = gold;
+  ctx.fillRect(cx - 1.5 * s, y0, 3 * s, 20 * s);
+  ctx.fillRect(cx - 6 * s, y0 + 18 * s, 12 * s, 6 * s);
+  ctx.fillRect(cx - 22 * s, y0 + 22 * s, 44 * s, 3 * s);
+  ctx.fillRect(cx - 36 * s, y0 + 30 * s, 72 * s, 4 * s);
+  ctx.fillRect(cx - 3 * s, y0 + 24 * s, 6 * s, 8 * s);
+  [-34, -17, 0, 17, 34].forEach((dx, k) => {
+    ctx.fillStyle = gold; ctx.fillRect(cx + dx * s - 1.5 * s, y0 + 24 * s, 3 * s, 7 * s);
+    ctx.fillStyle = "#fff0b0"; ctx.fillRect(cx + dx * s - 2 * s, y0 + 17 * s, 4 * s, 7 * s);
+    ctx.fillStyle = "rgba(210,235,255,.9)"; ctx.fillRect(cx + dx * s - s, y0 + 35 * s, 2 * s, (6 + (k % 2) * 4) * s);
+  });
+}
+function floorOver(i) {                           // drawn on top of the furniture
+  const r = rooms[i], f = floorNo(), th = FLOOR_THEMES[f - 1], fy = r.y + r.wh, fh = r.h - r.wh, k = r.w / 450;
+  if (f <= 3) {                                   // abandoned floors: cobwebs, cracks, fallen plaster
+    const cw = [64, 48, 34][f - 1] * k;
+    drawCobweb(r.x + 4, r.y + 4, 1, cw); drawCobweb(r.x + r.w - 4, r.y + 4, -1, cw);
+    ctx.strokeStyle = "rgba(20,16,18,.35)"; ctx.lineWidth = 2; ctx.beginPath();
+    let px = r.x + r.w * (0.2 + 0.18 * i), py = fy + fh * 0.6; ctx.moveTo(px, py);
+    for (let q = 0; q < 6; q++) { px += 10 + (q * 7 + i * 3) % 9; py += (q * 5 + i) % 2 ? 7 : -6; ctx.lineTo(px, py); }
+    ctx.stroke();
+    ctx.fillStyle = "rgba(60,52,48,.5)";
+    for (let q = 0; q < 5 - f; q++) ctx.fillRect(r.x + r.w * (0.1 + 0.19 * ((q + i) % 5)), fy + fh * (0.78 + 0.1 * (q % 2)), 6 + q, 4);
+    if (f <= 2) { ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.fillRect(r.x + r.w * 0.55, r.y + 6, 14, 28 * (f === 1 ? 1 : 0.6)); }
+  }
+  if (f >= 6) {                                   // wall lamps
+    [0.2, 0.8].forEach(px => {
+      const x = r.x + r.w * px, y = r.y + r.wh * 0.42;
+      ctx.fillStyle = "rgba(255,215,120,.22)"; ctx.beginPath(); ctx.arc(x, y, 16, 0, 6.283); ctx.fill();
+      ctx.fillStyle = f >= 7 ? th[2] : "#a9824a"; ctx.fillRect(x - 5, y + 2, 10, 4); ctx.fillRect(x - 2, y - 2, 4, 6);
+      ctx.fillStyle = "#fff0b0"; ctx.fillRect(x - 3, y - 8, 6, 7);
+    });
+  }
+  if (f >= 7) drawChandelier(r.x + r.w * 0.5, r.y + 2, Math.max(0.7, k) * (f >= 9 ? 1.25 : 1), th[2]);
+  if (f >= 9) { ctx.strokeStyle = th[2]; ctx.lineWidth = 3; ctx.strokeRect(r.x + 3, r.y + 3, r.w - 6, r.h - 6); }
+  if (f <= 6) {                                   // lower floors are dim; the light comes back as you climb
+    let a = 0.30 - 0.045 * (f - 1);
+    if (f <= 2) a *= 0.88 + 0.12 * Math.sin(Date.now() / (180 + i * 60));
+    ctx.fillStyle = "rgba(8,6,16," + a.toFixed(3) + ")"; ctx.fillRect(r.x, r.y, r.w, r.h);
+  }
+}
+function drawElevatorHub() {
+  const ex = ROOM_GEO.cx, ey = ROOM_GEO.cy, ready = !!(found && found.every(Boolean));
+  ctx.fillStyle = "#3d414a"; ctx.fillRect(ex - 24, ey - 24, 48, 52);
+  ctx.fillStyle = "#c9ced6"; ctx.fillRect(ex - 19, ey - 19, 18, 44); ctx.fillRect(ex + 1, ey - 19, 18, 44);
+  ctx.fillStyle = "#8a8f98"; ctx.fillRect(ex - 19, ey - 19, 4, 44); ctx.fillRect(ex + 15, ey - 19, 4, 44);
+  ctx.fillStyle = "#0d0b12"; ctx.fillRect(ex - 15, ey - 40, 30, 15);
+  ctx.fillStyle = ready ? (Math.floor(Date.now() / 400) % 2 ? "#9fd4ad" : "#e7c76a") : "#ff6a4a";
+  ctx.font = 'bold 10px "Press Start 2P"'; ctx.textAlign = "center"; ctx.fillText(String(floorNo()), ex, ey - 28); ctx.textAlign = "left";
+}
+
+/* ================= OPENING: looking up at the abandoned tower, then the detective walks in ================= */
+let introT0 = 0;
+const INTRO_LEN = 8.6;
+function startIntro() {
+  scene = "intro"; dialogue = null; active = null; auto = null;
+  applyCanvasMode(); introT0 = performance.now(); setStage(0);
+}
+function finishIntro() { if (scene === "intro") beginLobby(); }
+function drawIntro() {
+  const W = canvas.width, H = canvas.height, t = (performance.now() - introT0) / 1000;
+  if (t >= INTRO_LEN) { finishIntro(); return; }
+  const u = H / 680, cx = W / 2, hz = H * 0.70;
+  const c01 = x => Math.max(0, Math.min(1, x)), ease = x => { x = c01(x); return x * x * (3 - 2 * x); };
+  const oy = -(1 - ease(t / 3.8)) * H * 0.40;                    // the camera tilts up from the street to the roof
+  const sg = ctx.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, "#01121f"); sg.addColorStop(0.55, "#04324f"); sg.addColorStop(1, "#0a4a70");
+  ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(0, Math.round(oy));
+  for (let n = 0; n < 60; n++) {
+    const sx = ((n * 977) % 1000) / 1000 * W, sy = ((n * 613) % 1000) / 1000 * H * 0.6 - H * 0.1;
+    ctx.fillStyle = Math.floor(t * 1.6 + n) % 6 === 0 ? "#46678a" : "#a9c3dd";
+    ctx.fillRect(Math.round(sx), Math.round(sy), Math.ceil(2 * u), Math.ceil(2 * u));
+  }
+  ctx.fillStyle = "rgba(233,230,200,.10)"; ctx.beginPath(); ctx.arc(W * 0.16, H * 0.16, 46 * u, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "#e9e6c8"; ctx.beginPath(); ctx.arc(W * 0.16, H * 0.16, 24 * u, 0, 6.283); ctx.fill();
+  const bw = H * 0.46, tw = H * 0.26, yt = H * 0.12, bh = hz - yt;
+  const P = k => 1 - Math.pow(1 - k / 10, 1.5), Y = k => hz - bh * P(k), HW = p => (bw + (tw - bw) * p) / 2;
+  // ground and road
+  ctx.fillStyle = "#04263b"; ctx.fillRect(0, hz, W, H * 2);
+  ctx.fillStyle = "#1a1b1e"; ctx.beginPath();
+  ctx.moveTo(cx - HW(0) * 0.95, hz); ctx.lineTo(cx + HW(0) * 0.95, hz); ctx.lineTo(cx + W * 0.75, hz + H * 0.95); ctx.lineTo(cx - W * 0.75, hz + H * 0.95); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#6d7076"; ctx.lineWidth = Math.max(2, 4 * u);
+  ctx.beginPath(); ctx.moveTo(cx - W * 0.75, hz + H * 0.95); ctx.lineTo(cx - HW(0) * 0.95, hz); ctx.moveTo(cx + W * 0.75, hz + H * 0.95); ctx.lineTo(cx + HW(0) * 0.95, hz); ctx.stroke();
+  // tower
+  ctx.fillStyle = "#06080c"; ctx.beginPath();
+  ctx.moveTo(cx - HW(0), hz); ctx.lineTo(cx + HW(0), hz); ctx.lineTo(cx + HW(1), yt); ctx.lineTo(cx - HW(1), yt); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(60,70,90,.20)"; ctx.beginPath();
+  ctx.moveTo(cx + HW(0) * 0.78, hz); ctx.lineTo(cx + HW(0), hz); ctx.lineTo(cx + HW(1), yt); ctx.lineTo(cx + HW(1) * 0.78, yt); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "#6d7076"; ctx.lineWidth = Math.max(2, 4 * u);
+  ctx.beginPath(); ctx.moveTo(cx - HW(0), hz); ctx.lineTo(cx - HW(1), yt); ctx.lineTo(cx + HW(1), yt); ctx.lineTo(cx + HW(0), hz); ctx.stroke();
+  ctx.textAlign = "right";
+  for (let k = 0; k < 10; k++) {
+    const y0 = Y(k), y1 = Y(k + 1), pm = (P(k) + P(k + 1)) / 2, hw = HW(pm), h = y0 - y1, wy = y1 + h * 0.5;
+    ctx.strokeStyle = "#5c6066"; ctx.lineWidth = Math.max(1.5, 3 * u * (1 - P(k + 1) * 0.5));
+    ctx.beginPath(); ctx.moveTo(cx - HW(P(k + 1)), y1); ctx.lineTo(cx + HW(P(k + 1)), y1); ctx.stroke();
+    for (let j = -1; j <= 1; j++) {
+      const wx = cx + j * hw * 0.58, rad = Math.min(h * 0.27, hw * 0.13);
+      const lit = ((k * 7 + (j + 1) * 5) % 11 === 3) && Math.sin(t * 7 + k * 3 + j) > -0.35;
+      ctx.beginPath(); ctx.arc(wx, wy, rad, 0, 6.283); ctx.fillStyle = "#0b0d12"; ctx.fill();
+      if (lit) { ctx.fillStyle = "rgba(255,240,140,.16)"; ctx.beginPath(); ctx.arc(wx, wy, rad * 1.5, 0, 6.283); ctx.fill(); ctx.fillStyle = "#fff08a"; ctx.beginPath(); ctx.arc(wx, wy, rad * 0.78, 0, 6.283); ctx.fill(); }
+      ctx.strokeStyle = "#6a6e75"; ctx.lineWidth = Math.max(1.5, 2.6 * u * (1 - pm * 0.4)); ctx.beginPath(); ctx.arc(wx, wy, rad, 0, 6.283); ctx.stroke();
+      if (!lit && (k + j + 4) % 3 === 0) { ctx.strokeStyle = "rgba(160,170,180,.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(wx - rad * 0.5, wy - rad * 0.6); ctx.lineTo(wx + rad * 0.1, wy); ctx.lineTo(wx + rad * 0.5, wy + rad * 0.5); ctx.stroke(); }
+    }
+    ctx.fillStyle = "rgba(150,170,190,.75)"; ctx.font = Math.max(7, Math.round(10 * u * (1 - pm * 0.45))) + 'px "Press Start 2P"';
+    ctx.fillText(String(k + 1), cx - HW(P(k + 1)) - 10 * u, wy + 3 * u);
+  }
+  ctx.textAlign = "left";
+  // roof and antenna
+  const rw = HW(1) * 1.1;
+  ctx.fillStyle = "#06080c"; ctx.fillRect(cx - rw / 2, yt - 16 * u, rw, 16 * u);
+  ctx.strokeStyle = "#6d7076"; ctx.lineWidth = 3 * u; ctx.strokeRect(cx - rw / 2, yt - 16 * u, rw, 16 * u);
+  ctx.fillStyle = "#6d7076"; ctx.fillRect(cx - 1.5 * u, yt - 46 * u, 3 * u, 30 * u);
+  if (Math.sin(t * 3.2) > 0.2) { ctx.fillStyle = "#ff4a3a"; ctx.fillRect(cx - 3 * u, yt - 52 * u, 6 * u, 6 * u); }
+  // boarded door and a dying sign
+  const dw = HW(0) * 0.30, dh = bh * 0.085;
+  ctx.fillStyle = "#010203"; ctx.fillRect(cx - dw / 2, hz - dh, dw, dh);
+  ctx.strokeStyle = "#6d7076"; ctx.lineWidth = 2.5 * u; ctx.strokeRect(cx - dw / 2, hz - dh, dw, dh);
+  ctx.strokeStyle = "#5a4328"; ctx.lineWidth = 3 * u; ctx.beginPath();
+  ctx.moveTo(cx - dw / 2, hz - dh * 0.8); ctx.lineTo(cx + dw / 2, hz - dh * 0.3); ctx.moveTo(cx - dw / 2, hz - dh * 0.3); ctx.lineTo(cx + dw / 2, hz - dh * 0.8); ctx.stroke();
+  if (Math.sin(t * 11) > -0.6) { ctx.fillStyle = "rgba(201,168,90,.85)"; ctx.font = Math.max(7, Math.round(7 * u)) + 'px "Press Start 2P"'; ctx.textAlign = "center"; ctx.fillText("HOLLOW TOWER", cx, hz - dh - 7 * u); ctx.textAlign = "left"; }
+  // bare trees
+  const tree = (x, by, s, sw) => {
+    ctx.fillStyle = "#2d1705"; ctx.beginPath(); ctx.moveTo(x - 14 * s, by); ctx.lineTo(x + 14 * s, by); ctx.lineTo(x + 8 * s + sw, by - 64 * s); ctx.lineTo(x - 8 * s + sw, by - 64 * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#073d22";
+    [[0, -86, 30], [-24, -70, 22], [24, -72, 24], [0, -104, 22]].forEach(c => { ctx.beginPath(); ctx.arc(x + c[0] * s + sw, by + c[1] * s, c[2] * s, 0, 6.283); ctx.fill(); });
+  };
+  tree(cx - HW(0) * 1.25 - W * 0.14, hz + H * 0.17, 1.5 * u, Math.sin(t * 0.8) * 2 * u);
+  tree(cx + HW(0) * 1.25 + W * 0.13, hz + H * 0.21, 1.3 * u, Math.sin(t * 0.9 + 1) * 2 * u);
+  // drifting fog
+  for (let n = 0; n < 3; n++) { const fx = ((t * (8 + n * 5) * u + n * W * 0.4) % (W * 1.4)) - W * 0.3; ctx.fillStyle = "rgba(160,190,210,.05)"; ctx.fillRect(fx, hz - H * 0.02 + n * H * 0.035, W * 0.6, H * 0.05); }
+  // the detective, seen from behind, walks up the road to the door
+  const q = c01((t - 3.6) / 3.6);
+  if (q < 0.97) {
+    const a = u * (0.45 + 1.15 * (1 - q)), fy = hz + 2 * u + H * 0.27 * (1 - q), bob = (q > 0 && q < 1) ? Math.sin(t * 11) : 0;
+    ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(cx, fy, 15 * a, 4 * a, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = "#23283a"; ctx.fillRect(cx - 9 * a, fy - 14 * a + (bob > 0 ? -2 * a : 0), 7 * a, 14 * a); ctx.fillRect(cx + 2 * a, fy - 14 * a + (bob > 0 ? 0 : -2 * a), 7 * a, 14 * a);
+    ctx.fillStyle = "#74bdff"; ctx.fillRect(cx - 12 * a, fy - 38 * a, 24 * a, 26 * a);
+    ctx.fillStyle = "#5a9fe0"; ctx.fillRect(cx - 12 * a, fy - 38 * a, 4 * a, 26 * a);
+    ctx.fillStyle = "#ffb27d"; ctx.fillRect(cx - 8 * a, fy - 54 * a, 16 * a, 16 * a);
+    ctx.fillStyle = "#14121a"; ctx.fillRect(cx - 9 * a, fy - 57 * a, 18 * a, 13 * a); ctx.fillRect(cx - 9 * a, fy - 57 * a, 3 * a, 17 * a); ctx.fillRect(cx + 6 * a, fy - 57 * a, 3 * a, 17 * a);
+  }
+  ctx.restore();
+  // captions
+  const caps = [[0.9, 3.5, "THE HOLLOW TOWER"], [3.5, 6.3, (runTotal === 10 ? "10" : String(runTotal)) + " FLOORS. ABANDONED."], [6.3, 8.4, "ONE CASE ON EVERY FLOOR."]];
+  const c = caps.find(x => t >= x[0] && t < x[1]);
+  if (c) {
+    const fs = Math.max(10, Math.round(14 * Math.min(u, W / 760)));
+    ctx.font = fs + 'px "Press Start 2P"';
+    const full = ctx.measureText(c[2]).width + 32, n = Math.min(c[2].length, Math.floor((t - c[0]) * 22));
+    ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(W * 0.03, H - fs * 4.2, full, fs * 2.6);
+    ctx.fillStyle = "#f2d58b"; ctx.fillText(c[2].slice(0, n), W * 0.03 + 16, H - fs * 4.2 + fs * 1.75);
+  }
+  const fa = t < 0.5 ? 1 - t / 0.5 : (t > INTRO_LEN - 1 ? t - (INTRO_LEN - 1) : 0);
+  if (fa > 0) { ctx.fillStyle = "rgba(0,0,0," + Math.min(1, fa).toFixed(3) + ")"; ctx.fillRect(0, 0, W, H); }
+  if (t > 1) { ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.font = '9px "Press Start 2P"'; ctx.textAlign = "right"; ctx.fillText("TAP TO SKIP", W - 14, H - 14); ctx.textAlign = "left"; }
+}
+
 /* ---------------- PIXEL ART ---------------- */
 
 const uiScale = () => Math.min(2.2, Math.max(1, 800 / (canvas.getBoundingClientRect().width * (scene === "rooms" ? CAM.z : 1))));
@@ -1905,6 +2178,7 @@ function draw() {
   ctx.clearRect(0,0,canvas.width,canvas.height);
   if (scene === "level2") return;
   if (scene === "title") { drawTitle(); return; }
+  if (scene === "intro") { drawIntro(); return; }
   if (scene === "rooms") {                       // keep the 4 rooms clear of the CASE bar if its size/position changed
     const ci = caseBarInset();
     if (Math.abs(ci - _caseInset) > 1) { _caseInset = ci; layoutRooms(); if (!canStandRooms(player.x, player.y)) { player.x = ROOM_GEO.sx; player.y = ROOM_GEO.sy; } }
@@ -1932,16 +2206,13 @@ function draw() {
 
 function drawRoomsScene() {
   drawBackground();
-  rooms.forEach((r,i) => { drawRoom(r); drawFurniture(i,{x: r.x + r.dx, y: r.y + r.dy}); drawHiddenLetter(r,i); });
+  rooms.forEach((r,i) => { drawRoom(r); floorUnder(i); drawFurniture(i,{x: r.x + r.dx, y: r.y + r.dy}); floorOver(i); drawHiddenLetter(r,i); });
   ROOM_DOORS.forEach(d => {                                      // open doorways in the walls
     const r = rooms[d.i];
     ctx.fillStyle = r.palette[1]; ctx.fillRect(d.x - 6, d.y1, 12, d.y2 - d.y1);
     ctx.fillStyle = r.palette[2]; ctx.fillRect(d.x - 6, d.y1 - 3, 12, 5); ctx.fillRect(d.x - 6, d.y2 - 2, 12, 5);
   });
-  ctx.fillStyle = "#e7c76a"; ctx.beginPath(); ctx.arc(ROOM_GEO.cx,ROOM_GEO.cy,20,0,Math.PI*2); ctx.fill();
-  ctx.strokeStyle = "#755748"; ctx.lineWidth = 3; ctx.stroke();
-  ctx.fillStyle = "#211e2d"; ctx.font = "bold 20px Kanit, sans-serif";
-  ctx.textAlign = "center"; ctx.fillText("↓",ROOM_GEO.cx,ROOM_GEO.cy+8); ctx.textAlign = "left";
+  drawElevatorHub();
 }
 
 function drawPerson(x,y,body,hat) {
