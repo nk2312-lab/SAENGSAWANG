@@ -958,6 +958,7 @@ function nextCase() {
     queue = shuffle(idx.length ? idx : CASES.map((_,i) => i)); runTotal = queue.length; caseNo = 0; score = 0;
   }
   cur = CASES[queue.shift()]; caseNo++; caseWrong = false;
+  run1 = {mode: l1Mode, words: [cur.word, ...queue.map(i => CASES[i].word)], caseNo, total: runTotal, score}; writeSave();
   loadCase(); beginCase();
 }
 function loadCase() {
@@ -1058,6 +1059,7 @@ function setupTouch() {
 /* ================= TITLE SCREEN : SAENG SAWANG ================= */
 const SAVE_KEY = "saeng_sawang_v1";
 let learned = [], cleared1 = false, cleared2 = false, titleMsg = null, missed1 = [], missed2 = [];
+let run1 = null;     // Level 1 run in progress: {mode, words: [words still to solve, current first], caseNo, total, score}
 let rv = {}, rvAnnounced = false, rvLast = {};
 function loadSave() {
   try {
@@ -1071,9 +1073,13 @@ function loadSave() {
     }
     rvPurge();
     rvLast = (d.rvs && typeof d.rvs === "object") ? d.rvs : {};
+    run1 = null;
+    const r = d.run1;
+    if (r && Array.isArray(r.words) && r.words.length && r.words.every(w => CASES.some(c => c.word === w)))
+      run1 = {mode: r.mode === "missed" ? "missed" : "all", words: r.words, caseNo: Math.max(1, r.caseNo | 0), total: Math.max(r.words.length, r.total | 0), score: r.score | 0};
   } catch (e) {}
 }
-function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({learned, cleared1, cleared2, missed1, missed2, rv, rvs: rvLast})); } catch (e) {} }
+function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({learned, cleared1, cleared2, missed1, missed2, rv, rvs: rvLast, run1})); } catch (e) {} }
 const learnedCount = () => CASES.filter(c => learned.includes(c.word)).length;
 
 /* ================= REVIEW : missed words come back as fill-in-the-blank evidence ================= */
@@ -1310,22 +1316,31 @@ function showTitle() {
   titleGate = false;
   applyCanvasMode();
 }
-function startLevel1(mode) { l1Mode = mode === "missed" ? "missed" : "all"; document.body.classList.remove("on-title"); queue = []; nextCase(); applyCanvasMode(); }
+function startLevel1(mode, resume) {
+  l1Mode = mode === "missed" ? "missed" : "all"; document.body.classList.remove("on-title"); queue = [];
+  if (resume && run1 && run1.mode === l1Mode) {            // pick up exactly where the last session stopped
+    queue = run1.words.map(w => CASES.findIndex(c => c.word === w)); runTotal = run1.total; caseNo = run1.caseNo - 1; score = run1.score;
+  }
+  nextCase(); applyCanvasMode();
+}
 function askMode(lv) {
   const n = lv === 1 ? CASES.filter(c => missed1.includes(c.word)).length : missed2.length;
   const due = rvDue(lv).length, played = lv === 1 ? learned.length > 0 : cleared2;
   if (!n && !rvActive(lv) && !played) { if (lv === 1) startLevel1("all"); else startLevel2("all"); return; }       // brand-new level: no need to ask
   $("modeTitle").textContent = "LEVEL " + lv;
-  $("modeAll").textContent = "ALL WORDS (" + (lv === 1 ? CASES.length : 10) + ")";
-  const mb = $("modeMiss"); mb.textContent = n ? "MISSED WORDS ONLY (" + n + ")" : "MISSED WORDS ONLY (NONE YET)";
-  mb.disabled = !n; mb.style.opacity = n ? "" : ".4";
+  const wd = k => k + (k === 1 ? " word" : " words");
+  const resA = lv === 1 && run1 && run1.mode === "all" ? run1.words.length : 0, resM = lv === 1 && run1 && run1.mode === "missed" ? run1.words.length : 0;
+  $("modeAll").textContent = "ALL WORDS (" + wd(resA || (lv === 1 ? CASES.length : 10)) + ")";
+  const nm = resM || n;
+  const mb = $("modeMiss"); mb.textContent = nm ? "MISSED WORDS ONLY (" + wd(nm) + ")" : "MISSED WORDS ONLY (NONE YET)";
+  mb.disabled = !nm; mb.style.opacity = nm ? "" : ".4";
   const gb = $("modeGap"), gh = $("modeGapHint"), nx = due ? 0 : rvNextIn(lv);
-  gb.classList.remove("hidden"); gb.textContent = "REVIEW (10 WORDS)";
+  gb.classList.remove("hidden"); gb.textContent = "REVIEW (10 words)".toUpperCase().replace("WORDS", "words");
   gh.textContent = due ? due + (due > 1 ? " words are" : " word is") + " ready for review" : (nx ? "Next scheduled review " + (nx === 1 ? "tomorrow" : "in " + nx + " days") : "");
   gh.classList.toggle("hidden", !gh.textContent);
   gb.onclick = () => { hide("modeModal"); openReview(lv); };
-  $("modeAll").onclick = () => { hide("modeModal"); if (lv === 1) startLevel1("all"); else startLevel2("all"); };
-  mb.onclick = () => { if (!n) return; hide("modeModal"); if (lv === 1) startLevel1("missed"); else startLevel2("missed"); };
+  $("modeAll").onclick = () => { hide("modeModal"); if (lv === 1) startLevel1("all", true); else startLevel2("all"); };
+  mb.onclick = () => { if (!nm) return; hide("modeModal"); if (lv === 1) startLevel1("missed", true); else startLevel2("missed"); };
   $("modeBack").onclick = () => hide("modeModal");
   show("modeModal");
 }
@@ -1465,7 +1480,7 @@ function titleClick(x,y) {
     else titleMsg = {text: `Clear Level 1 first to unlock Level 2 (${learnedCount()}/${CASES.length} words).`, until: Date.now() + 2800};
   }
   else if (inRect(TITLE_BTN.reset, x, y)) {
-    if (Date.now() < resetArmed) { resetArmed = 0; learned = []; cleared1 = false; cleared2 = false; missed1 = []; missed2 = []; rv = {}; rvLast = {}; writeSave(); titleMsg = {text: "Progress reset.", until: Date.now() + 1800}; }
+    if (Date.now() < resetArmed) { resetArmed = 0; learned = []; cleared1 = false; cleared2 = false; missed1 = []; missed2 = []; rv = {}; rvLast = {}; run1 = null; writeSave(); titleMsg = {text: "Progress reset.", until: Date.now() + 1800}; }
     else { resetArmed = Date.now() + 3000; titleMsg = {text: "Tap RESET again to erase all progress.", until: Date.now() + 3000}; }
   }
 }
@@ -1730,11 +1745,8 @@ const LB = {};
 /* Rooms camera: on phones / tablets the rooms are zoomed a little and the view follows the player,
    so the furniture and the player stay a comfortable size instead of shrinking with the screen. */
 const CAM = {x: 0, y: 0, z: 1, vw: 1000, vh: 680};
-function roomZoom() {
-  const portrait = innerHeight > innerWidth;
-  if (DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) return 1;   // phone-sized screen (whatever the profile):                        // phone: static full view of the 4 rooms, same as PC (no zoom / no camera follow)
-  if (DEV === "tablet") return 1;   // tablet/iPad: static full view of the 4 rooms, no camera follow
-  return 1;
+function roomZoom() {                    // the 4-room map is shown bigger; the camera follows the detective
+  return (DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) ? 1.7 : 1.6;
 }
 function updateCam() {
   const W = canvas.width, H = canvas.height, z = scene === "rooms" ? Math.max(1, roomZoom()) : 1;
@@ -1811,7 +1823,8 @@ function update(k) {
       if (kx || ky) { const l = Math.hypot(kx, ky); mx = kx / l * player.speed; my = ky / l * player.speed; }
     }
     if (scene === "rooms") {
-      const nx = player.x + mx * k, ny = player.y + my * k;
+      const rk = CAM.z > 1 ? 0.8 : 1;
+      const nx = player.x + mx * k * rk, ny = player.y + my * k * rk;
       if (canStandRooms(nx, player.y)) player.x = nx;          // slide along walls instead of stopping dead
       if (canStandRooms(player.x, ny)) player.y = ny;
       if (!canStandRooms(player.x, player.y)) { player.x = ROOM_GEO.sx; player.y = ROOM_GEO.sy; }
@@ -1925,6 +1938,7 @@ function chooseAnswer(i) {
     return;
   }
   score += 100; updateHud(); closeMeeting(); caseSolved = true;
+  run1 = queue.length ? {mode: l1Mode, words: queue.map(i => CASES[i].word), caseNo: caseNo + 1, total: runTotal, score} : null;
   if (!learned.includes(cur.word)) learned.push(cur.word);
   if (!caseWrong) missed1 = missed1.filter(w => w !== cur.word);      // answered cleanly: no longer a missed word
   const justCleared = !cleared1 && learnedCount() >= CASES.length;
@@ -2201,6 +2215,25 @@ function draw() {
       ctx.restore();
     }
   }
+  ctx.restore();
+  drawMiniMap();
+}
+
+
+function drawMiniMap() {
+  if (scene !== "rooms" || CAM.z <= 1) return;
+  const W = canvas.width, H = canvas.height, mw = Math.max(110, Math.min(170, W * 0.13)), m = mw / W, mh = H * m, x0 = 10, y0 = Math.max(10, caseBarInset() ? caseBarInset() : 10);
+  ctx.save(); ctx.globalAlpha = 0.92;
+  ctx.fillStyle = "rgba(14,12,22,.78)"; ctx.fillRect(x0 - 4, y0 - 4, mw + 8, mh + 8);
+  ctx.strokeStyle = "#e7c76a"; ctx.lineWidth = 2; ctx.strokeRect(x0 - 4, y0 - 4, mw + 8, mh + 8);
+  rooms.forEach((r, i) => {
+    ctx.fillStyle = r.palette[1]; ctx.fillRect(x0 + r.x * m, y0 + r.y * m, r.w * m, r.h * m);
+    ctx.strokeStyle = "#584b57"; ctx.lineWidth = 1; ctx.strokeRect(x0 + r.x * m, y0 + r.y * m, r.w * m, r.h * m);
+    if (found && found[i]) { ctx.fillStyle = "#9fd4ad"; ctx.fillRect(x0 + (r.x + r.w / 2) * m - 4, y0 + (r.y + r.h / 2) * m - 3, 8, 6); }
+  });
+  ctx.fillStyle = "#c9ced6"; ctx.fillRect(x0 + ROOM_GEO.cx * m - 3, y0 + ROOM_GEO.cy * m - 3, 6, 6);
+  ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1; ctx.strokeRect(x0 + CAM.x * m, y0 + CAM.y * m, CAM.vw * m, CAM.vh * m);
+  ctx.fillStyle = Math.floor(Date.now() / 300) % 2 ? "#ff6a4a" : "#ffd0c0"; ctx.beginPath(); ctx.arc(x0 + player.x * m, y0 + player.y * m, 3.2, 0, 6.283); ctx.fill();
   ctx.restore();
 }
 
