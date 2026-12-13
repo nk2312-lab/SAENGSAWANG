@@ -411,15 +411,8 @@ html.touch #muteBtn { right:calc(env(safe-area-inset-right) + 56px); width:42px;
 }
 body.on-level2 #muteBtn { display:none !important; }
 
-/* ===== Ghost floor Quick English Check modal & touch ACT glow ===== */
-#quickModal .modal-card { border-color:#e7c76a; }
-#quickModal .rv-paper { min-height:72px; font-size:15px; }
+/* ===== Touch ACT button glow ===== */
 #actBtn.has-act { opacity:.92 !important; background:#53426e !important; box-shadow:0 0 14px rgba(231,199,106,.75); }
-@media (orientation: landscape) and (max-height: 520px) {
-  #quickModal .modal-card { padding:8px 12px !important; }
-  #quickModal .rv-paper { min-height:46px; padding:6px 10px; font-size:13px; margin-top:6px !important; }
-  #quickModal .choice { padding:6px 8px !important; font-size:12px !important; }
-}
 
 /* ===== Mission bar: centred banner above the game on tablets / notebooks, auto pop-up pill on phones only ===== */
 #missionBar { flex: none; width: fit-content; max-width: min(94vw, 960px); margin: 0 auto; padding: 4px 14px; text-align: center; background: #282332; border: 2px solid #67596f; border-radius: 8px; }
@@ -714,19 +707,6 @@ RETURN TO ROOM
 <button class="choice rounded-xl p-3 text-left text-xs" onclick="chooseAnswer(3)"><span class="pixel text-[8px]">D</span><br><span id="opt3"></span></button>
 </div>
 <button onclick="closeMeeting()" class="nb-close">Close notebook</button>
-</div>
-</div>
-<!-- Quick English Check Modal (Ghost Floor) -->
-<div id="quickModal" class="modal hidden">
-<div class="modal-card rounded-2xl p-4">
-<div class="flex items-center justify-between border-b border-[#50465c] pb-2">
-<div class="pixel text-[9px] text-[#f2d58b]">⚡ QUICK ENGLISH CHECK</div>
-<div id="qcRoom" class="pixel text-[8px] text-[#9fd4ad]">LAMP 1/4</div>
-</div>
-<div class="rv-paper mt-3"><div id="qcSentence"></div></div>
-<p id="qcMsg" class="text-xs text-center mt-2 min-h-[18px] text-[#bcb3c3]">Choose the missing word to light the lamp!</p>
-<div id="qcOpts" class="grid sm:grid-cols-2 gap-2 mt-2"></div>
-<button onclick="closeQuickCheck()" class="w-full mt-3 text-xs text-[#aaa1b0] underline">Step back</button>
 </div>
 </div>
 <div id="elevOverlay" class="hidden"><div class="ev-door l"></div><div class="ev-door r"></div><div class="ev-panel"><div class="ev-arrow"></div><div id="evFloor">1</div></div><div class="ev-lbl">GOING UP...</div></div>
@@ -1096,11 +1076,10 @@ let seenWords = [];
 
 // Ghost fake floor state
 let ghostMode = false, ghostLit = [false, false, false, false], ghostBanished = false;
-let ghostClearedFloors = new Set(), qcUsedWords = [];
+let ghostClearedFloors = new Set();
 let playerHidden = false, hideSpot = null, ghostGrace = 0, spottedHiding = false;
 let shakeT = 0, flashRed = 0, flashGold = 0, stepSfxT = 0, hbTimer = 0;
 let ghost = { x: 500, y: 500, state: "patrol", wp: 2, targetWp: 1, prevWp: -1, dir: "d", walkT: 0, searchT: 0 };
-let qcState = null;
 
 const DECOY_LINES = {
   "under the bed": "Just dust bunnies and a broken hairpin under the bed.",
@@ -1225,14 +1204,14 @@ function updateHud() {
   if (fl) fl.textContent = ghostMode ? "LAMPS" : "LETTERS";
   $("foundCount").textContent = ghostMode ? ghostLit.filter(Boolean).length : found.filter(Boolean).length;
 }
-const anyModal = () => ["letterModal","meetingModal","endModal","reviewModal","elevOverlay","quickModal"].some(id => !$(id).classList.contains("hidden"));
+const anyModal = () => ["letterModal","meetingModal","endModal","reviewModal","elevOverlay"].some(id => !$(id).classList.contains("hidden"));
 
 let caseSolved = false;
 function beginCase() {
   found = [false,false,false,false]; allDone = false; caseSolved = false;
   playerHidden = false; hideSpot = null;
   dialogue = null; active = null; auto = null; clearInput();
-  ["letterModal","meetingModal","endModal","quickModal"].forEach(hide);
+  ["letterModal","meetingModal","endModal"].forEach(hide);
   updateHud();
   if (caseNo === 1) startIntro(); else enterFloor();
 }
@@ -1265,7 +1244,6 @@ function beginGhostFloor() {
   ghostMode = true;
   ghostLit = [false, false, false, false];
   ghostBanished = false;
-  qcUsedWords = [];
   playerHidden = false; hideSpot = null; ghostGrace = 2.4; spottedHiding = false;
   lockedRoom = -1; hasKey = false; keySpot = null;
   scene = "rooms"; dialogue = null; active = null; auto = null; clearInput(); player.dir = "d";
@@ -1629,7 +1607,7 @@ function showTitle() {
   applyCanvasMode();
 }
 function startLevel1(mode, resume) {
-  SFX.click(); seenWords = []; qcUsedWords = [];
+  SFX.click(); seenWords = [];
   l1Mode = mode === "missed" ? "missed" : "all"; document.body.classList.remove("on-title"); queue = [];
   if (resume && run1 && run1.mode === l1Mode) {            // pick up exactly where the last session stopped
     queue = run1.words.map(w => CASES.findIndex(c => c.word === w)); runTotal = run1.total; caseNo = run1.caseNo - 1; score = run1.score;
@@ -2037,18 +2015,7 @@ function inspectSpot(ri, sp) {
   say([{who:"detective", text: msg}]);
 }
 
-// Ghost floor: hiding & quick English check lamps (guarantees 4 distinct already-played words!)
-function buildQuickCheckPool() {
-  const remainingWords = new Set(queue.map(i => CASES[i].word));
-  const playedThisRun = CASES.map(c => c.word).filter(w => !remainingWords.has(w) && REVIEW_SENTENCES["1"][w]?.length);
-  const basePool = [...new Set([...seenWords, ...playedThisRun])].filter(w => REVIEW_SENTENCES["1"][w]?.length);
-  // Pad with learned or other CASES words only if fewer than 4 words have been seen yet
-  const fallback = CASES.map(c => c.word).filter(w => !basePool.includes(w) && REVIEW_SENTENCES["1"][w]?.length);
-  const fullPool = [...basePool, ...shuffle(fallback).slice(0, Math.max(0, 4 - basePool.length))];
-  const fresh = fullPool.filter(w => !qcUsedWords.includes(w));
-  return fresh.length ? fresh : fullPool;
-}
-
+// Ghost floor: hiding & lighting lamps directly (no gap-filling modal in 4-room stage)
 function toggleHide(spot) {
   if (!ghostMode) return;
   clearInput();
@@ -2062,66 +2029,6 @@ function toggleHide(spot) {
   spottedHiding = ghost.state === "chase" && dist < 115 && hasLineOfSight(ghost.x, ghost.y, player.x, player.y);
   playerHidden = true; hideSpot = spot;
   SFX.inspect();
-}
-function openQuickCheck(lampIdx) {
-  if (!ghostMode || ghostLit[lampIdx] || ghostBanished) return;
-  clearInput();
-  const pool = buildQuickCheckPool();
-  const word = pool[Math.floor(Math.random() * pool.length)];
-  const list = (REVIEW_SENTENCES["1"] && REVIEW_SENTENCES["1"][word]) || [];
-  if (!list.length) { lightGhostLamp(lampIdx); return; }
-  const raw = list[Math.floor(Math.random() * list.length)];
-  const m = raw.match(/⟦(.*?)⟧/);
-  const parts = m ? raw.split(m[0]) : [raw, ""];
-  const form = m ? m[1] : word;
-  const choices = shuffle([word, ...shuffle(CASES.map(c => c.word).filter(w => w !== word)).slice(0, 3)]);
-  qcState = { lampIdx, word, form, firstTry: true };
-  $("qcRoom").textContent = `LAMP ${ghostLit.filter(Boolean).length + 1}/4`;
-  $("qcSentence").innerHTML = rvEsc(parts[0]) + '<span class="rv-blank" id="qcBlank"></span>' + rvEsc(parts[1]);
-  $("qcMsg").style.color = "#bcb3c3";
-  $("qcMsg").textContent = "Choose the missing word to light the lamp!";
-  const box = $("qcOpts");
-  box.innerHTML = "";
-  choices.forEach((ch, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "choice rounded-xl p-3 text-left text-xs";
-    btn.innerHTML = `<span class="pixel text-[8px] text-[#e7c76a]">${String.fromCharCode(65+idx)}</span> <span class="ml-1 font-semibold">${rvEsc(ch)}</span>`;
-    btn.onclick = () => pickQuickChoice(btn, ch);
-    box.appendChild(btn);
-  });
-  SFX.click();
-  show("quickModal");
-}
-function closeQuickCheck() {
-  hide("quickModal");
-  qcState = null;
-  ghostGrace = Math.max(ghostGrace, 1.0);
-  clearInput();
-}
-function pickQuickChoice(btn, chosen) {
-  if (!qcState) return;
-  if (chosen !== qcState.word) {
-    btn.disabled = true; btn.style.opacity = ".38";
-    qcState.firstTry = false;
-    SFX.wrong();
-    $("qcMsg").style.color = "#f0a69b";
-    $("qcMsg").textContent = "Not quite! Read the sentence and try another word.";
-    return;
-  }
-  const { lampIdx, word, form, firstTry } = qcState;
-  if (!qcUsedWords.includes(word)) qcUsedWords.push(word);
-  const b = $("qcBlank");
-  if (b) { b.className = "rv-blank filled"; b.innerHTML = '<span class="hl-role">' + rvEsc(form) + "</span>"; }
-  SFX.correct();
-  $("qcMsg").style.color = "#9fd4ad";
-  $("qcMsg").textContent = "Power restored!";
-  document.querySelectorAll("#qcOpts button").forEach(x => x.disabled = true);
-  setTimeout(() => {
-    hide("quickModal");
-    qcState = null;
-    lightGhostLamp(lampIdx, firstTry ? 40 : 25);
-  }, 550);
 }
 function lightGhostLamp(lampIdx, bonus = 30) {
   if (ghostLit[lampIdx]) return;
@@ -2138,6 +2045,7 @@ function lightGhostLamp(lampIdx, bonus = 30) {
     setStage(1);
     say([{who:"detective", text:"All 4 lamps are lit! Golden light fills the floor and the shadow vanishes!"}]);
   } else {
+    SFX.correct();
     setStage(1);
     hintMsg = { text: `Lamp ${ghostLit.filter(Boolean).length}/4 lit! +${bonus} points`, until: Date.now() + 2200 };
   }
@@ -2153,7 +2061,7 @@ function interactables() {
         return a;
       }
       GHOST_LAMPS.forEach((lp, i) => {
-        if (!ghostLit[i]) a.push({x: lp.x, y: lp.y, click: 28, near: 62, label: "LIGHT", act: () => openQuickCheck(i)});
+        if (!ghostLit[i]) a.push({x: lp.x, y: lp.y, click: 28, near: 62, label: "LIGHT", act: () => lightGhostLamp(i, 30)});
       });
       GHOST_HIDES.forEach(hs => {
         a.push({x: hs.x, y: hs.y, click: 28, near: 60, label: "HIDE", act: () => toggleHide(hs)});
