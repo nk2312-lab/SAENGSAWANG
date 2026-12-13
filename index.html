@@ -743,6 +743,7 @@ RETURN TO ROOM
 <div id="endCase" class="text-[11px] text-[#a99eaa] mt-1"></div>
 <p class="text-sm mt-3 text-[#f5eadb]">"<span class="hl-role" id="endWord"></span>" means: <span id="endMeaning"></span>.</p>
 <div class="pixel text-[8px] text-[#e7c76a] mt-3"><span id="scoreLbl">SCORE</span> <span id="finalScore">0</span></div>
+<div id="endRank" class="hidden pixel text-[9px] mt-2 px-3 py-1 rounded-lg inline-block bg-[#2c2740] border border-[#e7c76a]"></div>
 <button id="endBtn" onclick="nextCase()" class="w-full mt-4 bg-[#d3a15a] hover:bg-[#e4b56b] text-[#211e2d] py-2 rounded-lg pixel text-[8px]">PLAY AGAIN</button>
 <button id="endMiss" class="hidden w-full mt-2 bg-[#9fd4ad] hover:bg-[#b4e3c0] text-[#211e2d] py-2 rounded-lg pixel text-[8px]">MISSED WORDS ONLY</button>
 <button id="endTitle" class="hidden w-full mt-3 bg-[#2c2740] hover:bg-[#3a3454] text-[#f5eadb] py-2 rounded-lg pixel text-[8px]">BACK TO TITLE</button>
@@ -1080,6 +1081,8 @@ let ghostClearedFloors = new Set();
 let playerHidden = false, hideSpot = null, ghostGrace = 0, spottedHiding = false;
 let shakeT = 0, flashRed = 0, flashGold = 0, stepSfxT = 0, hbTimer = 0;
 let ghost = { x: 500, y: 500, state: "patrol", wp: 2, targetWp: 1, prevWp: -1, dir: "d", walkT: 0, searchT: 0 };
+let footsteps = [], footToggle = 0, floorFireflies = [];
+let runMistakes = 0, ghostCatches = 0;
 
 const DECOY_LINES = {
   "under the bed": "Just dust bunnies and a broken hairpin under the bed.",
@@ -1120,7 +1123,7 @@ function setStage(n) {
     const litN = ghostLit.filter(Boolean).length;
     mt = ghostBanished
       ? "The shadow is banished! Take the elevator up to escape this floor!"
-      : `Power is out! Light all 4 lamps (${litN}/4). Use side passages & HIDE!`;
+      : `Power is out! Light all 4 lanterns (${litN}/4). Use side passages & HIDE!`;
   } else {
     if (n === 1 && caseNo > 1) mt = "Inspect suspicious spots in all 4 rooms to find the hidden letters.";
     if (n === 1 && lockedRoom >= 0 && !hasKey) mt += ` (Room ${lockedRoom + 1} is locked — find the key!)`;
@@ -1138,7 +1141,7 @@ function nextCase() {
   if (!queue.length) {
     const idx = CASES.map((_,i) => i).filter(i => l1Mode === "all" || missed1.includes(CASES[i].word));
     queue = shuffle(idx.length ? idx : CASES.map((_,i) => i)); runTotal = queue.length; caseNo = 0; score = 0;
-    seenWords = []; ghostClearedFloors = new Set();
+    seenWords = []; ghostClearedFloors = new Set(); runMistakes = 0; ghostCatches = 0;
   }
   ghostMode = false;
   cur = CASES[queue.shift()]; caseNo++; caseWrong = false;
@@ -1201,7 +1204,7 @@ function loadCase() {
 function updateHud() {
   $("score").textContent = score;
   const fl = $("foundLbl");
-  if (fl) fl.textContent = ghostMode ? "LAMPS" : "LETTERS";
+  if (fl) fl.textContent = ghostMode ? "LANTERNS" : "LETTERS";
   $("foundCount").textContent = ghostMode ? ghostLit.filter(Boolean).length : found.filter(Boolean).length;
 }
 const anyModal = () => ["letterModal","meetingModal","endModal","reviewModal","elevOverlay"].some(id => !$(id).classList.contains("hidden"));
@@ -1209,6 +1212,7 @@ const anyModal = () => ["letterModal","meetingModal","endModal","reviewModal","e
 let caseSolved = false;
 function beginCase() {
   found = [false,false,false,false]; allDone = false; caseSolved = false;
+  footsteps = []; floorFireflies = [];
   playerHidden = false; hideSpot = null;
   dialogue = null; active = null; auto = null; clearInput();
   ["letterModal","meetingModal","endModal"].forEach(hide);
@@ -1244,6 +1248,7 @@ function beginGhostFloor() {
   ghostMode = true;
   ghostLit = [false, false, false, false];
   ghostBanished = false;
+  footsteps = []; floorFireflies = [];
   playerHidden = false; hideSpot = null; ghostGrace = 2.4; spottedHiding = false;
   lockedRoom = -1; hasKey = false; keySpot = null;
   scene = "rooms"; dialogue = null; active = null; auto = null; clearInput(); player.dir = "d";
@@ -1261,7 +1266,7 @@ function useElevator() {
   if (ghostMode) {
     const litN = ghostLit.filter(Boolean).length;
     if (!ghostBanished) {
-      say([{who:"detective", text:`Four eerie seals lock the elevator. Light all 4 lamps first! (${litN}/4)`}]);
+      say([{who:"detective", text:`Four eerie seals lock the elevator. Light all 4 lanterns first! (${litN}/4)`}]);
     } else {
       say([{who:"detective", text:"The seals shattered! Let's get out of this haunted floor!"}], () => {
         const from = caseNo;
@@ -2043,11 +2048,11 @@ function lightGhostLamp(lampIdx, bonus = 30) {
     updateHud();
     SFX.banish();
     setStage(1);
-    say([{who:"detective", text:"All 4 lamps are lit! Golden light fills the floor and the shadow vanishes!"}]);
+    say([{who:"detective", text:"All 4 lanterns are lit! Golden light fills the floor and the shadow vanishes!"}]);
   } else {
     SFX.correct();
     setStage(1);
-    hintMsg = { text: `Lamp ${ghostLit.filter(Boolean).length}/4 lit! +${bonus} points`, until: Date.now() + 2200 };
+    hintMsg = { text: `Lantern ${ghostLit.filter(Boolean).length}/4 lit! +${bonus} points`, until: Date.now() + 2200 };
   }
 }
 
@@ -2211,51 +2216,51 @@ const ROOM_TEMPLATES = {
     hide: [376,200,"Wardrobe"],
     lamp: [96,158]
   },
-  // 1: Study / Office (Desk + Standing Lamp + Bookshelf + Drawer + Box, clear right/left paths)
+  // 1: Study / Office (Desk + Chair tucked neatly + Standing Lamp + Bookshelf + Drawer + Box)
   studyA: {
     wall: [{fn:"window",x:28,y:12},{fn:"clock",x:195,y:14},{fn:"lantern",x:275,y:3}],
     floor: [
-      {fn:"desk",ox:62,oy:112,lb:[2,8,103,62]},
-      {fn:"chair",ox:92,oy:192,lb:[3,6,42,45]},
-      {fn:"lamp",ox:182,oy:104,lb:[12,22,33,43]},
+      {fn:"desk",ox:52,oy:108,lb:[2,8,103,62]},
+      {fn:"chair",ox:62,oy:178,lb:[3,6,42,45]},
+      {fn:"lamp",ox:178,oy:104,lb:[12,22,33,43]},
       {fn:"bookshelf",ox:265,oy:84,lb:[2,42,46,92]},
       {fn:"drawer",ox:348,oy:116,lb:[2,28,66,70]},
-      {fn:"box",ox:362,oy:214,lb:[2,8,38,35]}
+      {fn:"box",ox:362,oy:222,lb:[2,8,38,35]}
     ],
-    spots: [[382,196,"inside the drawer"],[115,182,"under the desk"],[288,184,"behind the bookshelf"],[198,156,"beside the lamp"],[382,208,"inside the box"]],
+    spots: [[382,196,"inside the drawer"],[142,182,"under the desk"],[288,184,"behind the bookshelf"],[196,156,"beside the lamp"],[382,212,"inside the box"]],
     hide: [288,184,"Bookshelf"],
-    lamp: [130,240]
+    lamp: [130,242]
   },
-  // 2: Lounge / Living Parlor (Curtained Wall + TV + Sofa + CoffeeTable + Plant + Picture)
+  // 2: Lounge / Living Parlor (Curtained Wall + Sofa + CoffeeTable + TV console + Plant + Box)
   parlorA: {
     wall: [{fn:"curtain",x:22,y:10},{fn:"picture",x:126,y:14},{fn:"lantern",x:285,y:3}],
     floor: [
-      {fn:"tv",ox:340,oy:98,lb:[2,20,73,58]},
-      {fn:"sofa",ox:150,oy:144,lb:[-52,-16,62,33]},
-      {fn:"coffeeTable",ox:150,oy:228,lb:[-46,-6,46,24]},
-      {fn:"plant",ox:38,oy:112,lb:[4,18,36,38]},
-      {fn:"box",ox:36,oy:208,lb:[2,8,38,35]}
+      {fn:"tv",ox:338,oy:102,lb:[2,20,73,58]},
+      {fn:"sofa",ox:150,oy:142,lb:[-52,-16,62,33]},
+      {fn:"coffeeTable",ox:150,oy:226,lb:[-46,-6,46,24]},
+      {fn:"plant",ox:38,oy:108,lb:[4,18,36,38]},
+      {fn:"box",ox:36,oy:214,lb:[2,8,38,35]}
     ],
-    spots: [[64,104,"behind the curtain"],[150,258,"under the coffee table"],[56,158,"behind the plant"],[56,250,"inside the box"],[150,188,"under the sofa cushion"],[158,92,"behind the picture frame"]],
-    hide: [150,188,"Sofa"],
-    lamp: [310,165]
+    spots: [[64,104,"behind the curtain"],[150,256,"under the coffee table"],[56,154,"behind the plant"],[56,256,"inside the box"],[150,186,"under the sofa cushion"],[158,92,"behind the picture frame"]],
+    hide: [150,186,"Sofa"],
+    lamp: [310,175]
   },
-  // 3: Archive / Suite (Cabinet + Table with Candles + Bed + Doll in corner + Picture)
+  // 3: Archive / Suite (Cabinet + Table with Candles + Bed + Box + Doll in corner + Picture)
   archiveA: {
     wall: [{fn:"window",x:28,y:12},{fn:"picture",x:315,y:15},{fn:"lantern",x:255,y:3}],
     floor: [
       {fn:"cabinet",ox:56,oy:94,lb:[2,44,63,95]},
       {fn:"nightstand",ox:138,oy:108,lb:[2,8,46,35]},
       {fn:"candles",ox:148,oy:94,lb:null},
-      {fn:"bed",ox:292,oy:162,lb:[-72,-6,68,36]},
-      {fn:"books",ox:358,oy:114,lb:[0,4,28,24]},
+      {fn:"bed",ox:282,oy:162,lb:[-72,-6,68,36]},
+      {fn:"box",ox:366,oy:116,lb:[2,8,38,35]},
       {fn:"doll",ox:368,oy:214,lb:[7,15,23,33]}
     ],
-    spots: [[346,92,"beside the picture frame"],[88,198,"inside the cabinet"],[162,150,"beside the candles"],[292,208,"under the bed"],[380,254,"behind the doll"],[372,146,"under the books"]],
+    spots: [[346,92,"beside the picture frame"],[88,198,"inside the cabinet"],[162,150,"beside the candles"],[282,208,"under the bed"],[380,254,"behind the doll"],[386,160,"inside the box"]],
     hide: [88,198,"Cabinet"],
     lamp: [110,224]
   },
-  // 4: Executive Twin Suite (Bed left, Wardrobe middle-right, Sofa-chair corner)
+  // 4: Executive Twin Suite (Bed left, Nightstand + Lamp, Wardrobe right, Plant + Box)
   bedroomB: {
     wall: [{fn:"picture",x:35,y:14},{fn:"window",x:295,y:12},{fn:"lantern",x:210,y:3}],
     floor: [
@@ -2264,23 +2269,23 @@ const ROOM_TEMPLATES = {
       {fn:"lamp",ox:202,oy:116,lb:[12,22,33,43]},
       {fn:"wardrobe",ox:340,oy:94,lb:[4,46,68,98]},
       {fn:"plant",ox:294,oy:108,lb:[4,18,36,38]},
-      {fn:"box",ox:344,oy:214,lb:[2,8,38,35]}
+      {fn:"box",ox:344,oy:220,lb:[2,8,38,35]}
     ],
-    spots: [[115,204,"under the bed"],[374,200,"inside the wardrobe"],[312,154,"behind the plant"],[364,208,"inside the box"],[222,204,"under the nightstand"]],
+    spots: [[115,204,"under the bed"],[374,200,"inside the wardrobe"],[312,154,"behind the plant"],[364,212,"inside the box"],[222,204,"under the nightstand"]],
     hide: [374,200,"Wardrobe"],
     lamp: [82,225]
   },
-  // 5: Corner Library & Lounge (Bookshelves + Sofa + CoffeeTable + Desk)
+  // 5: Corner Library & Lounge (Twin Bookshelves + Desk + Chair + Sofa)
   studyB: {
     wall: [{fn:"clock",x:45,y:14},{fn:"window",x:295,y:12},{fn:"lantern",x:195,y:3}],
     floor: [
       {fn:"bookshelf",ox:48,oy:84,lb:[2,42,46,92]},
       {fn:"bookshelf",ox:108,oy:84,lb:[2,42,46,92]},
-      {fn:"desk",ox:275,oy:110,lb:[2,8,103,62]},
-      {fn:"chair",ox:305,oy:190,lb:[3,6,42,45]},
+      {fn:"desk",ox:275,oy:108,lb:[2,8,103,62]},
+      {fn:"chair",ox:282,oy:178,lb:[3,6,42,45]},
       {fn:"sofa",ox:110,oy:218,lb:[-52,-16,62,33]}
     ],
-    spots: [[70,184,"behind the bookshelf"],[326,180,"under the desk"],[115,256,"under the sofa cushion"],[326,244,"under the chair"],[130,184,"between the books"]],
+    spots: [[70,184,"behind the bookshelf"],[358,182,"under the desk"],[115,256,"under the sofa cushion"],[304,232,"under the chair"],[132,184,"between the books"]],
     hide: [115,256,"Sofa"],
     lamp: [215,155]
   }
@@ -2492,6 +2497,7 @@ function nextBfsWp(fromIdx, toIdx) {
 
 function catchByGhost() {
   clearInput();
+  ghostCatches++;
   playerHidden = false; hideSpot = null; spottedHiding = false;
   shakeT = 0.45; flashRed = 0.65;
   score = Math.max(0, score - 25);
@@ -2634,7 +2640,16 @@ function update(k) {
       if (player.moving) {
         player.walkT += k * 0.24;
         stepSfxT -= k / 60;
-        if (stepSfxT <= 0) { SFX.step(); stepSfxT = 0.25; }
+        if (stepSfxT <= 0) {
+          SFX.step();
+          stepSfxT = 0.25;
+          if (scene === "rooms" && (ghostMode || floorNo() <= 3)) {
+            footToggle = 1 - footToggle;
+            const perp = (player.dir === "l" || player.dir === "r") ? [0, footToggle ? 3 : -3] : [footToggle ? 3 : -3, 0];
+            footsteps.push({ x: player.x + perp[0], y: player.y + 6 + perp[1], life: 1.4 });
+            if (footsteps.length > 24) footsteps.shift();
+          }
+        }
       } else {
         stepSfxT = 0.04;
       }
@@ -2644,6 +2659,14 @@ function update(k) {
   }
 
   updateGhost(k);
+
+  // Fade dusty footprints & drift notebook fireflies
+  const dt = k / 60;
+  if (footsteps.length) {
+    footsteps.forEach(f => { f.life -= dt; });
+    footsteps = footsteps.filter(f => f.life > 0);
+  }
+  floorFireflies.forEach(ff => { ff.t += dt; });
 
   if (dialogue || anyModal()) {
     active = null;
@@ -2761,6 +2784,7 @@ function chooseAnswer(i) {
     if (btn.disabled) return;
     btn.disabled = true; btn.style.opacity = ".4";
     SFX.wrong();
+    runMistakes++;
     caseWrong = true; rvMiss(1, cur.word); if (!missed1.includes(cur.word)) missed1.push(cur.word); writeSave();
     score = Math.max(0, score - 50); updateHud();
     $("answerMsg").textContent = "Not yet! −50 points. Re-read your notes and connect the evidence.";
@@ -2768,6 +2792,16 @@ function chooseAnswer(i) {
   }
   SFX.correct();
   score += 100; updateHud(); hide("meetingModal"); caseSolved = true; flashGold = 0.7;
+  // Spawn golden fireflies from the detective's notebook ("Every new word is a little light")
+  for (let fi = 0; fi < 4; fi++) {
+    floorFireflies.push({
+      bx: player.x + (fi - 1.5) * 18,
+      by: player.y - 16 - fi * 8,
+      ph: fi * 1.6,
+      sp: 1.1 + fi * 0.25,
+      t: 0
+    });
+  }
   run1 = queue.length ? {mode: l1Mode, words: queue.map(i => CASES[i].word), caseNo: caseNo + 1, total: runTotal, score} : null;
   if (!learned.includes(cur.word)) learned.push(cur.word);
   if (!caseWrong) missed1 = missed1.filter(w => w !== cur.word);
@@ -2790,8 +2824,18 @@ function chooseAnswer(i) {
     $("endCase").textContent = justCleared ? "LEVEL 1 CLEARED! LEVEL 2 UNLOCKED!" : (queue.length ? `Floor ${caseNo} cleared · ${runTotal - caseNo} to go` : "LEVEL 1 COMPLETE");
     const nMiss = CASES.filter(c => missed1.includes(c.word)).length;
     if (queue.length) {
+      $("endRank").classList.add("hidden");
       $("endBtn").textContent = "TAKE THE ELEVATOR UP"; $("endBtn").onclick = rideElevator; $("endMiss").classList.add("hidden"); $("endTitle").classList.add("hidden");
     } else {
+      const rank = (runMistakes === 0 && ghostCatches === 0)
+        ? { txt: "RANK S · GRAND DETECTIVE", col: "#ffe9a0" }
+        : (runMistakes <= 2 && ghostCatches <= 1)
+        ? { txt: "RANK A · SHARP INSPECTOR", col: "#9fd4ad" }
+        : (runMistakes <= 5)
+        ? { txt: "RANK B · TOWER SLEUTH", col: "#9ec5ff" }
+        : { txt: "RANK C · ROOKIE DETECTIVE", col: "#d9b0b8" };
+      const er = $("endRank");
+      er.textContent = rank.txt; er.style.color = rank.col; er.classList.remove("hidden");
       $("endBtn").textContent = "START OVER"; $("endBtn").onclick = () => { SFX.click(); hide("endModal"); startLevel1("all"); };
       $("endMiss").textContent = "MISSED WORDS ONLY (" + nMiss + ")";
       $("endMiss").onclick = () => { SFX.click(); hide("endModal"); startLevel1("missed"); };
@@ -3297,21 +3341,55 @@ function drawDoorAndStatus(d) {
   ctx.beginPath(); ctx.arc(lx, ly, 7, 0, 6.283); ctx.fill();
 }
 
+function drawGhostLantern(x, y, lit) {
+  const t = Date.now() / 1000;
+  // Iron stand base + hook post
+  ctx.fillStyle = "#26202b";
+  ctx.fillRect(x - 6, y + 4, 12, 4);
+  ctx.fillRect(x - 1, y - 16, 3, 21);
+  ctx.fillRect(x - 1, y - 16, 9, 3);
+  // Hanging lantern body at (x+6, y-12)
+  const lx = x + 5, ly = y - 13;
+  ctx.fillStyle = "#1c1722";
+  ctx.fillRect(lx - 4, ly, 8, 2);
+  ctx.fillRect(lx - 5, ly + 2, 10, 10);
+  ctx.fillRect(lx - 4, ly + 12, 8, 2);
+  if (lit) {
+    const fl = 0.85 + 0.15 * Math.sin(t * 8 + x);
+    const g = ctx.createRadialGradient(lx, ly + 7, 2, lx, ly + 7, 64);
+    g.addColorStop(0, `rgba(255,215,110,${(0.45 * fl).toFixed(3)})`);
+    g.addColorStop(1, "rgba(255,215,110,0)");
+    ctx.fillStyle = g; ctx.fillRect(lx - 64, ly - 57, 128, 128);
+    ctx.fillStyle = "#c98a3c"; ctx.fillRect(lx - 3, ly + 3, 6, 8);
+    ctx.fillStyle = "#f6c765"; ctx.fillRect(lx - 2, ly + 4, 4, 6);
+    ctx.fillStyle = "#fff4bd"; ctx.fillRect(lx - 1, ly + 5, 2, 3);
+  } else {
+    const pulse = 0.4 + 0.45 * Math.abs(Math.sin(t * 2.5 + x));
+    const g = ctx.createRadialGradient(lx, ly + 7, 1, lx, ly + 7, 22);
+    g.addColorStop(0, `rgba(130,190,255,${(0.30 * pulse).toFixed(3)})`);
+    g.addColorStop(1, "rgba(130,190,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(lx - 22, ly - 15, 44, 44);
+    ctx.fillStyle = "#2b384d"; ctx.fillRect(lx - 3, ly + 3, 6, 8);
+    ctx.fillStyle = `rgba(170,220,255,${pulse.toFixed(2)})`;
+    ctx.fillRect(lx - 1, ly + 6, 2, 3);
+  }
+}
+
+function inFlashlightBeam(tx, ty, maxDist = 155) {
+  if (playerHidden) return false;
+  const dx = tx - player.x, dy = ty - (player.y - 6), d = Math.hypot(dx, dy);
+  if (d < 28) return true;
+  if (d > maxDist) return false;
+  const dirVec = {d:[0,1], u:[0,-1], l:[-1,0], r:[1,0]}[player.dir] || [0,1];
+  return (dx / d * dirVec[0] + dy / d * dirVec[1]) > 0.42;
+}
+
 function drawRoomItemsAndSpots(i) {
   const r = rooms[i];
   const t = Date.now() / 1000;
   if (ghostMode) {
     const lp = GHOST_LAMPS[i], lit = ghostLit[i];
-    if (lp) {
-      ctx.fillStyle = "#2b2533"; ctx.fillRect(lp.x - 8, lp.y - 14, 16, 20);
-      ctx.fillStyle = lit ? "#ffd86b" : (Math.floor(t * 3) % 2 ? "#ff3b5c" : "#6b1d2f");
-      ctx.fillRect(lp.x - 5, lp.y - 10, 10, 10);
-      if (lit) {
-        const g = ctx.createRadialGradient(lp.x, lp.y - 5, 2, lp.x, lp.y - 5, 58);
-        g.addColorStop(0, "rgba(255,220,120,.38)"); g.addColorStop(1, "rgba(255,220,120,0)");
-        ctx.fillStyle = g; ctx.fillRect(lp.x - 58, lp.y - 63, 116, 116);
-      }
-    }
+    if (lp) drawGhostLantern(lp.x, lp.y, lit);
     const hs = GHOST_HIDES[i];
     if (hs) {
       ctx.strokeStyle = "rgba(130, 210, 255, .45)"; ctx.lineWidth = 1.5;
@@ -3327,16 +3405,19 @@ function drawRoomItemsAndSpots(i) {
       return;
     }
     if (sp.checked) {
-      ctx.fillStyle = "rgba(180,170,190,.35)";
+      ctx.fillStyle = "rgba(180,170,190,.42)";
       ctx.beginPath(); ctx.arc(sp.x, sp.y, 3, 0, 6.283); ctx.fill();
       return;
     }
-    const pulse = 0.35 + 0.55 * Math.abs(Math.sin(t * 2.6 + i + si * 1.9));
-    ctx.fillStyle = `rgba(255, 224, 130, ${(0.32 * pulse).toFixed(2)})`;
-    ctx.beginPath(); ctx.arc(sp.x, sp.y, 9, 0, 6.283); ctx.fill();
-    ctx.fillStyle = `rgba(255, 245, 195, ${pulse.toFixed(2)})`;
-    ctx.fillRect(sp.x - 3, sp.y - 1, 6, 2);
-    ctx.fillRect(sp.x - 1, sp.y - 3, 2, 6);
+    const litByBeam = inFlashlightBeam(sp.x, sp.y, 155);
+    const pulse = 0.45 + 0.55 * Math.abs(Math.sin(t * (litByBeam ? 4.2 : 2.6) + i + si * 1.9));
+    const rad = litByBeam ? 13 : 10;
+    ctx.fillStyle = `rgba(255, 224, 130, ${((litByBeam ? 0.52 : 0.36) * pulse).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(sp.x, sp.y, rad, 0, 6.283); ctx.fill();
+    ctx.fillStyle = litByBeam ? `rgba(255, 252, 225, ${Math.min(1, pulse + 0.25).toFixed(2)})` : `rgba(255, 248, 205, ${pulse.toFixed(2)})`;
+    const arm = litByBeam ? 6 : 4;
+    ctx.fillRect(sp.x - arm, sp.y - 1, arm * 2, 2);
+    ctx.fillRect(sp.x - 1, sp.y - arm, 2, arm * 2);
   });
 }
 
@@ -3353,11 +3434,37 @@ function drawBrassKey() {
   ctx.fillRect(x + 7, y + 1, 2, 2);
 }
 
+function drawGhostAtmosphere() {
+  if (!ghostMode || ghostBanished) return;
+  const t = Date.now() / 1000;
+  // Soft drifting spectral mist wisps inside the building (spooky without being harsh)
+  for (let i = 0; i < 12; i++) {
+    const rx = ROOM_GEO.m + ((i * 173 + t * (12 + (i % 4) * 4)) % Math.max(200, ROOM_GEO.rw * 2 + ROOM_GEO.gx));
+    const ry = ROOM_GEO.mt + 60 + ((i * 119 + Math.sin(t * 0.7 + i) * 18) % Math.max(200, ROOM_GEO.rh * 2 + ROOM_GEO.gt - 80));
+    ctx.fillStyle = i % 3 === 0 ? "rgba(165, 95, 220, 0.14)" : "rgba(120, 180, 255, 0.12)";
+    ctx.beginPath(); ctx.arc(rx, ry, 2.2 + (i % 2), 0, 6.283); ctx.fill();
+  }
+  // Subtle eerie floor mist bands
+  for (let b = 0; b < 3; b++) {
+    const mx = ROOM_GEO.cx + Math.sin(t * 0.4 + b * 2.1) * 180;
+    const my = ROOM_GEO.cy + (b - 1) * 145;
+    ctx.fillStyle = "rgba(95, 35, 115, 0.09)";
+    ctx.beginPath(); ctx.ellipse(mx, my, 120, 26, 0, 0, 6.283); ctx.fill();
+  }
+}
+
 function drawGhost() {
   if (!ghostMode || ghostBanished) return;
   const x = ghost.x, y = ghost.y, t = Date.now() / 1000;
   const bob = Math.sin(t * 5) * 3;
   const k = charK();
+  // Soft trailing wisps behind the ghost
+  for (let w = 1; w <= 3; w++) {
+    const wx = x - (ghost.dir === "r" ? w * 7 : ghost.dir === "l" ? -w * 7 : 0);
+    const wy = y - (ghost.dir === "d" ? w * 5 : ghost.dir === "u" ? -w * 5 : 0);
+    ctx.fillStyle = `rgba(95, 25, 85, ${(0.18 - w * 0.045).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(wx, wy - 12 * k, (9 - w * 2) * k, 0, 6.283); ctx.fill();
+  }
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(k, k);
@@ -3466,7 +3573,6 @@ function drawRoomsScene() {
       if (RS.f === 1) w.fn(w.wx, w.wy, ...w.args);
       else { ctx.save(); ctx.translate(w.wx, w.wy); ctx.scale(RS.f, RS.f); ctx.translate(-w.wx, -w.wy); w.fn(w.wx, w.wy, ...w.args); ctx.restore(); }
     });
-    drawRoomItemsAndSpots(i);
   });
   ROOM_DOORS.forEach(drawDoorAndStatus);
   if (ghostMode) {
@@ -3481,6 +3587,13 @@ function drawRoomsScene() {
   }
   drawElevatorHub();
   drawBrassKey();
+
+  // Dusty footprints on abandoned floors (1-3) & ghost floor
+  footsteps.forEach(fp => {
+    const a = Math.max(0, Math.min(0.32, (fp.life / 1.4) * 0.32));
+    ctx.fillStyle = `rgba(25, 20, 24, ${a.toFixed(3)})`;
+    ctx.fillRect(fp.x - 2, fp.y - 1, 4, 3);
+  });
 
   const sortList = [];
   rooms.forEach((_, i) => {
@@ -3499,6 +3612,10 @@ function drawRoomsScene() {
 
   sortList.sort((a, b) => a.sortY - b.sortY);
   sortList.forEach(e => e.draw());
+
+  // Draw INSPECT sparkles, found letters, and ghost lanterns AFTER furniture so they are never hidden behind chairs/tables!
+  rooms.forEach((_, i) => drawRoomItemsAndSpots(i));
+  drawGhostAtmosphere();
 
   rooms.forEach((_, i) => floorOver(i));
 }
@@ -3533,6 +3650,30 @@ function draw() {
   ctx.restore();
 
   if (scene === "rooms") drawAtmosphericLighting();
+
+  // Golden fireflies from solved notebook & ghost eye glint in flashlight beam
+  if (scene === "rooms") {
+    ctx.save();
+    ctx.scale(CAM.z, CAM.z);
+    ctx.translate(-CAM.x, -CAM.y);
+    floorFireflies.forEach(ff => {
+      const fx = ff.bx + Math.sin(ff.t * ff.sp + ff.ph) * 26;
+      const fy = ff.by + Math.cos(ff.t * ff.sp * 0.8 + ff.ph) * 16 - Math.min(45, ff.t * 14);
+      const b = 0.65 + 0.35 * Math.sin(ff.t * 4.5 + ff.ph);
+      const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, 14);
+      g.addColorStop(0, `rgba(255,245,175,${(0.75 * b).toFixed(2)})`);
+      g.addColorStop(1, "rgba(255,220,110,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, fy, 14, 0, 6.283); ctx.fill();
+      ctx.fillStyle = "#fffbd0"; ctx.fillRect(fx - 1, fy - 1, 2.5, 2.5);
+    });
+    if (ghostMode && !ghostBanished && inFlashlightBeam(ghost.x, ghost.y, 210)) {
+      const k = charK(), bob = Math.sin(Date.now() / 200) * 3;
+      ctx.fillStyle = "rgba(255, 65, 95, 0.78)";
+      ctx.fillRect(ghost.x - 4 * k, ghost.y + (-20 + bob) * k, 2.5 * k, 2.5 * k);
+      ctx.fillRect(ghost.x + 2 * k, ghost.y + (-20 + bob) * k, 2.5 * k, 2.5 * k);
+    }
+    ctx.restore();
+  }
 
   ctx.save();
   if (scene === "lobby") ctx.scale(LB.s, LB.s);
