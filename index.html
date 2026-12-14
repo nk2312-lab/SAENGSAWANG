@@ -801,7 +801,7 @@ const CASES = [
 {
   word: "distinct", pos: "adj.", img: IMG_DISTINCT,
   clues: [
-    "There is a distinct smell of cigarettes in here.",
+    "There's a distinct smell of cigarettes in here.",
     "It is necessary to keep these two issues distinct.",
     "His voice was quiet but every word was distinct.",
     "Look at the picture."
@@ -839,7 +839,7 @@ const CASES = [
     "Vertebrates don’t include molluscs, arthropods, and worms.",
     "Look at the picture."
   ],
-  opts: ["having a spine (= back bone)", "having no bones at all", "having six legs", "having eight legs"], decoys: ["having a soft body with no spine", "having many tentacles"],
+  opts: ["having a spine (= back bone)", "having a hard outer shell", "having a tail", "having wings"], decoys: ["living only on land"],
   ans: 0
 },
 {
@@ -1076,7 +1076,7 @@ let lockedRoom = -1, hasKey = false, keySpot = null;
 let seenWords = [];
 
 // Ghost fake floor state
-let ghostMode = false, ghostLit = [false, false, false, false], ghostBanished = false;
+let ghostWordFloor = false, ghostMode = false, ghostLit = [false, false, false, false], ghostBanished = false;
 let ghostClearedFloors = new Set(), ghostRound = 0, ghostLampPicks = [0, 0, 0, 0], ghostCutscene = null;
 let ghostPlan = { r1: 3, r2: 7, r3: null }, ghostSurgeT = 0, ghostLastRoom = 0, pendingPoliceReport = false;
 let playerHidden = false, hideSpot = null, ghostGrace = 0, spottedHiding = false;
@@ -1114,7 +1114,7 @@ function openMission(on) {
   clearTimeout(missionTimer);
   if (on && document.documentElement.classList.contains("phone")) missionTimer = setTimeout(() => openMission(false), 6500);
 }
-const caseLabel = () => ghostMode ? "FLOOR ?? · HAUNTED" : `FLOOR ${caseNo}/${runTotal} ${cur ? cur.word.toUpperCase() + "(" + cur.pos + ")" : ""}`;
+const caseLabel = () => `FLOOR ${caseNo}/${runTotal} ${cur ? cur.word.toUpperCase() + "(" + cur.pos + ")" : ""}${ghostMode ? " · HAUNTED" : ""}`;
 function setStage(n) {
   stage = n;
   $("caseChip").textContent = caseLabel();
@@ -1122,7 +1122,15 @@ function setStage(n) {
   let mt = missions[n];
   if (ghostMode) {
     const litN = ghostLit.filter(Boolean).length;
-    if (ghostBanished) {
+    if (ghostWordFloor) {
+      if (ghostBanished) {
+        if (n === 3 && queue.length) mt = "Case closed! Take the elevator up to the next floor.";
+      } else if (ghostRound >= 3) {
+        mt = `The floor has warped! Find the 4 letters (${litN}/4), dodge the phantom's surge & HIDE!`;
+      } else {
+        mt = `Power is out! Inspect the rooms for the 4 letters (${litN}/4). Use side passages & HIDE!`;
+      }
+    } else if (ghostBanished) {
       mt = "The shadow is banished! Take the elevator up to escape this floor!";
     } else if (ghostRound >= 3) {
       mt = `The floor has warped! Find 4 sealed letters (${litN}/4), dodge the phantom's surge & HIDE!`;
@@ -1164,7 +1172,7 @@ function nextCase() {
       ghostPlan = { r1: null, r2: null, r3: null };
     }
   }
-  ghostMode = false;
+  ghostMode = false; ghostWordFloor = false;
   cur = CASES[queue.shift()]; caseNo++; caseWrong = false;
   if (!seenWords.includes(cur.word)) seenWords.push(cur.word);
   run1 = {mode: l1Mode, words: [cur.word, ...queue.map(i => CASES[i].word)], caseNo, total: runTotal, score}; writeSave();
@@ -1238,7 +1246,7 @@ function beginCase() {
   dialogue = null; active = null; auto = null; clearInput();
   ["letterModal","meetingModal","endModal"].forEach(hide);
   updateHud();
-  if (caseNo === 1) startIntro(); else enterFloor();
+  if (caseNo === 1) startIntro(); else if (isHauntedFloor()) beginGhostFloor(true); else enterFloor();
 }
 function beginLobby() {
   scene = "lobby"; dialogue = null; active = null; auto = null; clearInput(); player.dir = "u"; applyCanvasMode();
@@ -1254,15 +1262,15 @@ function beginLobby() {
   ], () => setStage(1)));
 }
 function enterFloor() {
-  ghostMode = false; playerHidden = false; hideSpot = null;
+  ghostMode = false; ghostWordFloor = false; playerHidden = false; hideSpot = null;
   scene = "rooms"; dialogue = null; active = null; auto = null; clearInput(); player.dir = "d"; applyCanvasMode(); goScene("rooms");
   snapCam();
   setStage(1);
   say([{who:"detective", text:`Floor ${caseNo}. Let me inspect the four rooms for hidden letters.`}]);
 }
-function shouldTriggerGhost(completedCase) {
-  if (!queue.length || completedCase <= 1 || ghostClearedFloors.has(completedCase)) return false;
-  return completedCase === ghostPlan.r1 || completedCase === ghostPlan.r2 || completedCase === ghostPlan.r3;
+// A haunted floor IS the floor of one of the words (no extra floor): the 4 real letters are found while the phantom prowls
+function isHauntedFloor() {
+  return caseNo > 1 && queue.length > 0 && (caseNo === ghostPlan.r1 || caseNo === ghostPlan.r2 || caseNo === ghostPlan.r3);
 }
 function startGhostCutscene(type, gx, gy, onDone) {
   clearInput();
@@ -1274,8 +1282,8 @@ function startGhostCutscene(type, gx, gy, onDone) {
   }));
   ghostCutscene = { type, t: 0, dur: type === "revive" ? 4.2 : 4.1, gx, gy, particles, hitMask: 0, onDone };
 }
-function beginGhostFloor() {
-  ghostMode = true;
+function beginGhostFloor(wordFloor) {
+  ghostMode = true; ghostWordFloor = true; // haunted floor is always the floor of a word (never an extra floor)
   ghostRound++;
   ghostLit = [false, false, false, false];
   ghostBanished = false;
@@ -1303,7 +1311,7 @@ function beginGhostFloor() {
       if (ghostRound >= 3) {
         say([
           {who:"detective", text:"Here we go again.. Wait—why is the hallway warped, and why does it have pink cat ears?!"},
-          {who:"detective", text:"Be careful! It surges with speed every few seconds. Find the 4 sealed letters and HIDE when it glows bright red!"}
+          {who:"detective", text:`Be careful! It surges with speed every few seconds. Find the 4 ${ghostWordFloor ? "" : "sealed "}letters and HIDE when it glows bright red!`}
         ]);
       } else {
         say([{who:"detective", text:"Here we go again.."}]);
@@ -1311,13 +1319,18 @@ function beginGhostFloor() {
     });
   } else {
     say([
-      {who:"detective", text:"What?! The elevator stopped on a pitch-black floor... and the doors are sealed!"},
-      {who:"detective", text:"Something is prowling in the dark! Find the 4 sealed letters in the rooms, use the side passages, and HIDE if it spots you!"}
+      {who:"detective", text:ghostWordFloor ? `Floor ${caseNo}... wait. The lights just went out!` : "What?! The elevator stopped on a pitch-black floor... and the doors are sealed!"},
+      {who:"detective", text:`Something is prowling in the dark! Find the 4 ${ghostWordFloor ? "" : "sealed "}letters in the rooms, use the side passages, and HIDE if it spots you!`}
     ]);
   }
 }
 function useElevator() {
-  if (ghostMode) {
+  if (ghostMode && ghostWordFloor && !ghostBanished) {
+    const litW = ghostLit.filter(Boolean).length;
+    say([{who:"detective", text:`The shadow still blocks the elevator. Find all 4 letters first! (${litW}/4)`}]);
+    return;
+  }
+  if (ghostMode && !ghostWordFloor) {
     const litN = ghostLit.filter(Boolean).length;
     if (!ghostBanished) {
       say([{who:"detective", text:`Four eerie seals lock the elevator. Find all 4 sealed letters first! (${litN}/4)`}]);
@@ -1370,12 +1383,7 @@ function elevatorAnim(from, to, mid, glitch = false) {
 function rideElevator() {
   hide("endModal");
   const from = caseNo;
-  if (shouldTriggerGhost(from)) {
-    ghostClearedFloors.add(from);
-    elevatorAnim(from, "??", beginGhostFloor, true);
-  } else {
-    elevatorAnim(from, from + 1, nextCase, false);
-  }
+  elevatorAnim(from, from + 1, nextCase, false);
 }
 
 function doAction() {
@@ -2125,7 +2133,7 @@ const GHOST_LETTER_NOTES = [
 function inspectSpot(ri, sp) {
   if (sp.isReal) {
     sp.checked = true;
-    if (ghostMode) openGhostLetter(ri, sp);
+    if (ghostMode && !ghostWordFloor) openGhostLetter(ri, sp);
     else openLetter(ri);
     return;
   }
@@ -2959,7 +2967,10 @@ function openLetter(i) {
   clearInput();
   const r = rooms[i];
   const wasNew = !found[i];
-  if (wasNew) { found[i] = true; score += 25; }
+  if (wasNew) {
+    found[i] = true; score += 25;
+    if (ghostMode) { ghostLit[i] = true; ghostGrace = Math.max(ghostGrace, 1.5); ghostLastRoom = i; }
+  }
   SFX.paper();
   updateHud();
   setStage(stage);
@@ -2986,8 +2997,16 @@ function closeLetter() {
       startGhostCutscene("banish", ghost.x, ghost.y, () => {
         ghostBanished = true;
         flashGold = 0.85;
-        setStage(1);
-        say([{who:"detective", text:"All 4 sealed letters are gathered! Golden light fills the floor and the shadow vanishes!"}]);
+        if (ghostWordFloor) {
+          allDone = true; setStage(2);
+          say([
+            {who:"detective", text:"All four letters are gathered! Golden light fills the floor and the shadow vanishes!"},
+            {who:"detective", text:"Let me take out my notebook and write the clues down."}
+          ], openMeeting);
+        } else {
+          setStage(1);
+          say([{who:"detective", text:"All 4 sealed letters are gathered! Golden light fills the floor and the shadow vanishes!"}]);
+        }
       });
     } else if (ghostRound >= 2 && ghost.state === "patrol" && ghostLastRoom >= 0) {
       const roomDoorWp = [3, 6, 9, 12][ghostLastRoom];
@@ -3168,7 +3187,7 @@ function floorOver(i) {
 function drawElevatorHub() {
   const ex = ROOM_GEO.ex, ey = ROOM_GEO.ey;
   const ready = ghostMode ? ghostBanished : !!(found && found.every(Boolean));
-  const f = ghostMode ? "??" : String(floorNo());
+  const f = (ghostMode && !ghostWordFloor) ? "??" : String(floorNo());
 
   ctx.fillStyle = "#221e2a"; ctx.fillRect(ex - 32, ey - 26, 64, 48);
   ctx.fillStyle = "#5c5363"; ctx.fillRect(ex - 28, ey - 22, 56, 42);
