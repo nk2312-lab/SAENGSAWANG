@@ -486,15 +486,15 @@ html.touch #fsBtn { display: flex; }
 @media (orientation: portrait) { html.touch .gate-rot { display: block; margin-top: 26px; max-width: 86vw; padding: 10px 14px; font-size: 10px; font-weight: 400; line-height: 1.7; color: #ffd98a; background: rgba(44,39,64,.92); border: 2px solid #e7c76a; border-radius: 12px; box-shadow: 0 0 14px rgba(231,199,106,.35); } }
 .gate-sub { width: 100%; text-align: center; margin-top: 30px; font-family: 'Press Start 2P', monospace; font-size: clamp(8px, 1.15vw, 14px); line-height: 2; color: #c3cdf0; text-shadow: 2px 2px 0 #0a0d1e; }
 .fs-go {
-  margin-top: 46px; position: relative; display: inline-block; padding: 22px 48px; border: 0; border-radius: 0; cursor: pointer;
-  font-family: 'Press Start 2P', monospace; font-size: clamp(12px, 1.6vw, 20px); line-height: 1.9; color: #ffe9a0; background: #232a5c; text-align: center; letter-spacing: 0; white-space: nowrap;
-  box-shadow: inset 0 6px 0 0 #3a4690, inset 0 -6px 0 0 #141a40;
+  margin-top: 46px; position: relative; display: inline-block; padding: 4px 30px 4px 52px; border: 20px solid #232a5c; border-radius: 0; cursor: pointer;
+  border-image: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2215%22 height=%2215%22 viewBox=%220 0 15 15%22 shape-rendering=%22crispEdges%22><path fill='%230b0e26' d='M3 0h9v1h-9zM2 1h1v1h-1zM12 1h1v1h-1zM1 2h1v1h-1zM13 2h1v1h-1zM0 3h1v1h-1zM14 3h1v1h-1zM0 4h1v1h-1zM14 4h1v1h-1zM0 5h1v1h-1zM14 5h1v1h-1zM0 6h1v1h-1zM14 6h1v1h-1zM0 7h1v1h-1zM14 7h1v1h-1zM0 8h1v1h-1zM14 8h1v1h-1zM0 9h1v1h-1zM14 9h1v1h-1zM0 10h1v1h-1zM14 10h1v1h-1zM0 11h1v1h-1zM14 11h1v1h-1zM1 12h1v1h-1zM13 12h1v1h-1zM2 13h1v1h-1zM12 13h1v1h-1zM3 14h9v1h-9z'/><path fill='%234a58b8' d='M3 1h9v1h-9zM2 2h11v1h-11z'/><path fill='%23232a5c' d='M1 3h13v1h-13zM1 4h13v1h-13zM1 5h13v1h-13zM1 6h13v1h-13zM1 7h13v1h-13zM1 8h13v1h-13zM1 9h13v1h-13zM1 10h13v1h-13zM1 11h13v1h-13z'/><path fill='%23121738' d='M2 12h11v1h-11zM3 13h9v1h-9z'/></svg>") 5 stretch; background: #232a5c; background-clip: padding-box; image-rendering: pixelated;
+  font-family: 'Press Start 2P', monospace; font-size: clamp(12px, 1.6vw, 20px); line-height: 1.9; color: #ffe9a0; text-align: center; letter-spacing: 0; white-space: nowrap;
   animation: gGlow 1.5s ease-in-out infinite alternate;
 }
-.fs-go .arr { position: absolute; left: .7em; top: 22px; margin: 0; color: #9fd4ad; animation: gBlink 1s steps(1) infinite; }
+.fs-go .arr { position: absolute; left: .6em; top: 50%; width: .6em; height: 1.1em; margin: -.55em 0 0 0; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='11' viewBox='0 0 6 11' shape-rendering='crispEdges'><path fill='%239fd4ad' d='M0 0 h1 v1 h-1 zM0 1 h2 v1 h-2 zM0 2 h3 v1 h-3 zM0 3 h4 v1 h-4 zM0 4 h5 v1 h-5 zM0 5 h6 v1 h-6 zM0 6 h5 v1 h-5 zM0 7 h4 v1 h-4 zM0 8 h3 v1 h-3 zM0 9 h2 v1 h-2 zM0 10 h1 v1 h-1 z'/></svg>") no-repeat 0 0 / 100% 100%; image-rendering: pixelated; animation: gBlink 1s steps(1) infinite; }
 .fs-go small { display: block; margin-top: 6px; font-size: .6em; color: #9fd4ad; }
 .fs-go:hover { background: #2e377a; }
-.fs-go:active { transform: translateY(4px); box-shadow: inset 0 6px 0 0 #141a40; }
+.fs-go:active { transform: translateY(4px); }
 @keyframes gBlink { 50% { visibility: hidden; } }
 @keyframes gGlow {
   from { filter: drop-shadow(0 0 6px rgba(255,214,110,.45)) drop-shadow(0 0 14px rgba(255,200,90,.25)); }
@@ -502,8 +502,7 @@ html.touch #fsBtn { display: flex; }
 }
 @media (max-height: 480px) {
   .gate-sub { margin-top: 12px; }
-  .fs-go { margin-top: 22px; padding: 12px 34px; }
-  .fs-go .arr { top: 12px; }
+  .fs-go { margin-top: 22px; padding: 0 20px 0 40px; border-width: 15px; }
 }
 #fsToast {
   position: fixed; z-index: 210; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); transform: translateX(-50%);
@@ -620,6 +619,10 @@ html body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: op
 .pxi-check{width:1.3333em;height:1.0em;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 6' shape-rendering='crispEdges'><path fill='%237bd389' d='M6 0h2v1h-2zM5 1h3v1h-3zM0 2h1v1h-1zM4 2h3v1h-3zM0 3h2v1h-2zM3 3h3v1h-3zM1 4h4v1h-4zM2 5h2v1h-2z'/></svg>")}
 .pxi-cross{width:1.1429em;height:1.0em;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges'><path fill='%23c4332b' d='M0 0h2v1h-2zM6 0h2v1h-2zM1 1h2v1h-2zM5 1h2v1h-2zM2 2h4v1h-4zM3 3h2v1h-2zM2 4h4v1h-4zM1 5h2v1h-2zM5 5h2v1h-2zM0 6h2v1h-2zM6 6h2v1h-2z'/></svg>")}
 .pxi-arrow{width:1.1429em;height:1.0em;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges'><path fill='%23e7c76a' d='M3 0h1v1h-1zM2 1h3v1h-3zM1 2h5v1h-5zM0 3h7v1h-7zM2 4h3v1h-3zM2 5h3v1h-3zM2 6h3v1h-3z'/></svg>")}
+
+/* ===== Pixel boxes: square corners ===== */
+.rounded, [class*="rounded-"], .modal-card, .choice, .nb-card, .nb-card .choice, .rv-paper, .rv-sum-row, .rv-orb, .gate-rot, #rotHint, #fsToast, .rot-share, .hl-role, .nb-line .hl-role, #ctrlBar, #missionBar, .dpad { border-radius: 0 !important; }
+#fsToast { font-size: 9px; line-height: 1.8; }
 </style>
 </head>
 
@@ -695,7 +698,7 @@ html body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: op
   <div class="fs-card">
     <div class="gate-title">SAENG<br>SAWANG</div>
     <div class="gate-sub">Every new word is a little light.</div>
-    <button id="fsGoBtn" type="button" class="fs-go"><span class="arr">&#9654;</span><span id="fsGoMain">CLICK TO PLAY</span></button>
+    <button id="fsGoBtn" type="button" class="fs-go"><span class="arr"></span><span id="fsGoMain">CLICK TO PLAY</span></button>
     <div class="gate-rot"><i class="pxi pxi-phone"></i> Rotate your device sideways to play</div>
   </div>
 </div>
@@ -4226,7 +4229,7 @@ function drawLobby() {
   ctx.fillStyle = "#f2d58b"; ctx.font = '8px "Press Start 2P"'; ctx.textAlign = "center"; ctx.fillText("SERVICE",cx,219); ctx.textAlign = "left";
 
   for (let i=0;i<5;i++) { ctx.fillStyle = i%2 ? "#8c5a48" : "#a66b55"; ctx.fillRect(sx,sy+i*18,110,18); }
-  ctx.fillStyle = "#f2d58b"; ctx.font = '8px "Press Start 2P"'; ctx.fillText("ROOMS 1-4 ▲",sx-8,sy-12);
+  ctx.fillStyle = "#f2d58b"; ctx.font = '8px "Press Start 2P"'; ctx.fillText("ROOMS 1-4",sx-8,sy-12); { const tx = sx - 8 + ctx.measureText("ROOMS 1-4 ").width; for (let r = 0; r < 4; r++) ctx.fillRect(tx + (3 - r), sy - 20 + r * 2, r * 2 + 1, 2); }
 
   drawPerson(px,py,"#3e5f8a","#22304a");
   ctx.fillStyle = "#f2d58b"; ctx.fillText("POLICE",px-32,py+38);
@@ -4290,7 +4293,7 @@ function drawBubble() {
       ctx.fillText(t,x,by+40+i*lh); x += ctx.measureText(t+" ").width;
     });
   });
-  ctx.fillStyle = "#8d849a"; ctx.font = "7px 'Press Start 2P', Kanit, monospace"; ctx.fillText("▶",bx+W-22,by+H-8);
+  ctx.fillStyle = "#8d849a"; ctx.font = "7px 'Press Start 2P', Kanit, monospace"; for (let r = 0; r < 5; r++) ctx.fillRect(bx+W-24, by+H-17+r*2, (r < 3 ? r + 1 : 5 - r) * 2, 2);
   ctx.restore();
 }
 
