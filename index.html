@@ -1078,6 +1078,7 @@ let seenWords = [];
 // Ghost fake floor state
 let ghostMode = false, ghostLit = [false, false, false, false], ghostBanished = false;
 let ghostClearedFloors = new Set(), ghostRound = 0, ghostLampPicks = [0, 0, 0, 0], ghostCutscene = null;
+let ghostPlan = { r1: 3, r2: 7, r3: null }, ghostSurgeT = 0, ghostLastRoom = 0, pendingPoliceReport = false;
 let playerHidden = false, hideSpot = null, ghostGrace = 0, spottedHiding = false;
 let shakeT = 0, flashRed = 0, flashGold = 0, stepSfxT = 0, hbTimer = 0;
 let ghost = { x: 500, y: 500, state: "patrol", wp: 2, targetWp: 1, prevWp: -1, dir: "d", walkT: 0, searchT: 0 };
@@ -1121,9 +1122,17 @@ function setStage(n) {
   let mt = missions[n];
   if (ghostMode) {
     const litN = ghostLit.filter(Boolean).length;
-    mt = ghostBanished
-      ? "The shadow is banished! Take the elevator up to escape this floor!"
-      : `Power is out! Light all 4 lanterns (${litN}/4). Use side passages & HIDE!`;
+    if (ghostBanished) {
+      mt = "The shadow is banished! Take the elevator up to escape this floor!";
+    } else if (ghostRound >= 3) {
+      mt = `The floor has warped! Find 4 sealed letters (${litN}/4), dodge the phantom's surge & HIDE!`;
+    } else {
+      mt = `Power is out! Inspect the rooms for 4 sealed letters (${litN}/4). Use side passages & HIDE!`;
+    }
+  } else if (pendingPoliceReport) {
+    mt = scene === "lobby"
+      ? "All 10 cases solved! Walk over and TALK to the Police Officer to close the investigation."
+      : "All 10 cases solved! Take the elevator down to the Lobby and report to the Police Officer.";
   } else {
     if (n === 1 && caseNo > 1) mt = "Inspect suspicious spots in all 4 rooms to find the hidden letters.";
     if (n === 1 && lockedRoom >= 0 && !hasKey) mt += ` (Room ${lockedRoom + 1} is locked — find the key!)`;
@@ -1142,6 +1151,18 @@ function nextCase() {
     const idx = CASES.map((_,i) => i).filter(i => l1Mode === "all" || missed1.includes(CASES[i].word));
     queue = shuffle(idx.length ? idx : CASES.map((_,i) => i)); runTotal = queue.length; caseNo = 0; score = 0;
     seenWords = []; ghostClearedFloors = new Set(); ghostRound = 0; runMistakes = 0; ghostCatches = 0;
+    pendingPoliceReport = false;
+    if (runTotal >= 8) {
+      ghostPlan = {
+        r1: 2 + Math.floor(Math.random() * 3),
+        r2: 5 + Math.floor(Math.random() * 3),
+        r3: Math.random() < 0.5 ? (8 + Math.floor(Math.random() * 2)) : null
+      };
+    } else if (runTotal >= 4) {
+      ghostPlan = { r1: 2, r2: runTotal >= 6 ? 4 : null, r3: null };
+    } else {
+      ghostPlan = { r1: null, r2: null, r3: null };
+    }
   }
   ghostMode = false;
   cur = CASES[queue.shift()]; caseNo++; caseWrong = false;
@@ -1204,7 +1225,7 @@ function loadCase() {
 function updateHud() {
   $("score").textContent = score;
   const fl = $("foundLbl");
-  if (fl) fl.textContent = ghostMode ? "LANTERNS" : "LETTERS";
+  if (fl) fl.textContent = "LETTERS";
   $("foundCount").textContent = ghostMode ? ghostLit.filter(Boolean).length : found.filter(Boolean).length;
 }
 const anyModal = () => ["letterModal","meetingModal","endModal","reviewModal","elevOverlay"].some(id => !$(id).classList.contains("hidden"));
@@ -1241,8 +1262,7 @@ function enterFloor() {
 }
 function shouldTriggerGhost(completedCase) {
   if (!queue.length || completedCase <= 1 || ghostClearedFloors.has(completedCase)) return false;
-  if (completedCase === 3 || completedCase === 7) return true;
-  return false;
+  return completedCase === ghostPlan.r1 || completedCase === ghostPlan.r2 || completedCase === ghostPlan.r3;
 }
 function startGhostCutscene(type, gx, gy, onDone) {
   clearInput();
@@ -1260,10 +1280,14 @@ function beginGhostFloor() {
   ghostLit = [false, false, false, false];
   ghostBanished = false;
   ghostCutscene = null;
+  ghostSurgeT = 0;
+  ghostLastRoom = -1;
   ghostLampPicks = [0,1,2,3].map(() => Math.floor(Math.random() * 3));
   footsteps = []; floorFireflies = [];
   playerHidden = false; hideSpot = null; ghostGrace = 2.6; spottedHiding = false;
   lockedRoom = -1; hasKey = false; keySpot = null;
+  shuffleLetters();
+  setupRoomSpots();
   scene = "rooms"; dialogue = null; active = null; auto = null; clearInput(); player.dir = "d";
   applyCanvasMode(); goScene("rooms"); snapCam();
   const wp = GHOST_WPS[13] || GHOST_WPS[2] || {x: ROOM_GEO.cx, y: ROOM_GEO.botY - 30};
@@ -1276,12 +1300,19 @@ function beginGhostFloor() {
       const far = GHOST_WPS[14] || GHOST_WPS[2];
       ghost.x = far.x; ghost.y = far.y; ghost.wp = 14; ghost.targetWp = 13;
       ghostGrace = 2.6;
-      say([{who:"detective", text:"Here we go again.."}]);
+      if (ghostRound >= 3) {
+        say([
+          {who:"detective", text:"Here we go again.. Wait—why is the hallway warped, and why does it have pink cat ears?!"},
+          {who:"detective", text:"Be careful! It surges with speed every few seconds. Find the 4 sealed letters and HIDE when it glows bright red!"}
+        ]);
+      } else {
+        say([{who:"detective", text:"Here we go again.."}]);
+      }
     });
   } else {
     say([
       {who:"detective", text:"What?! The elevator stopped on a pitch-black floor... and the doors are sealed!"},
-      {who:"detective", text:"Something is prowling in the dark! Use the breached side passages between rooms and HIDE if it spots you!"}
+      {who:"detective", text:"Something is prowling in the dark! Find the 4 sealed letters in the rooms, use the side passages, and HIDE if it spots you!"}
     ]);
   }
 }
@@ -1289,7 +1320,7 @@ function useElevator() {
   if (ghostMode) {
     const litN = ghostLit.filter(Boolean).length;
     if (!ghostBanished) {
-      say([{who:"detective", text:`Four eerie seals lock the elevator. Light all 4 lanterns first! (${litN}/4)`}]);
+      say([{who:"detective", text:`Four eerie seals lock the elevator. Find all 4 sealed letters first! (${litN}/4)`}]);
     } else {
       say([{who:"detective", text:"The seals shattered! Let's get out of this haunted floor!"}], () => {
         const from = caseNo;
@@ -1297,6 +1328,15 @@ function useElevator() {
         elevatorAnim("??", from + 1, nextCase, false);
       });
     }
+    return;
+  }
+  if (pendingPoliceReport) {
+    say([{who:"detective", text:"All 10 cases are closed! Going down to the lobby to report to the police officer."}], () => {
+      elevatorAnim(caseNo, "L", () => {
+        goScene("lobby"); snapCam(); setStage(3);
+        say([{who:"detective", text:"Back in the lobby. Let's walk over and talk to the police officer!"}]);
+      }, false);
+    });
     return;
   }
   const n = found.filter(Boolean).length;
@@ -2003,7 +2043,42 @@ function talkStaff() {
   if (n === 4) say([{who:"staff", text:"You found all four letters? Great! Use the elevator and solve the case."}]);
   else say([{who:"staff", text:`Rooms 1, 2, 3 and 4 have the hidden letters. You have found ${n} of 4.`}]);
 }
+function showFinalEndModal(justCleared, meaning) {
+  clearInput();
+  setStage(3);
+  $("scoreLbl").textContent = "LEVEL 1 FINAL SCORE";
+  $("finalScore").textContent = score;
+  $("endWord").textContent = cur ? cur.word : "COMPLETE";
+  $("endMeaning").textContent = meaning || (cur ? cur.opts[cur.ans] : "");
+  $("endCase").textContent = justCleared ? "LEVEL 1 CLEARED! LEVEL 2 UNLOCKED!" : "LEVEL 1 COMPLETE";
+  const nMiss = CASES.filter(c => missed1.includes(c.word)).length;
+  const rank = (runMistakes === 0 && ghostCatches === 0)
+    ? { txt: "RANK S · GRAND DETECTIVE", col: "#ffe9a0" }
+    : (runMistakes <= 2 && ghostCatches <= 1)
+    ? { txt: "RANK A · SHARP INSPECTOR", col: "#9fd4ad" }
+    : (runMistakes <= 5)
+    ? { txt: "RANK B · TOWER SLEUTH", col: "#9ec5ff" }
+    : { txt: "RANK C · ROOKIE DETECTIVE", col: "#d9b0b8" };
+  const er = $("endRank");
+  er.textContent = rank.txt; er.style.color = rank.col; er.classList.remove("hidden");
+  $("endBtn").textContent = "START OVER"; $("endBtn").onclick = () => { SFX.click(); hide("endModal"); startLevel1("all"); };
+  $("endMiss").textContent = "MISSED WORDS ONLY (" + nMiss + ")";
+  $("endMiss").onclick = () => { SFX.click(); hide("endModal"); startLevel1("missed"); };
+  $("endMiss").classList.toggle("hidden", !nMiss);
+  $("endTitle").classList.remove("hidden"); $("endTitle").onclick = () => { SFX.click(); showTitle(); };
+  show("endModal");
+}
 function talkPolice() {
+  if (pendingPoliceReport) {
+    pendingPoliceReport = false;
+    const justCleared = !!unlockNotice;
+    say([
+      {who:"detective", side:"left", text:"Officer, I solved every single case up on the tower floors!"},
+      {who:"police", text:"Outstanding work, Detective! The tower's mystery is finally solved."},
+      {who:"police", text: justCleared ? "Level 2 is now unlocked! Ready to see your final report?" : "Here is your final investigation report!"}
+    ], () => showFinalEndModal(justCleared));
+    return;
+  }
   say([{who:"police", text:"Detective, the rooms are up the stairs on the right. Good luck!"}]);
 }
 
@@ -2026,10 +2101,32 @@ function tryUnlockDoor(ri) {
     say([{who:"detective", text:`Room ${ri + 1} is locked! I need to find a small brass key somewhere on this floor.`}]);
   }
 }
+const GHOST_LETTER_NOTES = [
+  [
+    "The elevator cables groan in the dark. Three more sealed notes remain on this floor.",
+    "Cold drafts blow through the breached side walls—use them to loop around the shadow.",
+    "Someone scratched a warning on the back of this envelope: 'Do not let it see you enter a hiding spot.'",
+    "The final seal hums with faint golden warmth. Bring the four notes together to break the curse!"
+  ],
+  [
+    "Its cloak is torn, yet it moves faster than before. Keep your distance and watch the red glow.",
+    "Every broken seal draws the shadow toward the doorway. Slip through the side passages quickly!",
+    "Dusty footprints lead straight to the wardrobe. Hide calmly until the heartbeat fades.",
+    "One last sealed letter remains—gather its light to banish the shadow once more!"
+  ],
+  [
+    "The center hall has collapsed into a warped chase loop! Keep moving along the outer rooms.",
+    "Look closely at the tattered phantom—even with pink cat ears, its crimson surge is dangerous!",
+    "When its aura flares bright red, duck into a hiding spot until it tires and slows down.",
+    "All four warped seals are nearly broken. Claim the final light and escape the tower!"
+  ]
+];
+
 function inspectSpot(ri, sp) {
   if (sp.isReal) {
     sp.checked = true;
-    openLetter(ri);
+    if (ghostMode) openGhostLetter(ri, sp);
+    else openLetter(ri);
     return;
   }
   if (sp.checked) {
@@ -2039,7 +2136,9 @@ function inspectSpot(ri, sp) {
   }
   sp.checked = true;
   SFX.inspect();
-  const msg = DECOY_LINES[sp.place] || `Nothing suspicious ${sp.place}.`;
+  const msg = ghostMode
+    ? `Nothing ${sp.place}—just cold dust and a faint chill.`
+    : (DECOY_LINES[sp.place] || `Nothing suspicious ${sp.place}.`);
   say([{who:"detective", text: msg}]);
 }
 
@@ -2095,8 +2194,11 @@ function interactables() {
         a.push({x: player.x, y: player.y, click: 40, near: 80, label: "EXIT", act: () => toggleHide(null)});
         return a;
       }
-      GHOST_LAMPS.forEach((lp, i) => {
-        if (!ghostLit[i]) a.push({x: lp.x, y: lp.y, click: 28, near: 62, label: "LIGHT", act: () => lightGhostLamp(i, 30)});
+      roomSpots.forEach((spots, ri) => {
+        spots.forEach(sp => {
+          const lbl = sp.isReal && ghostLit[ri] ? "READ" : "INSPECT";
+          a.push({x: sp.x, y: sp.y, click: 26, near: 62, label: lbl, act: () => inspectSpot(ri, sp)});
+        });
       });
       GHOST_HIDES.forEach(hs => {
         a.push({x: hs.x, y: hs.y, click: 28, near: 60, label: "HIDE", act: () => toggleHide(hs)});
@@ -2461,15 +2563,18 @@ function layoutRooms() {
 }
 layoutRooms();
 
+const inWarpedDivider = (x, y) => ghostMode && ghostRound >= 3 && x >= ROOM_GEO.cx - 42 && x <= ROOM_GEO.cx + 42 && y >= ROOM_GEO.cy - 14 && y <= ROOM_GEO.cy + 14;
 const inWalk = (x, y) => {
   if (lockedRoom >= 0) {
     const d = ROOM_DOORS[lockedRoom];
     if (d && x >= d.x - 16 && x <= d.x + 16 && y >= d.y1 && y <= d.y2) return false;
   }
+  if (inWarpedDivider(x, y)) return false;
   if (ghostMode && GHOST_BRIDGES.some(b => x >= b.x1 && x <= b.x2 && y >= b.y1 && y <= b.y2)) return true;
   return ROOM_WALK.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]);
 };
 const inAnyRoomOrHall = (x, y) => {
+  if (inWarpedDivider(x, y)) return false;
   if (ghostMode && GHOST_BRIDGES.some(b => x >= b.x1 && x <= b.x2 && y >= b.y1 && y <= b.y2)) return true;
   return ROOM_WALK.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]);
 };
@@ -2512,7 +2617,10 @@ function nearestGhostWp(x, y) {
 function nextBfsWp(fromIdx, toIdx) {
   if (fromIdx === toIdx) return toIdx;
   const adj = GHOST_WPS.map(() => []);
-  GHOST_EDGES.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
+  GHOST_EDGES.forEach(([a, b]) => {
+    if (ghostRound >= 3 && ((a === 0 && b === 1) || (a === 1 && b === 0))) return;
+    adj[a].push(b); adj[b].push(a);
+  });
   const q = [fromIdx], parent = new Array(GHOST_WPS.length).fill(-1);
   parent[fromIdx] = fromIdx;
   while (q.length) {
@@ -2555,14 +2663,23 @@ function updateGhost(k) {
   if (flashGold > 0) flashGold = Math.max(0, flashGold - dt * 0.9);
 
   const hard = ghostRound >= 2;
-  const detectDist = hard ? 235 : 195;
+  const r3 = ghostRound >= 3;
+  const prevSurge = r3 && ghostSurgeT >= 8.5 && ghostSurgeT < 11.5;
+  if (r3) ghostSurgeT = (ghostSurgeT + dt) % 13.5;
+  const surgeOn = r3 && ghostSurgeT >= 8.5 && ghostSurgeT < 11.5;
+  const surgeTired = r3 && ghostSurgeT >= 11.5;
+  if (surgeOn && !prevSurge) {
+    SFX.alert();
+    hintMsg = { text: "Crimson Surge! The cat-eared phantom is dashing—HIDE!", until: Date.now() + 2000 };
+  }
+  const detectDist = surgeOn ? 275 : (r3 ? 245 : (hard ? 235 : 195));
   const distP = Math.hypot(player.x - ghost.x, player.y - ghost.y);
   const canSee = (!playerHidden || spottedHiding) && ghostGrace <= 0 && distP < detectDist && hasLineOfSight(ghost.x, ghost.y, player.x, player.y);
 
   if (canSee) {
     if (ghost.state !== "chase") SFX.alert();
     ghost.state = "chase";
-    ghost.searchT = hard ? 3.2 : 2.4;
+    ghost.searchT = r3 ? 3.8 : (hard ? 3.2 : 2.4);
   } else if (ghost.state === "chase") {
     ghost.searchT -= dt;
     if (playerHidden && !spottedHiding) ghost.searchT -= dt * 1.4;
@@ -2573,15 +2690,17 @@ function updateGhost(k) {
     }
   }
 
-  if ((ghost.state === "chase" || distP < 185) && ghostGrace <= 0) {
+  if ((ghost.state === "chase" || distP < 185 || surgeOn) && ghostGrace <= 0) {
     hbTimer -= dt;
     if (hbTimer <= 0) {
       SFX.heartbeat();
-      hbTimer = Math.max(0.34, Math.min(0.85, distP / 215));
+      hbTimer = Math.max(0.30, Math.min(0.85, (surgeOn ? 115 : distP) / 215));
     }
   }
 
-  const spd = (ghost.state === "chase" ? (hard ? 2.32 : 2.05) : (hard ? 1.58 : 1.35)) * k;
+  const basePatrol = surgeOn ? 1.95 : (surgeTired ? 1.15 : (r3 ? 1.56 : (hard ? 1.52 : 1.35)));
+  const baseChase  = surgeOn ? 2.62 : (surgeTired ? 1.72 : (r3 ? 2.28 : (hard ? 2.24 : 2.05)));
+  const spd = (ghost.state === "chase" ? baseChase : basePatrol) * k;
   let tx, ty;
   if (ghost.state === "chase" && (!playerHidden || spottedHiding)) {
     if (hasLineOfSight(ghost.x, ghost.y, player.x, player.y)) {
@@ -2598,7 +2717,10 @@ function updateGhost(k) {
       ghost.prevWp = ghost.wp;
       ghost.wp = ghost.targetWp;
       const adj = [];
-      GHOST_EDGES.forEach(([a,b]) => { if (a === ghost.wp) adj.push(b); else if (b === ghost.wp) adj.push(a); });
+      GHOST_EDGES.forEach(([a,b]) => {
+        if (ghostRound >= 3 && ((a === 0 && b === 1) || (a === 1 && b === 0))) return;
+        if (a === ghost.wp) adj.push(b); else if (b === ghost.wp) adj.push(a);
+      });
       const choices = adj.filter(n => n !== ghost.prevWp);
       const pickList = choices.length ? choices : adj;
       ghost.targetWp = pickList.length ? pickList[Math.floor(Math.random() * pickList.length)] : ghost.wp;
@@ -2806,6 +2928,33 @@ function initScopes(root) {
 
 
 /* ---------- letters & report ---------- */
+function openGhostLetter(i, sp) {
+  clearInput();
+  const r = rooms[i];
+  const wasNew = !ghostLit[i];
+  if (wasNew) {
+    ghostLit[i] = true;
+    score += 30;
+    ghostGrace = Math.max(ghostGrace, 1.5);
+    ghostLastRoom = i;
+  }
+  SFX.paper();
+  updateHud();
+  setStage(stage);
+  const setIdx = Math.min(2, Math.max(0, ghostRound - 1));
+  const note = (GHOST_LETTER_NOTES[setIdx] && GHOST_LETTER_NOTES[setIdx][i]) || GHOST_LETTER_NOTES[0][i];
+  const place = (sp && sp.place) || r.letter.place;
+  $("letterTitle").textContent = `${r.name} — SEALED LETTER (${ghostLit.filter(Boolean).length}/4)`;
+  $("letterBody").innerHTML = `
+  <div class="text-center">
+    <div class="text-5xl mb-3">✉️</div>
+    <div class="pixel text-[8px] text-[#d59ee8] mb-3">SEALED NOTE · ${place.toUpperCase()}</div>
+    <div class="bg-[#160f1e] border-2 border-[#7b438a] rounded-xl p-4">
+      <p class="text-sm sm:text-base leading-relaxed text-[#f7e9ff]">"${note}"</p>
+    </div>
+  </div>`;
+  show("letterModal");
+}
 function openLetter(i) {
   clearInput();
   const r = rooms[i];
@@ -2829,6 +2978,23 @@ function openLetter(i) {
 function closeLetter() {
   SFX.click();
   hide("letterModal");
+  if (ghostMode) {
+    if (ghostLit.every(Boolean) && !ghostBanished && !ghostCutscene) {
+      score += 100;
+      updateHud();
+      SFX.correct();
+      startGhostCutscene("banish", ghost.x, ghost.y, () => {
+        ghostBanished = true;
+        flashGold = 0.85;
+        setStage(1);
+        say([{who:"detective", text:"All 4 sealed letters are gathered! Golden light fills the floor and the shadow vanishes!"}]);
+      });
+    } else if (ghostRound >= 2 && ghost.state === "patrol" && ghostLastRoom >= 0) {
+      const roomDoorWp = [3, 6, 9, 12][ghostLastRoom];
+      if (roomDoorWp !== undefined) ghost.targetWp = roomDoorWp;
+    }
+    return;
+  }
   if (found.every(Boolean) && !allDone) {
     allDone = true; setStage(2);
     say([
@@ -2879,9 +3045,20 @@ function chooseAnswer(i) {
   if (justCleared) unlockNotice = true;
   writeSave();
   const meaning = cur.opts[cur.ans];
+  if (!queue.length) {
+    pendingPoliceReport = true;
+    say([
+      {who:"detective", text:`That's it! "${cur.word}" means: ${meaning}.`},
+      {who:"detective", text:"Case closed! That was the last floor—let's take the elevator down to report to the police officer!"}
+    ], () => {
+      clearInput();
+      setStage(3);
+    });
+    return;
+  }
   say([
     {who:"detective", text:`That's it! "${cur.word}" means: ${meaning}.`},
-    {who:"detective", text:queue.length ? "Case closed! Time to take the elevator up." : "Case closed! That was the last floor."}
+    {who:"detective", text:"Case closed! Time to take the elevator up."}
   ], () => {
     clearInput();
     setStage(3);
@@ -2890,27 +3067,9 @@ function chooseAnswer(i) {
     $("finalScore").textContent = score;
     $("endWord").textContent = cur.word;
     $("endMeaning").textContent = meaning;
-    $("endCase").textContent = justCleared ? "LEVEL 1 CLEARED! LEVEL 2 UNLOCKED!" : (queue.length ? `Floor ${caseNo} cleared · ${runTotal - caseNo} to go` : "LEVEL 1 COMPLETE");
-    const nMiss = CASES.filter(c => missed1.includes(c.word)).length;
-    if (queue.length) {
-      $("endRank").classList.add("hidden");
-      $("endBtn").textContent = "TAKE THE ELEVATOR UP"; $("endBtn").onclick = rideElevator; $("endMiss").classList.add("hidden"); $("endTitle").classList.add("hidden");
-    } else {
-      const rank = (runMistakes === 0 && ghostCatches === 0)
-        ? { txt: "RANK S · GRAND DETECTIVE", col: "#ffe9a0" }
-        : (runMistakes <= 2 && ghostCatches <= 1)
-        ? { txt: "RANK A · SHARP INSPECTOR", col: "#9fd4ad" }
-        : (runMistakes <= 5)
-        ? { txt: "RANK B · TOWER SLEUTH", col: "#9ec5ff" }
-        : { txt: "RANK C · ROOKIE DETECTIVE", col: "#d9b0b8" };
-      const er = $("endRank");
-      er.textContent = rank.txt; er.style.color = rank.col; er.classList.remove("hidden");
-      $("endBtn").textContent = "START OVER"; $("endBtn").onclick = () => { SFX.click(); hide("endModal"); startLevel1("all"); };
-      $("endMiss").textContent = "MISSED WORDS ONLY (" + nMiss + ")";
-      $("endMiss").onclick = () => { SFX.click(); hide("endModal"); startLevel1("missed"); };
-      $("endMiss").classList.toggle("hidden", !nMiss);
-      $("endTitle").classList.remove("hidden"); $("endTitle").onclick = () => { SFX.click(); showTitle(); };
-    }
+    $("endCase").textContent = justCleared ? "LEVEL 1 CLEARED! LEVEL 2 UNLOCKED!" : `Floor ${caseNo} cleared · ${runTotal - caseNo} to go`;
+    $("endRank").classList.add("hidden");
+    $("endBtn").textContent = "TAKE THE ELEVATOR UP"; $("endBtn").onclick = rideElevator; $("endMiss").classList.add("hidden"); $("endTitle").classList.add("hidden");
     show("endModal");
   });
 }
@@ -3315,7 +3474,7 @@ function drawExteriorParallax() {
 }
 
 function drawBuildingStructure() {
-  const {m, mt, b, gx, gt, rw, rh, cx, botY} = ROOM_GEO;
+  const {m, mt, b, gx, gt, rw, rh, cx, cy, botY} = ROOM_GEO;
   const bx = m - 16, by = mt - 18;
   const bw = (rw * 2 + gx) + 32, bh = (rh * 2 + gt) + 36;
   const f = ghostMode ? 1 : floorNo();
@@ -3379,10 +3538,20 @@ function drawBuildingStructure() {
       ctx.moveTo(br.x2, br.y1); ctx.lineTo(br.x2, br.y2);
       ctx.stroke();
       // Subtle floor arrows/chevrons indicating open loop route
-      ctx.fillStyle = "rgba(159, 212, 173, .35)";
+      ctx.fillStyle = ghostRound >= 3 ? "rgba(255, 110, 175, .45)" : "rgba(159, 212, 173, .35)";
       ctx.fillRect(br.cx - 8, br.my - 10, 16, 3);
       ctx.fillRect(br.cx - 8, br.my + 7, 16, 3);
     });
+    if (ghostRound >= 3) {
+      // Warped collapsed barrier across the center hall forcing a continuous chase loop
+      const by0 = cy - 12;
+      ctx.fillStyle = "#261028";
+      ctx.fillRect(cx - gx / 2 + 2, by0, gx - 4, 24);
+      ctx.strokeStyle = "#b83280"; ctx.lineWidth = 2;
+      ctx.strokeRect(cx - gx / 2 + 3, by0 + 1, gx - 6, 22);
+      ctx.fillStyle = "rgba(255, 80, 145, .55)";
+      ctx.fillRect(cx - 18, cy - 2, 36, 4);
+    }
   }
 }
 
@@ -3457,19 +3626,17 @@ function drawRoomItemsAndSpots(i) {
   const r = rooms[i];
   const t = Date.now() / 1000;
   if (ghostMode) {
-    const lp = GHOST_LAMPS[i], lit = ghostLit[i];
-    if (lp) drawGhostLantern(lp.x, lp.y, lit);
     const hs = GHOST_HIDES[i];
     if (hs) {
       ctx.strokeStyle = "rgba(130, 210, 255, .45)"; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(hs.x, hs.y, 11 + Math.sin(t * 3) * 1.5, 0, 6.283); ctx.stroke();
     }
-    return;
   }
 
   const spots = roomSpots[i] || [];
   spots.forEach((sp, si) => {
-    if (sp.isReal && found[i]) {
+    const isFound = ghostMode ? ghostLit[i] : found[i];
+    if (sp.isReal && isFound) {
       drawHiddenLetter(r, i);
       return;
     }
@@ -3527,50 +3694,96 @@ function drawGhost() {
   if (ghostCutscene && ghostCutscene.type === "revive" && ghostCutscene.t < 2.35) return;
   const x = ghostCutscene ? ghostCutscene.gx : ghost.x, y = ghostCutscene ? ghostCutscene.gy : ghost.y, t = Date.now() / 1000;
   const hard = ghostRound >= 2;
+  const r3 = ghostRound >= 3;
+  const surgeOn = r3 && ghostSurgeT >= 8.5 && ghostSurgeT < 11.5;
   const csT = ghostCutscene ? ghostCutscene.t : 0;
   const shakeX = (ghostCutscene && ghostCutscene.type === "banish" && csT > 0.53 && csT < 3.0) ? Math.sin(t * 70) * (csT > 2.0 ? 6 : 3.5) : 0;
   const alphaFade = (ghostCutscene && ghostCutscene.type === "banish") ? Math.max(0, 1 - Math.max(0, csT - 2.65) / 0.85) : ((ghostCutscene && ghostCutscene.type === "revive") ? Math.min(1, (csT - 2.35) / 0.7) : 1);
   if (alphaFade <= 0.01) return;
-  const bob = Math.sin(t * 5) * 3;
+  const bob = Math.sin(t * (surgeOn ? 9 : 5)) * 3;
   const k = charK();
   ctx.save();
   ctx.globalAlpha = alphaFade;
-  // Soft trailing wisps behind the ghost
+  // Soft trailing wisps behind the ghost (more ragged & numerous in higher rounds)
   if (!ghostCutscene) {
-    for (let w = 1; w <= 3; w++) {
-      const wx = x - (ghost.dir === "r" ? w * 7 : ghost.dir === "l" ? -w * 7 : 0);
+    const wispN = r3 ? 5 : (hard ? 4 : 3);
+    for (let w = 1; w <= wispN; w++) {
+      const wx = x - (ghost.dir === "r" ? w * 7 : ghost.dir === "l" ? -w * 7 : 0) + (r3 ? Math.sin(t * 14 + w) * 2 : 0);
       const wy = y - (ghost.dir === "d" ? w * 5 : ghost.dir === "u" ? -w * 5 : 0);
-      ctx.fillStyle = hard ? `rgba(145, 25, 110, ${(0.22 - w * 0.05).toFixed(2)})` : `rgba(95, 25, 85, ${(0.18 - w * 0.045).toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(wx, wy - 12 * k, (9 - w * 2) * k, 0, 6.283); ctx.fill();
+      ctx.fillStyle = surgeOn ? `rgba(255, 45, 115, ${(0.28 - w * 0.04).toFixed(2)})` : (hard ? `rgba(145, 25, 110, ${(0.22 - w * 0.035).toFixed(2)})` : `rgba(95, 25, 85, ${(0.18 - w * 0.04).toFixed(2)})`);
+      ctx.beginPath(); ctx.arc(wx, wy - 12 * k, Math.max(2, (10 - w * 1.7) * k), 0, 6.283); ctx.fill();
     }
   }
   ctx.translate(x + shakeX, y);
   ctx.scale(k, k);
-  const aura = ctx.createRadialGradient(0, -14 + bob, 2, 0, -14 + bob, hard ? 38 : 32);
-  aura.addColorStop(0, ghost.state === "chase" ? "rgba(255,30,65,.45)" : (hard ? "rgba(195,35,120,.34)" : "rgba(180,30,90,.24)"));
+  const auraR = surgeOn ? 46 : (r3 ? 40 : (hard ? 36 : 32));
+  const aura = ctx.createRadialGradient(0, -14 + bob, 2, 0, -14 + bob, auraR);
+  aura.addColorStop(0, surgeOn ? "rgba(255,40,120,.58)" : (ghost.state === "chase" ? "rgba(255,30,65,.45)" : (hard ? "rgba(195,35,120,.34)" : "rgba(180,30,90,.24)")));
   aura.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = aura; ctx.fillRect(-38, -52 + bob, 76, 76);
+  ctx.fillStyle = aura; ctx.fillRect(-auraR, -14 - auraR + bob, auraR * 2, auraR * 2);
 
   ctx.fillStyle = "rgba(0,0,0,.45)";
   ctx.beginPath(); ctx.ellipse(0, 6, 11, 4, 0, 0, 6.283); ctx.fill();
 
-  ctx.fillStyle = hard ? "#1c0a24" : "#160e1c";
+  // Progressive tattered cloak silhouette (Round 1 clean -> Round 2 torn -> Round 3 heavily ragged)
+  ctx.fillStyle = r3 ? "#130718" : (hard ? "#190920" : "#160e1c");
   ctx.beginPath();
   ctx.arc(0, -18 + bob, 11, Math.PI, 0);
-  ctx.lineTo(12, 2 + bob);
-  ctx.lineTo(6, -2 + bob);
-  ctx.lineTo(0, 4 + bob);
-  ctx.lineTo(-6, -2 + bob);
-  ctx.lineTo(-12, 2 + bob);
+  if (r3) {
+    ctx.lineTo(13, 4 + bob);
+    ctx.lineTo(8, -4 + bob);
+    ctx.lineTo(5, 6 + bob);
+    ctx.lineTo(0, -3 + bob);
+    ctx.lineTo(-4, 7 + bob);
+    ctx.lineTo(-9, -3 + bob);
+    ctx.lineTo(-13, 3 + bob);
+  } else if (hard) {
+    ctx.lineTo(12, 3 + bob);
+    ctx.lineTo(7, -3 + bob);
+    ctx.lineTo(2, 5 + bob);
+    ctx.lineTo(-3, -2 + bob);
+    ctx.lineTo(-8, 4 + bob);
+    ctx.lineTo(-12, 1 + bob);
+  } else {
+    ctx.lineTo(12, 2 + bob);
+    ctx.lineTo(6, -2 + bob);
+    ctx.lineTo(0, 4 + bob);
+    ctx.lineTo(-6, -2 + bob);
+    ctx.lineTo(-12, 2 + bob);
+  }
   ctx.closePath(); ctx.fill();
 
-  ctx.strokeStyle = hard ? "#a82468" : "#4d1d3a"; ctx.lineWidth = hard ? 2 : 1.5; ctx.stroke();
+  ctx.strokeStyle = surgeOn ? "#ff4d94" : (r3 ? "#8c1d5a" : (hard ? "#a82468" : "#4d1d3a"));
+  ctx.lineWidth = r3 ? 2 : (hard ? 1.8 : 1.5); ctx.stroke();
+
+  // Round 2 & 3 wear: tear scars, cracks & static glitch bars
+  if (hard) {
+    ctx.strokeStyle = r3 ? "#c83278" : "#6d214f";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-6, -11 + bob); ctx.lineTo(-2, -6 + bob); ctx.lineTo(-5, -2 + bob);
+    ctx.moveTo(5, -14 + bob); ctx.lineTo(3, -8 + bob);
+    ctx.stroke();
+  }
+  if (r3) {
+    ctx.fillStyle = "rgba(255, 110, 180, 0.35)";
+    ctx.fillRect(-9, -13 + bob, 5, 1.5);
+    ctx.fillRect(4, -7 + bob, 6, 1.5);
+    // Cute bright pink cat ears on the most tattered Round 3 ghost!
+    ctx.fillStyle = "#ff7eb9";
+    ctx.beginPath(); ctx.moveTo(-10, -24 + bob); ctx.lineTo(-12, -35 + bob); ctx.lineTo(-3, -27 + bob); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(10, -24 + bob); ctx.lineTo(12, -35 + bob); ctx.lineTo(3, -27 + bob); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffc8e3";
+    ctx.beginPath(); ctx.moveTo(-9, -25 + bob); ctx.lineTo(-10.5, -32 + bob); ctx.lineTo(-4.5, -27 + bob); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(9, -25 + bob); ctx.lineTo(10.5, -32 + bob); ctx.lineTo(4.5, -27 + bob); ctx.closePath(); ctx.fill();
+  }
 
   const ex = ghost.dir === "l" ? -3 : (ghost.dir === "r" ? 3 : 0);
   if (ghost.dir !== "u" || ghostCutscene) {
-    ctx.fillStyle = ghost.state === "chase" || hard ? "#ff1f52" : "#ff8da1";
-    ctx.fillRect(-5 + ex, -20 + bob, 3, 3);
-    ctx.fillRect(2 + ex, -20 + bob, 3, 3);
+    const flick = hard && Math.sin(t * 18) > 0.86;
+    ctx.fillStyle = surgeOn ? "#ff2a7a" : (ghost.state === "chase" || hard ? "#ff1f52" : "#ff8da1");
+    if (!flick || r3) ctx.fillRect(-5 + ex, -20 + bob, 3, r3 ? 2.5 : 3);
+    ctx.fillRect(2 + ex, -20 + bob, r3 ? 3.5 : 3, 3);
   }
   ctx.restore();
 }
@@ -3584,7 +3797,8 @@ function drawGhostCutsceneFX() {
     const tx = cs.gx, ty = cs.gy - 12;
     let lockedCount = 0;
     if (t < 2.75) {
-      GHOST_LAMPS.forEach((lp, idx) => {
+      const origins = [0,1,2,3].map(i => (roomSpots[i] && roomSpots[i].find(s => s.isReal)) || GHOST_LAMPS[i] || rooms[i].letter);
+      origins.forEach((lp, idx) => {
         const lt = t - starts[idx];
         if (lt <= 0) return;
         const p = Math.min(1, lt / 0.38);
@@ -3719,7 +3933,8 @@ function drawAtmosphericLighting() {
 
   rooms.forEach((r, i) => {
     if (ghostMode) {
-      if (ghostLit[i] && GHOST_LAMPS[i]) punch(GHOST_LAMPS[i].x, GHOST_LAMPS[i].y, 150, 0.95);
+      const realSp = roomSpots[i] && roomSpots[i].find(s => s.isReal);
+      if (ghostLit[i] && realSp) punch(realSp.x, realSp.y, 145, 0.92);
     } else {
       const lx = r.x + RS.dx + 265 * RS.sx, ly = r.y + RS.dy + 25 * RS.sy;
       punch(lx, ly, 125, 0.78);
