@@ -27,7 +27,7 @@
 
 <script>(function(){var w=console.warn;console.warn=function(){if(String(arguments[0]).indexOf("cdn.tailwindcss.com")>-1)return;w.apply(console,arguments);};})();</script>
 <script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=Press+Start+2P&family=Jersey+10&display=swap" rel="stylesheet">
 
 <style>
 * { box-sizing: border-box; }
@@ -613,13 +613,13 @@ html body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: op
 .nb-card, .nb-line, .nb-title, .nb-q, .nb-hint, .nb-msg, .nb-card .choice, .modal-card, #missionLine, .rv-paper, .rv-sum-row, #rotOverlay, #rotOverlay * { overflow-wrap: anywhere; word-break: normal; }
 .nb-card .choice span { display: inline-block; max-width: 100%; line-height: 1.7; }
 .hl-role { font-weight: 400 !important; }
-/* ===== Readable text = same Kanit sans as the case box. Labels, titles and the CASE chip stay pixel ===== */
-#letterBody p, #letterBody p *, #missionLine, #missionLine * { font-family: 'Kanit', sans-serif; font-weight: 400 !important; -webkit-font-smoothing: antialiased; font-smooth: auto; text-rendering: auto; }
-#letterBody p { font-size: 15px !important; line-height: 1.65 !important; }
-#missionLine { font-size: 13px; line-height: 1.5; }
-html.phone #missionLine { font-size: 11px; }
-html.dev-tablet #missionLine { font-size: 12px; }
-html.dev-mobile #missionLine { font-size: 10px; line-height: 1.45; }
+/* ===== Readable text (letters, mission line) = pixel font "Jersey 10"; Kanit stays only as a fallback for Thai glyphs ===== */
+#letterBody p, #letterBody p *, #missionLine, #missionLine * { font-family: 'Jersey 10', 'Kanit', sans-serif; font-weight: 400 !important; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed; letter-spacing: .5px; }
+#letterBody p { font-size: 26px !important; line-height: 1.3 !important; }
+#missionLine { font-size: 20px; line-height: 1.2; }
+html.phone #missionLine { font-size: 17px; }
+html.dev-tablet #missionLine { font-size: 18px; }
+html.dev-mobile #missionLine { font-size: 16px; line-height: 1.2; }
 .pxi{display:inline-block;background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:-.15em;flex:none;font-style:normal}
 .pxi-detective{width:1.0em;height:1.0em;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='%232a2330' d='M5 1h6v1h-6zM4 2h1v1h-1zM11 2h1v1h-1zM4 3h1v1h-1zM11 3h1v1h-1zM2 4h12v1h-12zM1 5h1v1h-1zM14 5h1v1h-1zM2 6h12v1h-12zM4 7h1v1h-1zM11 7h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM3 9h1v1h-1zM12 9h1v1h-1zM3 10h1v1h-1zM7 10h2v1h-2zM12 10h1v1h-1zM4 11h1v1h-1zM11 11h1v1h-1zM5 12h6v1h-6zM3 13h1v1h-1zM6 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM2 14h1v1h-1zM6 14h1v1h-1zM9 14h1v1h-1zM13 14h1v1h-1z'/><path fill='%235a4636' d='M5 2h6v1h-6zM5 3h6v1h-6z'/><path fill='%238a6a3c' d='M2 5h12v1h-12z'/><path fill='%23f2c9a0' d='M5 7h6v1h-6zM4 8h1v1h-1zM6 8h4v1h-4zM11 8h1v1h-1zM4 9h8v1h-8zM4 10h3v1h-3zM9 10h3v1h-3zM5 11h6v1h-6z'/><path fill='%23f5eadb' d='M4 13h2v1h-2zM10 13h2v1h-2zM3 14h3v1h-3zM10 14h3v1h-3z'/><path fill='%23c4332b' d='M7 13h2v1h-2zM7 14h2v1h-2z'/></svg>")}
 .pxi-mail{width:1.3333em;height:1.0em;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12' shape-rendering='crispEdges'><path fill='%232a2330' d='M0 0h16v1h-16zM0 1h1v1h-1zM15 1h1v1h-1zM0 2h2v1h-2zM14 2h2v1h-2zM0 3h1v1h-1zM2 3h2v1h-2zM12 3h2v1h-2zM15 3h1v1h-1zM0 4h1v1h-1zM4 4h2v1h-2zM10 4h2v1h-2zM15 4h1v1h-1zM0 5h1v1h-1zM6 5h4v1h-4zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h16v1h-16z'/><path fill='%23f5eadb' d='M1 1h14v1h-14zM2 2h12v1h-12zM1 3h1v1h-1zM4 3h8v1h-8zM14 3h1v1h-1zM1 4h3v1h-3zM6 4h4v1h-4zM12 4h3v1h-3zM1 5h5v1h-5zM10 5h5v1h-5zM1 6h6v1h-6zM9 6h6v1h-6zM1 7h6v1h-6zM9 7h6v1h-6zM1 8h14v1h-14zM1 9h14v1h-14zM1 10h14v1h-14z'/><path fill='%23c4332b' d='M7 6h2v1h-2zM7 7h2v1h-2z'/></svg>")}
@@ -1828,8 +1828,8 @@ window.addEventListener("message", e => {
 });
 
 const TITLE_BTN = {
-  l1: {x:185, y:470, w:290, h:86},
-  l2: {x:525, y:470, w:290, h:86},
+  l1: {x:185, y:470, w:288, h:88},
+  l2: {x:525, y:470, w:288, h:88},
   reset: {x:870, y:640, w:120, h:30}
 };
 const inRect = (b,x,y) => x >= b.x && x <= b.x+b.w && y >= b.y && y <= b.y+b.h;
@@ -1949,6 +1949,40 @@ function pxPanel(b, border, fill) {
   ctx.fillRect(b.x+4, b.y, b.w-8, 4); ctx.fillRect(b.x+4, b.y+b.h-4, b.w-8, 4);
   ctx.fillRect(b.x, b.y+4, 4, b.h-8); ctx.fillRect(b.x+b.w-4, b.y+4, 4, b.h-8);
 }
+/* Level boxes use the same pixel frame as the CLICK TO PLAY button: 4px steps, stair corners, light from the top-left, no glow */
+const PX_PAL = {
+  blue:  {O:"#0b0e26", H1:"#8d9cf0", H2:"#4a58b8", B:"#232a5c", S1:"#181e48", S2:"#0e1230"},
+  green: {O:"#08141a", H1:"#9fd4ad", H2:"#4f8a62", B:"#1d3a40", S1:"#15292f", S2:"#0e1c21"},
+  dim:   {O:"#0a0d1e", H1:"#59628f", H2:"#3b4270", B:"#1a1f42", S1:"#141838", S2:"#0d1028"}
+};
+const pxBevelCache = {};
+function pxBevel(b, name) {
+  const key = name + b.w + "x" + b.h;
+  let cv = pxBevelCache[key];
+  if (!cv) {
+    const u = 4, cols = Math.round(b.w / u), rows = Math.round(b.h / u), cs = 5, pal = PX_PAL[name];
+    cv = pxBevelCache[key] = document.createElement("canvas"); cv.width = cols * u; cv.height = rows * u;
+    const g = cv.getContext("2d");
+    const layer = (d, lit) => d === 0 ? "O" : d === 1 ? (lit ? "H1" : "S2") : d === 2 ? (lit ? "H2" : "S1") : "B";
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const xl = x, xr = cols - 1 - x, yt = y, yb = rows - 1 - y;
+      const cx = xl < cs ? xl : (xr < cs ? xr : -1), cy = yt < cs ? yt : (yb < cs ? yb : -1);
+      let k;
+      if (cx >= 0 && cy >= 0) {
+        if (cx + cy < 3) continue;
+        const lit = (xl < cs && yt < cs) || (xr < cs && yt < cs && cy <= cx) || (xl < cs && yb < cs && cx <= cy);
+        k = layer(Math.min(cx, cy, cx + cy - 3), lit);
+      } else if (cx >= 0) k = layer(cx, xl < cs);
+      else if (cy >= 0) k = layer(cy, yt < cs);
+      else k = "B";
+      g.fillStyle = pal[k]; g.fillRect(x * u, y * u, u, u);
+    }
+  }
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(cv, Math.round(b.x), Math.round(b.y)); ctx.restore();
+}
+function pxTriangle(x, y, hi, lo) {   // solid pixel play triangle, 4px steps, top half lit / bottom half shaded
+  [4, 8, 12, 16, 12, 8, 4].forEach((w, i) => { ctx.fillStyle = i < 4 ? hi : lo; ctx.fillRect(Math.round(x), Math.round(y + i * 4), w, 4); });
+}
 function drawTitle() {
   const t = Date.now()/1000, n = learnedCount(), lit = Math.max(1, n);
   const W = canvas.width, cx = W / 2, LW = W / 4;
@@ -2001,24 +2035,17 @@ function drawTitle() {
     return;
   }
   const a = TITLE_BTN.l1, c = TITLE_BTN.l2;
-  pxPanel(a, "#f2d58b", "rgba(14,20,48,.9)");
-  ctx.globalAlpha = 0.55 + 0.45*Math.abs(Math.sin(t*3)); ctx.fillStyle = "#ffe9a0";
-  [6,12,18,12,6].forEach((w,i) => ctx.fillRect(a.x+30, a.y+32+i*4, w, 4));
-  ctx.globalAlpha = 1;
-  ctx.font = '16px "Press Start 2P"'; ctx.fillStyle = "#fff1b8"; ctx.fillText("LEVEL 1", a.x + a.w/2 + 20, a.y + 40);
+  pxBevel(a, "blue"); pxTriangle(a.x + 32, a.y + 30, "#ffe9a0", "#c9a24e");
+  ctx.font = '16px "Press Start 2P"'; ctx.fillStyle = "#6b3d0a"; ctx.fillText("LEVEL 1", a.x + a.w/2 + 22, a.y + 42); ctx.fillStyle = "#fff1b8"; ctx.fillText("LEVEL 1", a.x + a.w/2 + 20, a.y + 40);
   ctx.font = '10px "Press Start 2P"'; ctx.fillStyle = "#9fd4ad"; ctx.fillText(`WORDS ${n}/${CASES.length}`, a.x + a.w/2 + 20, a.y + 66);
   const open2 = cleared1, bc = open2 ? "#9fd4ad" : "#4b5278", tc = open2 ? "#d7f5de" : "#6c7499";
-  pxPanel(c, bc, open2 ? "rgba(14,34,40,.9)" : "rgba(10,13,30,.88)");
+  pxBevel(c, open2 ? "green" : "dim");
   if (!open2) {                                         // pixel padlock
     const lx = c.x + 30, ly = c.y + 30;
     ctx.fillStyle = tc; ctx.fillRect(lx+4, ly, 12, 4); ctx.fillRect(lx+4, ly+4, 4, 6); ctx.fillRect(lx+12, ly+4, 4, 6); ctx.fillRect(lx, ly+10, 20, 14);
     ctx.fillStyle = "#0a0d1e"; ctx.fillRect(lx+8, ly+14, 4, 6);
   }
-  if (open2) {                                          // pixel play arrow
-    ctx.globalAlpha = 0.55 + 0.45*Math.abs(Math.sin(t*3)); ctx.fillStyle = "#d7f5de";
-    [6,12,18,12,6].forEach((w,i) => ctx.fillRect(c.x+30, c.y+32+i*4, w, 4));
-    ctx.globalAlpha = 1;
-  }
+  if (open2) pxTriangle(c.x + 32, c.y + 30, "#d7f5de", "#8fc4a0");   // pixel play arrow
   ctx.font = '16px "Press Start 2P"'; ctx.fillStyle = tc; ctx.fillText("LEVEL 2", c.x + c.w/2 + 20, c.y + 40);
   ctx.font = '10px "Press Start 2P"'; ctx.fillStyle = open2 ? "#9fd4ad" : tc; ctx.fillText(open2 ? (cleared2 ? "CLEARED" : "START") : "LOCKED", c.x + c.w/2 + 20, c.y + 66);
 
@@ -4274,12 +4301,12 @@ function bubbleK() {
   const m = (DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) ? 0.9 : DEV === "tablet" ? 1.1 : 1.2;
   return base * m / ctxScale;
 }
-try { document.fonts && document.fonts.load("400 14px Kanit"); } catch (e) {}   // make sure Kanit is ready for the canvas bubble
-const BUBBLE_FONT = "400 14px Kanit, sans-serif";
+try { document.fonts && document.fonts.load('20px "Jersey 10"'); } catch (e) {}   // make sure the pixel font is ready for the canvas bubble
+const BUBBLE_FONT = '20px "Jersey 10", Kanit, sans-serif';
 function drawBubble() {
   const L = dialogue.lines[dialogue.i], a = speakers[L.who](), k = bubbleK();
   ctx.font = BUBBLE_FONT;
-  const maxW = 330, lh = 21, lines = [[]];
+  const maxW = 330, lh = 22, lines = [[]];
   let w = 0;
   L.text.split(" ").forEach(t => {
     const tw = ctx.measureText(t+" ").width;
@@ -4287,7 +4314,7 @@ function drawBubble() {
     lines[lines.length-1].push(t); w += tw;
   });
   const tw = Math.max(...lines.map(l => ctx.measureText(l.join(" ")).width));
-  const W = Math.max(tw,130)+28, H = lines.length*lh+42;
+  const W = Math.ceil((Math.max(tw,130)+28)/4)*4, H = Math.ceil((lines.length*lh+42)/4)*4;
   let bx, by;
   if (L.side === "left") { bx = a.x-W-34; by = a.y-H/2+10; }
   else { bx = a.x-W/2; by = a.y-H-24; }
@@ -4295,19 +4322,33 @@ function drawBubble() {
   const X1 = scene === "lobby" ? LB.vw - 8 : (rm ? CAM.x + CAM.vw - 8 : canvas.width - 8);
   bx = Math.max(a.x+(L0-a.x)/k, Math.min(a.x+(X1-a.x)/k-W, bx));
   by = Math.max(a.y+(T0-a.y)/k, by);
+  bx = Math.round(bx/2)*2; by = Math.round(by/2)*2;
   ctx.save(); ctx.translate(a.x,a.y); ctx.scale(k,k); ctx.translate(-a.x,-a.y);
 
-  ctx.lineWidth = 3; ctx.strokeStyle = "#2a2330"; ctx.fillStyle = "#fffdf5";
-  ctx.beginPath();
+  const U = 2, INK = "#2a2330", PAPER = "#fffdf5";
+  // pixel rounded rectangle: stair-stepped quarter-circle corners made of U-sized pixels
+  const pxRR = (x, y, w, h, r) => { const rows = h / U; for (let i = 0; i < rows; i++) { const ti = Math.min(i, rows - 1 - i); let ins = 0; if (ti < r) { const dy = r - ti - 0.5; ins = Math.round(r - Math.sqrt(r * r - dy * dy)); } ctx.fillRect(x + ins * U, y + i * U, w - 2 * ins * U, U); } };
+  const T = 2 * U;                                   // outline thickness = 2 pixels
+  ctx.fillStyle = INK;   pxRR(bx - T, by - T, W + 2 * T, H + 2 * T, 8);
+  ctx.fillStyle = PAPER; pxRR(bx, by, W, H, 6);
+  // tail: a stepped pixel triangle pointing at the speaker
+  const tailRows = [];
   if (L.side === "left") {
-    const ty = by+H/2; ctx.moveTo(bx+W-2,ty-9); ctx.lineTo(a.x-18,a.y+10); ctx.lineTo(bx+W-2,ty+9);
+    const ty = by + H / 2, n = 4;
+    for (let j = 0; j < n; j++) { const hh = Math.max(4, 16 - 4 * j), cy = ty + (a.y + 10 - ty) * (j + 0.5) / n; tailRows.push([bx + W - 4 + j * 4, Math.round((cy - hh / 2) / 2) * 2, 4, hh, "h"]); }
   } else {
-    const tx = Math.max(bx+22,Math.min(bx+W-22,a.x)); ctx.moveTo(tx-9,by+H-2); ctx.lineTo(a.x,a.y-4); ctx.lineTo(tx+9,by+H-2);
+    const tx = Math.max(bx + 22, Math.min(bx + W - 22, a.x)), n = 5;
+    for (let j = 0; j < n; j++) { const ww = Math.max(4, 16 - 4 * j), cx = tx + (a.x - tx) * (j + 0.5) / n; tailRows.push([Math.round((cx - ww / 2) / 2) * 2, by + H - 4 + j * 4, ww, 4, "v"]); }
   }
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#2a2330"; pxr(bx-3,by-3,W+6,H+6,7); ctx.fillStyle = "#fffdf5"; pxr(bx,by,W,H,4);
-  if (L.side === "left") ctx.fillRect(bx+W-4,by+H/2-8,6,16);
-  else { const tx = Math.max(bx+22,Math.min(bx+W-22,a.x)); ctx.fillRect(tx-8,by+H-4,16,6); }
+  ctx.fillStyle = INK;
+  tailRows.forEach((r, j) => { const [x, y, w, h, d] = r, last = j === tailRows.length - 1;
+    if (d === "v") { ctx.fillRect(x - T, y, w + 2 * T, h); if (last) ctx.fillRect(x, y + h, w, T); }
+    else { ctx.fillRect(x, y - T, w, h + 2 * T); if (last) ctx.fillRect(x + w, y, T, h); } });
+  ctx.fillStyle = PAPER;
+  tailRows.forEach(([x, y, w, h]) => ctx.fillRect(x, y, w, h));
+  // little soap-bubble glints (light blue + pink) like the reference
+  ctx.fillStyle = "#a9defa"; ctx.fillRect(bx + 8, by + 6, 6, 2); ctx.fillRect(bx + 6, by + 8, 2, 6); ctx.fillRect(bx + 10, by + 8, 2, 2);
+  ctx.fillStyle = "#f7b2cf"; ctx.fillRect(bx + W - 14, by + 6, 4, 2); ctx.fillRect(bx + W - 10, by + 8, 2, 4);
 
   ctx.fillStyle = "#8b4f55"; ctx.font = '8px "Press Start 2P"'; ctx.fillText(L.who.toUpperCase(),bx+14,by+18);
   ctx.font = BUBBLE_FONT;
