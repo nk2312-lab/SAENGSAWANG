@@ -613,6 +613,13 @@ html body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: op
 .nb-card, .nb-line, .nb-title, .nb-q, .nb-hint, .nb-msg, .nb-card .choice, .modal-card, #missionLine, .rv-paper, .rv-sum-row, #rotOverlay, #rotOverlay * { overflow-wrap: anywhere; word-break: normal; }
 .nb-card .choice span { display: inline-block; max-width: 100%; line-height: 1.7; }
 .hl-role { font-weight: 400 !important; }
+/* ===== Readable text = same Kanit sans as the case box. Labels, titles and the CASE chip stay pixel ===== */
+#letterBody p, #letterBody p *, #missionLine, #missionLine * { font-family: 'Kanit', sans-serif; font-weight: 400 !important; -webkit-font-smoothing: antialiased; font-smooth: auto; text-rendering: auto; }
+#letterBody p { font-size: 15px !important; line-height: 1.65 !important; }
+#missionLine { font-size: 13px; line-height: 1.5; }
+html.phone #missionLine { font-size: 11px; }
+html.dev-tablet #missionLine { font-size: 12px; }
+html.dev-mobile #missionLine { font-size: 10px; line-height: 1.45; }
 .pxi{display:inline-block;background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:-.15em;flex:none;font-style:normal}
 .pxi-detective{width:1.0em;height:1.0em;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='%232a2330' d='M5 1h6v1h-6zM4 2h1v1h-1zM11 2h1v1h-1zM4 3h1v1h-1zM11 3h1v1h-1zM2 4h12v1h-12zM1 5h1v1h-1zM14 5h1v1h-1zM2 6h12v1h-12zM4 7h1v1h-1zM11 7h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM3 9h1v1h-1zM12 9h1v1h-1zM3 10h1v1h-1zM7 10h2v1h-2zM12 10h1v1h-1zM4 11h1v1h-1zM11 11h1v1h-1zM5 12h6v1h-6zM3 13h1v1h-1zM6 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM2 14h1v1h-1zM6 14h1v1h-1zM9 14h1v1h-1zM13 14h1v1h-1z'/><path fill='%235a4636' d='M5 2h6v1h-6zM5 3h6v1h-6z'/><path fill='%238a6a3c' d='M2 5h12v1h-12z'/><path fill='%23f2c9a0' d='M5 7h6v1h-6zM4 8h1v1h-1zM6 8h4v1h-4zM11 8h1v1h-1zM4 9h8v1h-8zM4 10h3v1h-3zM9 10h3v1h-3zM5 11h6v1h-6z'/><path fill='%23f5eadb' d='M4 13h2v1h-2zM10 13h2v1h-2zM3 14h3v1h-3zM10 14h3v1h-3z'/><path fill='%23c4332b' d='M7 13h2v1h-2zM7 14h2v1h-2z'/></svg>")}
 .pxi-mail{width:1.3333em;height:1.0em;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12' shape-rendering='crispEdges'><path fill='%232a2330' d='M0 0h16v1h-16zM0 1h1v1h-1zM15 1h1v1h-1zM0 2h2v1h-2zM14 2h2v1h-2zM0 3h1v1h-1zM2 3h2v1h-2zM12 3h2v1h-2zM15 3h1v1h-1zM0 4h1v1h-1zM4 4h2v1h-2zM10 4h2v1h-2zM15 4h1v1h-1zM0 5h1v1h-1zM6 5h4v1h-4zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h16v1h-16z'/><path fill='%23f5eadb' d='M1 1h14v1h-14zM2 2h12v1h-12zM1 3h1v1h-1zM4 3h8v1h-8zM14 3h1v1h-1zM1 4h3v1h-3zM6 4h4v1h-4zM12 4h3v1h-3zM1 5h5v1h-5zM10 5h5v1h-5zM1 6h6v1h-6zM9 6h6v1h-6zM1 7h6v1h-6zM9 7h6v1h-6zM1 8h14v1h-14zM1 9h14v1h-14zM1 10h14v1h-14z'/><path fill='%23c4332b' d='M7 6h2v1h-2zM7 7h2v1h-2z'/></svg>")}
@@ -4267,10 +4274,12 @@ function bubbleK() {
   const m = (DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) ? 0.9 : DEV === "tablet" ? 1.1 : 1.2;
   return base * m / ctxScale;
 }
+try { document.fonts && document.fonts.load("400 14px Kanit"); } catch (e) {}   // make sure Kanit is ready for the canvas bubble
+const BUBBLE_FONT = "400 14px Kanit, sans-serif";
 function drawBubble() {
   const L = dialogue.lines[dialogue.i], a = speakers[L.who](), k = bubbleK();
-  ctx.font = "9px 'Press Start 2P', Kanit, monospace";
-  const maxW = 330, lh = 18, lines = [[]];
+  ctx.font = BUBBLE_FONT;
+  const maxW = 330, lh = 21, lines = [[]];
   let w = 0;
   L.text.split(" ").forEach(t => {
     const tw = ctx.measureText(t+" ").width;
@@ -4301,7 +4310,7 @@ function drawBubble() {
   else { const tx = Math.max(bx+22,Math.min(bx+W-22,a.x)); ctx.fillRect(tx-8,by+H-4,16,6); }
 
   ctx.fillStyle = "#8b4f55"; ctx.font = '8px "Press Start 2P"'; ctx.fillText(L.who.toUpperCase(),bx+14,by+18);
-  ctx.font = "9px 'Press Start 2P', Kanit, monospace";
+  ctx.font = BUBBLE_FONT;
   lines.forEach((ln,i) => {
     let x = bx+14;
     ln.forEach(t => {
