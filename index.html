@@ -486,23 +486,29 @@ html.touch #fsBtn { display: flex; }
 @media (orientation: portrait) { html.touch .gate-rot { display: block; margin-top: 26px; max-width: 86vw; padding: 10px 14px; font-size: 10px; font-weight: 400; line-height: 1.7; color: #ffd98a; background: rgba(44,39,64,.92); border: 2px solid #e7c76a; border-radius: 12px; box-shadow: 0 0 14px rgba(231,199,106,.35); } }
 .gate-sub { width: 100%; text-align: center; margin-top: 30px; font-family: 'Press Start 2P', monospace; font-size: clamp(8px, 1.15vw, 14px); line-height: 2; color: #c3cdf0; text-shadow: 2px 2px 0 #0a0d1e; }
 .fs-go {
-  margin-top: 46px; position: relative; display: inline-block; padding: 4px 30px 4px 52px; border: 20px solid #232a5c; border-radius: 0; cursor: pointer;
-  border-image: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2215%22 height=%2215%22 viewBox=%220 0 15 15%22 shape-rendering=%22crispEdges%22><path fill='%230b0e26' d='M3 0h9v1h-9zM2 1h1v1h-1zM12 1h1v1h-1zM1 2h1v1h-1zM13 2h1v1h-1zM0 3h1v1h-1zM14 3h1v1h-1zM0 4h1v1h-1zM14 4h1v1h-1zM0 5h1v1h-1zM14 5h1v1h-1zM0 6h1v1h-1zM14 6h1v1h-1zM0 7h1v1h-1zM14 7h1v1h-1zM0 8h1v1h-1zM14 8h1v1h-1zM0 9h1v1h-1zM14 9h1v1h-1zM0 10h1v1h-1zM14 10h1v1h-1zM0 11h1v1h-1zM14 11h1v1h-1zM1 12h1v1h-1zM13 12h1v1h-1zM2 13h1v1h-1zM12 13h1v1h-1zM3 14h9v1h-9z'/><path fill='%234a58b8' d='M3 1h9v1h-9zM2 2h11v1h-11z'/><path fill='%23232a5c' d='M1 3h13v1h-13zM1 4h13v1h-13zM1 5h13v1h-13zM1 6h13v1h-13zM1 7h13v1h-13zM1 8h13v1h-13zM1 9h13v1h-13zM1 10h13v1h-13zM1 11h13v1h-13z'/><path fill='%23121738' d='M2 12h11v1h-11zM3 13h9v1h-9z'/></svg>") 5 stretch; background: #232a5c; background-clip: padding-box; image-rendering: pixelated;
+  margin-top: 46px; position: relative; display: inline-block; padding: 4px 30px; border: 20px solid #232a5c; border-radius: 0; cursor: pointer;
+  border-image: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2215%22 height=%2215%22 viewBox=%220 0 15 15%22 shape-rendering=%22crispEdges%22><path fill='%230b0e26' d='M3 0h9v1h-9zM2 1h1v1h-1zM12 1h1v1h-1zM1 2h1v1h-1zM13 2h1v1h-1zM0 3h1v1h-1zM14 3h1v1h-1zM0 4h1v1h-1zM14 4h1v1h-1zM0 5h1v1h-1zM14 5h1v1h-1zM0 6h1v1h-1zM14 6h1v1h-1zM0 7h1v1h-1zM14 7h1v1h-1zM0 8h1v1h-1zM14 8h1v1h-1zM0 9h1v1h-1zM14 9h1v1h-1zM0 10h1v1h-1zM14 10h1v1h-1zM0 11h1v1h-1zM14 11h1v1h-1zM1 12h1v1h-1zM13 12h1v1h-1zM2 13h1v1h-1zM12 13h1v1h-1zM3 14h9v1h-9z'/><path fill='%238d9cf0' d='M3 1h9v1h-9zM2 2h1v1h-1zM12 2h1v1h-1zM1 3h1v1h-1zM1 4h1v1h-1zM1 5h1v1h-1zM1 6h1v1h-1zM1 7h1v1h-1zM1 8h1v1h-1zM1 9h1v1h-1zM1 10h1v1h-1zM1 11h1v1h-1zM2 12h1v1h-1z'/><path fill='%234a58b8' d='M3 2h9v1h-9zM2 3h1v1h-1zM2 4h1v1h-1zM2 5h1v1h-1zM2 6h1v1h-1zM2 7h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM2 10h1v1h-1zM2 11h1v1h-1z'/><path fill='%23232a5c' d='M3 3h9v1h-9zM3 4h9v1h-9zM3 5h9v1h-9zM3 6h9v1h-9zM3 7h9v1h-9zM3 8h9v1h-9zM3 9h9v1h-9zM3 10h9v1h-9zM3 11h9v1h-9z'/><path fill='%23181e48' d='M12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM12 7h1v1h-1zM12 8h1v1h-1zM12 9h1v1h-1zM12 10h1v1h-1zM12 11h1v1h-1zM3 12h9v1h-9z'/><path fill='%230e1230' d='M13 3h1v1h-1zM13 4h1v1h-1zM13 5h1v1h-1zM13 6h1v1h-1zM13 7h1v1h-1zM13 8h1v1h-1zM13 9h1v1h-1zM13 10h1v1h-1zM13 11h1v1h-1zM12 12h1v1h-1zM3 13h9v1h-9z'/></svg>") 5 fill stretch; background: none; image-rendering: pixelated;
   font-family: 'Press Start 2P', monospace; font-size: clamp(12px, 1.6vw, 20px); line-height: 1.9; color: #ffe9a0; text-align: center; letter-spacing: 0; white-space: nowrap;
   animation: gGlow 1.5s ease-in-out infinite alternate;
 }
-.fs-go .arr { position: absolute; left: .6em; top: 50%; width: .6em; height: 1.1em; margin: -.55em 0 0 0; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='11' viewBox='0 0 6 11' shape-rendering='crispEdges'><path fill='%239fd4ad' d='M0 0 h1 v1 h-1 zM0 1 h2 v1 h-2 zM0 2 h3 v1 h-3 zM0 3 h4 v1 h-4 zM0 4 h5 v1 h-5 zM0 5 h6 v1 h-6 zM0 6 h5 v1 h-5 zM0 7 h4 v1 h-4 zM0 8 h3 v1 h-3 zM0 9 h2 v1 h-2 zM0 10 h1 v1 h-1 z'/></svg>") no-repeat 0 0 / 100% 100%; image-rendering: pixelated; animation: gBlink 1s steps(1) infinite; }
 .fs-go small { display: block; margin-top: 6px; font-size: .6em; color: #9fd4ad; }
-.fs-go:hover { background: #2e377a; }
+.fs-go:hover { background: none; }
 .fs-go:active { transform: translateY(4px); }
+/* face of the button: hard 4px light / shade bands (same pixel size as the frame), no soft overlay */
+.fs-go {
+  text-shadow: 2px 2px 0 #6b3d0a;
+  outline: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+.fs-go:focus, .fs-go:focus-visible, .fs-go:active { outline: none; }
+#fsGate { -webkit-tap-highlight-color: transparent; }
 @keyframes gBlink { 50% { visibility: hidden; } }
 @keyframes gGlow {
-  from { filter: drop-shadow(0 0 6px rgba(255,214,110,.45)) drop-shadow(0 0 14px rgba(255,200,90,.25)); }
-  to   { filter: drop-shadow(0 0 16px rgba(255,226,130,.95)) drop-shadow(0 0 34px rgba(255,200,90,.6)); }
+  from { filter: drop-shadow(0 6px 0 #060818) drop-shadow(0 0 6px rgba(255,214,110,.45)) drop-shadow(0 0 14px rgba(255,200,90,.25)); }
+  to   { filter: drop-shadow(0 6px 0 #060818) drop-shadow(0 0 16px rgba(255,226,130,.95)) drop-shadow(0 0 34px rgba(255,200,90,.6)); }
 }
 @media (max-height: 480px) {
   .gate-sub { margin-top: 12px; }
-  .fs-go { margin-top: 22px; padding: 0 20px 0 40px; border-width: 15px; }
+  .fs-go { margin-top: 22px; padding: 0 20px; border-width: 15px; }
 }
 #fsToast {
   position: fixed; z-index: 210; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); transform: translateX(-50%);
@@ -621,8 +627,9 @@ html body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: op
 .pxi-arrow{width:1.1429em;height:1.0em;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges'><path fill='%23e7c76a' d='M3 0h1v1h-1zM2 1h3v1h-3zM1 2h5v1h-5zM0 3h7v1h-7zM2 4h3v1h-3zM2 5h3v1h-3zM2 6h3v1h-3z'/></svg>")}
 
 /* ===== Pixel boxes: square corners ===== */
-.rounded, [class*="rounded-"], .modal-card, .choice, .nb-card, .nb-card .choice, .rv-paper, .rv-sum-row, .rv-orb, .gate-rot, #rotHint, #fsToast, .rot-share, .hl-role, .nb-line .hl-role, #ctrlBar, #missionBar, .dpad { border-radius: 0 !important; }
+.rounded, [class*="rounded-"], .room-card, #gameCanvas, #muteBtn, #fsBtn, .scope .sc-ctl button, .modal-card, .choice, .nb-card, .nb-card .choice, .rv-paper, .rv-sum-row, .rv-orb, .gate-rot, #rotHint, #fsToast, .rot-share, .hl-role, .nb-line .hl-role, #ctrlBar, #missionBar, .dpad { border-radius: 0 !important; }
 #fsToast { font-size: 9px; line-height: 1.8; }
+.pxi-minus { width: 1em; height: 1em; background: currentColor; -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M1 3h6v2h-6z'/></svg>") no-repeat 0 0 / 100% 100%; mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M1 3h6v2h-6z'/></svg>") no-repeat 0 0 / 100% 100%; }
 </style>
 </head>
 
@@ -698,7 +705,7 @@ html body { -webkit-font-smoothing: none; font-smooth: never; text-rendering: op
   <div class="fs-card">
     <div class="gate-title">SAENG<br>SAWANG</div>
     <div class="gate-sub">Every new word is a little light.</div>
-    <button id="fsGoBtn" type="button" class="fs-go"><span class="arr"></span><span id="fsGoMain">CLICK TO PLAY</span></button>
+    <button id="fsGoBtn" type="button" class="fs-go"><span id="fsGoMain">CLICK TO PLAY</span></button>
     <div class="gate-rot"><i class="pxi pxi-phone"></i> Rotate your device sideways to play</div>
   </div>
 </div>
@@ -1457,6 +1464,15 @@ function setupTouch() {
 }
 
 const SAVE_KEY = "saeng_sawang_v1";
+function fillTextPx(t, cx, y) {
+  const parts = t.split("−");
+  if (parts.length === 1) { ctx.fillText(t, cx, y); return; }
+  const fs = parseFloat(ctx.font) || 10, u = fs / 8, ws = parts.map(q => ctx.measureText(q).width);
+  let x = cx - (ws.reduce((a, b) => a + b, 0) + fs * (parts.length - 1)) / 2; const al = ctx.textAlign; ctx.textAlign = "left";
+  parts.forEach((q, k) => { ctx.fillText(q, x, y); x += ws[k]; if (k < parts.length - 1) { ctx.fillRect(Math.round(x + u), Math.round(y - 5 * u), Math.round(6 * u), Math.max(2, Math.round(2 * u))); x += fs; } });
+  ctx.textAlign = al;
+}
+function pxr(x, y, w, h, u) { ctx.fillRect(x + u, y, w - 2 * u, h); ctx.fillRect(x, y + u, w, h - 2 * u); }
 const PXI = n => '<i class="pxi pxi-' + n + '"></i>';
 let learned = [], cleared1 = false, cleared2 = false, titleMsg = null, missed1 = [], missed2 = [];
 let run1 = null;     // Level 1 run in progress: {mode, words: [words still to solve, current first], caseNo, total, score}
@@ -2007,7 +2023,7 @@ function drawTitle() {
     if (Date.now() > titleMsg.until) titleMsg = null;
     else {
       ctx.font = '10px "Press Start 2P", Kanit, monospace'; { let fs = 10; while (fs > 5 && ctx.measureText(titleMsg.text).width + 36 > canvas.width - 16) { fs--; ctx.font = fs + 'px "Press Start 2P", Kanit, monospace'; } } const w = ctx.measureText(titleMsg.text).width + 36;
-      ctx.fillStyle = "rgba(0,0,0,.75)"; ctx.beginPath(); ctx.roundRect(cx - w/2, 420, w, 34, 8); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,.75)"; pxr(cx - w/2, 420, w, 34, 4);
       ctx.textAlign = "center"; ctx.fillStyle = "#ffd9a8"; ctx.fillText(titleMsg.text, cx, 443); ctx.textAlign = "left";
     }
   }
@@ -2922,7 +2938,7 @@ function update(k) {
 const scopeMode = () => false;   // zoom-in lens removed: cases 6-10 show the plain picture like cases 1-5
 function scopeHTML(src, small) {
   return `<div class="scope${small ? " sm" : ""}"><img src="${src}" alt="Clue picture" draggable="false"><div class="sc-lens"></div><div class="sc-ring"></div><div class="sc-z">1.0x</div><div class="sc-ctl"><button type="button" data-z="1" aria-label="Zoom in">+</button><button type="button" data-z="-1" aria-label="Zoom out">&minus;</button></div></div>` +
-         (small ? "" : `<div class="scope-tip">SCOPE: DRAG TO LOOK · + / − TO ZOOM</div>`);
+         (small ? "" : `<div class="scope-tip">SCOPE: DRAG TO LOOK · + / <i class="pxi pxi-minus"></i> TO ZOOM</div>`);
 }
 function initScopes(root) {
   root.querySelectorAll(".scope").forEach(el => {
@@ -3077,7 +3093,7 @@ function chooseAnswer(i) {
     runMistakes++;
     caseWrong = true; rvMiss(1, cur.word); if (!missed1.includes(cur.word)) missed1.push(cur.word); writeSave();
     score = Math.max(0, score - 50); updateHud();
-    $("answerMsg").textContent = "Not yet! −50 points. Re-read your notes and connect the evidence.";
+    $("answerMsg").innerHTML = "Not yet! " + '<i class="pxi pxi-minus"></i>' + "50 points. Re-read your notes and connect the evidence.";
     return;
   }
   SFX.correct();
@@ -4127,9 +4143,9 @@ function draw() {
     else {
       ctx.save();
       ctx.font = '10px "Press Start 2P", Kanit, monospace'; ctx.textAlign = "center";
-      { let fs = 10; while (fs > 5 && ctx.measureText(hintMsg.text).width + 32 > canvas.width - 16) { fs--; ctx.font = fs + 'px "Press Start 2P", Kanit, monospace'; } } const w = ctx.measureText(hintMsg.text).width + 32, y = scene === "rooms" ? CAM.y + CAM.vh - 35 : 20, hx = scene === "rooms" ? CAM.x + CAM.vw / 2 : LB.vw / 2;
-      ctx.fillStyle = "rgba(20,14,26,.85)"; ctx.beginPath(); ctx.roundRect(hx - w/2, y, w, 28, 8); ctx.fill();
-      ctx.fillStyle = "#ffe9a0"; ctx.fillText(hintMsg.text, hx, y + 20);
+      { let fs = 10; while (fs > 5 && ctx.measureText(hintMsg.text.replace(/−/g, "-")).width + 32 > canvas.width - 16) { fs--; ctx.font = fs + 'px "Press Start 2P", Kanit, monospace'; } } const w = ctx.measureText(hintMsg.text.replace(/−/g, "-")).width + 32, y = scene === "rooms" ? CAM.y + CAM.vh - 35 : 20, hx = scene === "rooms" ? CAM.x + CAM.vw / 2 : LB.vw / 2;
+      ctx.fillStyle = "rgba(20,14,26,.85)"; pxr(hx - w/2, y, w, 28, 4);
+      ctx.fillStyle = "#ffe9a0"; fillTextPx(hintMsg.text, hx, y + 20);
       ctx.restore();
     }
   }
@@ -4280,7 +4296,7 @@ function drawBubble() {
     const tx = Math.max(bx+22,Math.min(bx+W-22,a.x)); ctx.moveTo(tx-9,by+H-2); ctx.lineTo(a.x,a.y-4); ctx.lineTo(tx+9,by+H-2);
   }
   ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.roundRect(bx,by,W,H,14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#2a2330"; pxr(bx-3,by-3,W+6,H+6,7); ctx.fillStyle = "#fffdf5"; pxr(bx,by,W,H,4);
   if (L.side === "left") ctx.fillRect(bx+W-4,by+H/2-8,6,16);
   else { const tx = Math.max(bx+22,Math.min(bx+W-22,a.x)); ctx.fillRect(tx-8,by+H-4,16,6); }
 
