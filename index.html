@@ -1114,7 +1114,9 @@ function openMission(on) {
   clearTimeout(missionTimer);
   if (on && document.documentElement.classList.contains("phone")) missionTimer = setTimeout(() => openMission(false), 6500);
 }
-const caseLabel = () => `FLOOR ${caseNo}/${runTotal} ${cur ? cur.word.toUpperCase() + "(" + cur.pos + ")" : ""}${ghostMode ? " · HAUNTED" : ""}`;
+const caseLabel = () => ghostMode
+  ? (cur ? cur.word.toUpperCase() + "(" + cur.pos + ")" : "")
+  : `FLOOR ${caseNo}/${runTotal} ${cur ? cur.word.toUpperCase() + "(" + cur.pos + ")" : ""}`;
 function setStage(n) {
   stage = n;
   $("caseChip").textContent = caseLabel();
@@ -1154,28 +1156,29 @@ function shuffle(a) {
   for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; }
   return a;
 }
+function makeGhostPlan() {
+  // 3 haunted floors per run, each one the floor of a normal word (no extra floors); never floor 1, never the last floor
+  const elig = [];
+  for (let f = 2; f <= runTotal - 1; f++) elig.push(f);
+  const k = Math.min(3, elig.length), picks = [];
+  for (let i = 0; i < k; i++) {
+    const lo = Math.floor(i * elig.length / k), hi = Math.floor((i + 1) * elig.length / k);
+    picks.push(elig[lo + Math.floor(Math.random() * (hi - lo))]);
+  }
+  return { r1: picks[0] ?? null, r2: picks[1] ?? null, r3: picks[2] ?? null };
+}
 function nextCase() {
   if (!queue.length) {
     const idx = CASES.map((_,i) => i).filter(i => l1Mode === "all" || missed1.includes(CASES[i].word));
     queue = shuffle(idx.length ? idx : CASES.map((_,i) => i)); runTotal = queue.length; caseNo = 0; score = 0;
     seenWords = []; ghostClearedFloors = new Set(); ghostRound = 0; runMistakes = 0; ghostCatches = 0;
     pendingPoliceReport = false;
-    if (runTotal >= 8) {
-      ghostPlan = {
-        r1: 2 + Math.floor(Math.random() * 3),
-        r2: 5 + Math.floor(Math.random() * 3),
-        r3: Math.random() < 0.5 ? (8 + Math.floor(Math.random() * 2)) : null
-      };
-    } else if (runTotal >= 4) {
-      ghostPlan = { r1: 2, r2: runTotal >= 6 ? 4 : null, r3: null };
-    } else {
-      ghostPlan = { r1: null, r2: null, r3: null };
-    }
+    ghostPlan = makeGhostPlan();
   }
   ghostMode = false; ghostWordFloor = false;
   cur = CASES[queue.shift()]; caseNo++; caseWrong = false;
   if (!seenWords.includes(cur.word)) seenWords.push(cur.word);
-  run1 = {mode: l1Mode, words: [cur.word, ...queue.map(i => CASES[i].word)], caseNo, total: runTotal, score}; writeSave();
+  run1 = {mode: l1Mode, words: [cur.word, ...queue.map(i => CASES[i].word)], caseNo, total: runTotal, score, gp: ghostPlan}; writeSave();
   loadCase(); beginCase();
 }
 function setupLockedRoomForFloor() {
@@ -1319,7 +1322,7 @@ function beginGhostFloor(wordFloor) {
     });
   } else {
     say([
-      {who:"detective", text:ghostWordFloor ? `Floor ${caseNo}... wait. The lights just went out!` : "What?! The elevator stopped on a pitch-black floor... and the doors are sealed!"},
+      {who:"detective", text:ghostWordFloor ? "Wait... the lights just went out!" : "What?! The elevator stopped on a pitch-black floor... and the doors are sealed!"},
       {who:"detective", text:`Something is prowling in the dark! Find the 4 ${ghostWordFloor ? "" : "sealed "}letters in the rooms, use the side passages, and HIDE if it spots you!`}
     ]);
   }
@@ -1383,7 +1386,8 @@ function elevatorAnim(from, to, mid, glitch = false) {
 function rideElevator() {
   hide("endModal");
   const from = caseNo;
-  elevatorAnim(from, from + 1, nextCase, false);
+  const nextHaunted = queue.length > 1 && [ghostPlan.r1, ghostPlan.r2, ghostPlan.r3].includes(from + 1);
+  elevatorAnim(ghostMode ? "…" : from, nextHaunted ? "…" : from + 1, nextCase, false);
 }
 
 function doAction() {
@@ -1687,6 +1691,7 @@ function startLevel1(mode, resume) {
   l1Mode = mode === "missed" ? "missed" : "all"; document.body.classList.remove("on-title"); queue = [];
   if (resume && run1 && run1.mode === l1Mode) {            // pick up exactly where the last session stopped
     queue = run1.words.map(w => CASES.findIndex(c => c.word === w)); runTotal = run1.total; caseNo = run1.caseNo - 1; score = run1.score;
+    ghostPlan = run1.gp || makeGhostPlan();
   }
   nextCase(); applyCanvasMode();
 }
@@ -3024,7 +3029,7 @@ function closeLetter() {
 }
 function openMeeting() {
   clearInput();
-  $("nbFloor").textContent = "FLOOR " + floorNo();
+  $("nbFloor").textContent = ghostMode ? "" : "FLOOR " + floorNo();
   $("meetingClues").innerHTML = rooms.map((r,i) => `<div class="nb-line" style="animation-delay:${(i*0.45).toFixed(2)}s"><b>${i+1}.</b> ${r.img ? (scopeMode() ? scopeHTML(r.img, true) : `<img src="${r.img}" alt="Clue picture" style="max-height:200px;max-width:100%;margin:6px 0;border-radius:6px;border:2px solid #7a5a32">`) : hl(r.clue)}</div>`).join("");
   $("answerMsg").textContent = "";
   document.querySelectorAll("#meetingModal .choice").forEach(b => { b.disabled = false; b.style.opacity = ""; });
@@ -3056,7 +3061,7 @@ function chooseAnswer(i) {
       t: 0
     });
   }
-  run1 = queue.length ? {mode: l1Mode, words: queue.map(i => CASES[i].word), caseNo: caseNo + 1, total: runTotal, score} : null;
+  run1 = queue.length ? {mode: l1Mode, words: queue.map(i => CASES[i].word), caseNo: caseNo + 1, total: runTotal, score, gp: ghostPlan} : null;
   if (!learned.includes(cur.word)) learned.push(cur.word);
   if (!caseWrong) missed1 = missed1.filter(w => w !== cur.word);
   const justCleared = !cleared1 && learnedCount() >= CASES.length;
@@ -3086,7 +3091,7 @@ function chooseAnswer(i) {
     $("finalScore").textContent = score;
     $("endWord").textContent = cur.word;
     $("endMeaning").textContent = meaning;
-    $("endCase").textContent = justCleared ? "LEVEL 1 CLEARED! LEVEL 2 UNLOCKED!" : `Floor ${caseNo} cleared · ${runTotal - caseNo} to go`;
+    $("endCase").textContent = justCleared ? "LEVEL 1 CLEARED! LEVEL 2 UNLOCKED!" : (ghostMode ? `Case cleared · ${runTotal - caseNo} to go` : `Floor ${caseNo} cleared · ${runTotal - caseNo} to go`);
     $("endRank").classList.add("hidden");
     $("endBtn").textContent = "TAKE THE ELEVATOR UP"; $("endBtn").onclick = rideElevator; $("endMiss").classList.add("hidden"); $("endTitle").classList.add("hidden");
     show("endModal");
@@ -3187,7 +3192,7 @@ function floorOver(i) {
 function drawElevatorHub() {
   const ex = ROOM_GEO.ex, ey = ROOM_GEO.ey;
   const ready = ghostMode ? ghostBanished : !!(found && found.every(Boolean));
-  const f = (ghostMode && !ghostWordFloor) ? "??" : String(floorNo());
+  const f = ghostMode ? "" : String(floorNo());
 
   ctx.fillStyle = "#221e2a"; ctx.fillRect(ex - 32, ey - 26, 64, 48);
   ctx.fillStyle = "#5c5363"; ctx.fillRect(ex - 28, ey - 22, 56, 42);
