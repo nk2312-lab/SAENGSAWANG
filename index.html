@@ -637,6 +637,42 @@ html.dev-mobile #missionLine { font-size: 16px; line-height: 1.2; }
 .rounded, [class*="rounded-"], .room-card, #gameCanvas, #muteBtn, #fsBtn, .scope .sc-ctl button, .modal-card, .choice, .nb-card, .nb-card .choice, .rv-paper, .rv-sum-row, .rv-orb, .gate-rot, #rotHint, #fsToast, .rot-share, .hl-role, .nb-line .hl-role, #ctrlBar, #missionBar, .dpad { border-radius: 0 !important; }
 #fsToast { font-size: 9px; line-height: 1.8; }
 .pxi-minus { width: 1em; height: 1em; background: currentColor; -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M1 3h6v2h-6z'/></svg>") no-repeat 0 0 / 100% 100%; mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M1 3h6v2h-6z'/></svg>") no-repeat 0 0 / 100% 100%; }
+/* ===== v2: bubble font (Jersey 10) for case chip, controls guide, letters and notebook ===== */
+#caseChip, #phoneCase, #ctrlBar, #ctrlBar *, #letterModal, #letterModal *, .nb-card, .nb-card *, #meetingModal, #meetingModal * { font-family: 'Jersey 10','Kanit',sans-serif !important; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed; letter-spacing: .5px; }
+#missionBar #caseChip, #phoneCase { font-size: 20px !important; line-height: 1.2 !important; }
+html.dev-tablet #missionBar #caseChip { font-size: 18px !important; }
+html.phone #missionBar #caseChip, html.dev-mobile #missionBar #caseChip { font-size: 16px !important; }
+#ctrlBar, #ctrlBar * { font-size: 18px !important; line-height: 1.3 !important; }
+#letterTitle { font-size: 20px !important; line-height: 1.2 !important; }
+#letterModal .pixel, #letterModal button { font-size: 18px !important; line-height: 1.3 !important; }
+#letterModal #letterBody p { font-size: 26px !important; }
+.nb-head, .nb-head span { font-size: 18px !important; }
+.nb-title, #meetingModal .nb-title { font-size: 22px !important; }
+.nb-line, #meetingModal .nb-line { font-size: 22px !important; }
+.nb-q { font-size: 24px !important; }
+.nb-hint, .nb-msg { font-size: 19px !important; }
+.nb-card .choice, .nb-card .choice span { font-size: 21px !important; line-height: 1.2 !important; }
+.nb-card .choice .pixel { font-size: 17px !important; }
+.nb-close { font-size: 19px !important; }
+html.touch #meetingModal .nb-card { --nbl: 24px; }
+html.touch #meetingModal .nb-line, html.touch #meetingModal .nb-title { font-size: 19px !important; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .nb-head, .nb-head span { font-size: 15px !important; }
+  #meetingModal .nb-line, #meetingModal .nb-title { font-size: 17px !important; }
+  #meetingModal .nb-q { font-size: 19px !important; }
+  .nb-hint, .nb-msg, .nb-close { font-size: 15px !important; }
+  .nb-card .choice, .nb-card .choice span { font-size: 17px !important; }
+  #letterModal #letterBody p { font-size: 22px !important; }
+}
+/* ===== v3: tighter letter/word spacing in notebook and letters ===== */
+.nb-card, .nb-card *, #letterModal #letterBody p, #letterModal #letterBody p * { letter-spacing: -0.2px !important; word-spacing: -2px !important; }
+.nb-line .hl-role, #letterBody .hl-role { padding: 0 3px !important; }
+.nb-line b { margin-right: 2px !important; }
+/* ===== v2: letter modal + CASE CLOSED modal = rounded dark box like the CASE banner ===== */
+#letterModal .modal-card, #endModal .modal-card { border-radius: 14px !important; background: #282332 !important; border: 3px solid #67596f !important; box-shadow: 0 0 0 2px #1b1724, 0 16px 50px rgba(0,0,0,.55) !important; }
+#letterModal [class*="rounded-"], #endModal [class*="rounded-"], #letterModal .hl-role { border-radius: 10px !important; }
+#letterModal #letterBody img { border-radius: 8px !important; }
 </style>
 </head>
 
@@ -742,7 +778,7 @@ RETURN TO ROOM
 <div class="nb-title">Clues from the 4 letters</div>
 <div id="meetingClues" class="nb-clues"></div>
 <h2 class="nb-q">What does "<span id="qWord"></span>" mean?</h2>
-<p class="nb-hint">Connect the clues, then circle the best answer.</p>
+
 <p id="answerMsg" class="nb-msg"></p>
 <div class="grid sm:grid-cols-2 gap-2 mt-2">
 <button class="choice rounded-xl p-3 text-left text-xs" onclick="chooseAnswer(0)"><span class="pixel text-[8px]">A</span><br><span id="opt0"></span></button>
