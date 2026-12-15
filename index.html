@@ -637,39 +637,43 @@ html.dev-mobile #missionLine { font-size: 16px; line-height: 1.2; }
 .rounded, [class*="rounded-"], .room-card, #gameCanvas, #muteBtn, #fsBtn, .scope .sc-ctl button, .modal-card, .choice, .nb-card, .nb-card .choice, .rv-paper, .rv-sum-row, .rv-orb, .gate-rot, #rotHint, #fsToast, .rot-share, .hl-role, .nb-line .hl-role, #ctrlBar, #missionBar, .dpad { border-radius: 0 !important; }
 #fsToast { font-size: 9px; line-height: 1.8; }
 .pxi-minus { width: 1em; height: 1em; background: currentColor; -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M1 3h6v2h-6z'/></svg>") no-repeat 0 0 / 100% 100%; mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8' shape-rendering='crispEdges'><path d='M1 3h6v2h-6z'/></svg>") no-repeat 0 0 / 100% 100%; }
-/* ===== v2: bubble font (Jersey 10) for case chip, controls guide, letters and notebook ===== */
-#caseChip, #phoneCase, #ctrlBar, #ctrlBar *, #letterModal, #letterModal *, .nb-card, .nb-card *, #meetingModal, #meetingModal * { font-family: 'Jersey 10','Kanit',sans-serif !important; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed; letter-spacing: .5px; }
-#missionBar #caseChip, #phoneCase { font-size: 20px !important; line-height: 1.2 !important; }
-html.dev-tablet #missionBar #caseChip { font-size: 18px !important; }
-html.phone #missionBar #caseChip, html.dev-mobile #missionBar #caseChip { font-size: 16px !important; }
-#ctrlBar, #ctrlBar * { font-size: 18px !important; line-height: 1.3 !important; }
-#letterTitle { font-size: 20px !important; line-height: 1.2 !important; }
-#letterModal .pixel, #letterModal button { font-size: 18px !important; line-height: 1.3 !important; }
-#letterModal #letterBody p { font-size: 26px !important; }
-.nb-head, .nb-head span { font-size: 18px !important; }
-.nb-title, #meetingModal .nb-title { font-size: 22px !important; }
-.nb-line, #meetingModal .nb-line { font-size: 22px !important; }
-.nb-q { font-size: 24px !important; }
-.nb-hint, .nb-msg { font-size: 19px !important; }
-.nb-card .choice, .nb-card .choice span { font-size: 21px !important; line-height: 1.2 !important; }
-.nb-card .choice .pixel { font-size: 17px !important; }
-.nb-close { font-size: 19px !important; }
-html.touch #meetingModal .nb-card { --nbl: 24px; }
-html.touch #meetingModal .nb-line, html.touch #meetingModal .nb-title { font-size: 19px !important; }
-
-@media (orientation: landscape) and (max-height: 520px) {
-  .nb-head, .nb-head span { font-size: 15px !important; }
-  #meetingModal .nb-line, #meetingModal .nb-title { font-size: 17px !important; }
-  #meetingModal .nb-q { font-size: 19px !important; }
-  .nb-hint, .nb-msg, .nb-close { font-size: 15px !important; }
-  .nb-card .choice, .nb-card .choice span { font-size: 17px !important; }
-  #letterModal #letterBody p { font-size: 22px !important; }
-}
-/* ===== v3: tighter letter/word spacing in notebook and letters ===== */
-.nb-card, .nb-card *, #letterModal #letterBody p, #letterModal #letterBody p * { letter-spacing: -0.2px !important; word-spacing: -2px !important; }
+/* ===== v4: same look as the reference screenshot (Kanit text, pixel CASE label, rounded boxes) ===== */
+#letterBody p, #letterBody p *, #missionLine, #missionLine * { font-family: 'Kanit', sans-serif !important; font-weight: 400 !important; -webkit-font-smoothing: auto; font-smooth: auto; text-rendering: auto; letter-spacing: 0 !important; word-spacing: 0 !important; }
+#missionBar { border-radius: 10px !important; background: #282332; border: 2px solid #67596f; }
+#missionBar #caseChip, #phoneCase { font-family: 'Press Start 2P', monospace !important; font-size: 9px !important; line-height: 1.5 !important; color: #d9b0b8; }
+html.phone #missionBar #caseChip, html.dev-mobile #missionBar #caseChip { font-size: 8px !important; }
+#missionBar #missionLine, #missionBar #missionLine * { font-size: 12px !important; line-height: 1.5 !important; color: #eee5d9; }
+html.dev-tablet #missionBar #missionLine, html.dev-tablet #missionBar #missionLine * { font-size: 13px !important; }
+html.phone #missionBar #missionLine, html.dev-mobile #missionBar #missionLine { font-size: 11px !important; }
+#ctrlBar, #ctrlBar *:not(.pixel) { font-family: 'Kanit', sans-serif !important; letter-spacing: 0 !important; }
+#ctrlBar, #ctrlBar *:not(.pixel) { font-size: 12px !important; }
+#letterTitle, #letterModal button, #letterModal .pixel { font-family: 'Press Start 2P', monospace !important; letter-spacing: 0 !important; }
+#letterTitle { font-size: 9px !important; }
+#letterModal .pixel, #letterModal button { font-size: 8px !important; line-height: 1.7 !important; }
+#letterBody .hl-role { font-weight: 600 !important; }
+#letterModal #letterBody p { font-size: 14px !important; line-height: 1.45 !important; }
+.nb-card, .nb-card *, #meetingModal * { font-family: 'Kanit', sans-serif !important; letter-spacing: 0 !important; word-spacing: 0 !important; }
+.nb-head, .nb-head span { font-size: 12px !important; }
+.nb-title, #meetingModal .nb-title { font-size: 14px !important; }
+.nb-line, #meetingModal .nb-line { font-size: 14px !important; }
+.nb-q, #meetingModal .nb-q { font-size: 16px !important; }
+.nb-msg { font-size: 13px !important; }
+.nb-card .choice, .nb-card .choice span { font-size: 14px !important; line-height: 1.4 !important; }
+.nb-card .choice .pixel { font-size: 12px !important; }
+.nb-close { font-size: 13px !important; }
 .nb-line .hl-role, #letterBody .hl-role { padding: 0 3px !important; }
-.nb-line b { margin-right: 2px !important; }
-/* ===== v2: letter modal + CASE CLOSED modal = rounded dark box like the CASE banner ===== */
+.nb-line b { margin-right: 4px !important; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .nb-head, .nb-head span { font-size: 11px !important; }
+  #meetingModal .nb-line, #meetingModal .nb-title { font-size: 12px !important; }
+  #meetingModal .nb-q { font-size: 13px !important; }
+  .nb-msg, .nb-close { font-size: 11px !important; }
+  .nb-card .choice, .nb-card .choice span { font-size: 12px !important; }
+  #letterModal #letterBody p { font-size: 13px !important; }
+}
+/* mode-select box: fine pixel frame (2px pixels, black outline + yellow ring, rounded stair-step corners) */
+#modeModal .modal-card { border: 16px solid #211e2d !important; border-image: url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2221%22 height=%2221%22 viewBox=%220 0 21 21%22 shape-rendering=%22crispEdges%22><path fill='%23100f18' d='M4 0h13v1h-13zM3 1h2v1h-2zM16 1h2v1h-2zM2 2h1v1h-1zM18 2h1v1h-1zM1 3h1v1h-1zM19 3h1v1h-1zM0 4h2v1h-2zM19 4h2v1h-2zM0 5h1v1h-1zM20 5h1v1h-1zM0 6h1v1h-1zM20 6h1v1h-1zM0 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM20 8h1v1h-1zM0 9h1v1h-1zM20 9h1v1h-1zM0 10h1v1h-1zM20 10h1v1h-1zM0 11h1v1h-1zM20 11h1v1h-1zM0 12h1v1h-1zM20 12h1v1h-1zM0 13h1v1h-1zM20 13h1v1h-1zM0 14h1v1h-1zM20 14h1v1h-1zM0 15h1v1h-1zM20 15h1v1h-1zM0 16h2v1h-2zM19 16h2v1h-2zM1 17h1v1h-1zM19 17h1v1h-1zM2 18h1v1h-1zM18 18h1v1h-1zM3 19h2v1h-2zM16 19h2v1h-2zM4 20h13v1h-13z'/><path fill='%23f2d58b' d='M5 1h11v1h-11zM3 2h2v1h-2zM16 2h2v1h-2zM2 3h1v1h-1zM18 3h1v1h-1zM2 4h1v1h-1zM18 4h1v1h-1zM1 5h1v1h-1zM19 5h1v1h-1zM1 6h1v1h-1zM19 6h1v1h-1zM1 7h1v1h-1zM19 7h1v1h-1zM1 8h1v1h-1zM19 8h1v1h-1zM1 9h1v1h-1zM19 9h1v1h-1zM1 10h1v1h-1zM19 10h1v1h-1zM1 11h1v1h-1zM19 11h1v1h-1zM1 12h1v1h-1zM19 12h1v1h-1zM1 13h1v1h-1zM19 13h1v1h-1zM1 14h1v1h-1zM19 14h1v1h-1zM1 15h1v1h-1zM19 15h1v1h-1zM2 16h1v1h-1zM18 16h1v1h-1zM2 17h1v1h-1zM18 17h1v1h-1zM3 18h2v1h-2zM16 18h2v1h-2zM5 19h11v1h-11z'/><path fill='%23d8a85b' d='M5 2h11v1h-11zM3 3h2v1h-2zM16 3h2v1h-2zM3 4h1v1h-1zM17 4h1v1h-1zM2 5h1v1h-1zM18 5h1v1h-1zM2 6h1v1h-1zM18 6h1v1h-1zM2 7h1v1h-1zM18 7h1v1h-1zM2 8h1v1h-1zM18 8h1v1h-1zM2 9h1v1h-1zM18 9h1v1h-1zM2 10h1v1h-1zM18 10h1v1h-1zM2 11h1v1h-1zM18 11h1v1h-1zM2 12h1v1h-1zM18 12h1v1h-1zM2 13h1v1h-1zM18 13h1v1h-1zM2 14h1v1h-1zM18 14h1v1h-1zM2 15h1v1h-1zM18 15h1v1h-1zM3 16h1v1h-1zM17 16h1v1h-1zM3 17h2v1h-2zM16 17h2v1h-2zM5 18h11v1h-11z'/><path fill='%23211e2d' d='M5 3h11v1h-11zM4 4h13v1h-13zM3 5h15v1h-15zM3 6h15v1h-15zM3 7h15v1h-15zM3 8h15v1h-15zM3 9h15v1h-15zM3 10h15v1h-15zM3 11h15v1h-15zM3 12h15v1h-15zM3 13h15v1h-15zM3 14h15v1h-15zM3 15h15v1h-15zM4 16h13v1h-13zM5 17h11v1h-11z'/></svg>") 8 fill stretch !important; background: none !important; box-shadow: none !important; image-rendering: pixelated; border-radius: 0 !important; padding: 6px 10px !important; filter: drop-shadow(0 4px 0 #060818); }
+/* letter modal + CASE CLOSED modal = rounded dark box like the CASE banner */
 #letterModal .modal-card, #endModal .modal-card { border-radius: 14px !important; background: #282332 !important; border: 3px solid #67596f !important; box-shadow: 0 0 0 2px #1b1724, 0 16px 50px rgba(0,0,0,.55) !important; }
 #letterModal [class*="rounded-"], #endModal [class*="rounded-"], #letterModal .hl-role { border-radius: 10px !important; }
 #letterModal #letterBody img { border-radius: 8px !important; }
@@ -810,7 +814,6 @@ RETURN TO ROOM
 </div></div>
 <div id="modeModal" class="modal hidden"><div class="modal-card rounded-2xl p-5 text-center">
 <div id="modeTitle" class="pixel text-[10px] text-[#e7c76a]">LEVEL 1</div>
-<div class="text-[11px] text-[#a99eaa] mt-2">Which words do you want to play?</div>
 <button id="modeAll" class="w-full mt-4 bg-[#d3a15a] hover:bg-[#e4b56b] text-[#211e2d] py-2 rounded-lg pixel text-[8px]">ALL WORDS</button>
 <button id="modeMiss" class="w-full mt-2 bg-[#9fd4ad] hover:bg-[#b4e3c0] text-[#211e2d] py-2 rounded-lg pixel text-[8px]">MISSED WORDS ONLY</button>
 <button id="modeGap" class="hidden w-full mt-2 bg-[#b9a6e8] hover:bg-[#cdbdf2] text-[#211e2d] py-2 rounded-lg pixel text-[8px]">REVIEW</button>
@@ -1196,7 +1199,7 @@ function openMission(on) {
 }
 const caseLabel = () => ghostMode
   ? (cur ? `${caseNo}/${runTotal} ` + cur.word.toUpperCase() + "(" + cur.pos + ")" : "")
-  : `FLOOR ${caseNo}/${runTotal} ${cur ? cur.word.toUpperCase() + "(" + cur.pos + ")" : ""}`;
+  : `CASE ${caseNo}/${runTotal} ${cur ? cur.word.toUpperCase() + "(" + cur.pos + ")" : ""}`;
 function setStage(n) {
   stage = n;
   $("caseChip").textContent = caseLabel();
@@ -4337,8 +4340,8 @@ function bubbleK() {
   const m = (DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) ? 0.9 : DEV === "tablet" ? 1.1 : 1.2;
   return base * m / ctxScale;
 }
-try { document.fonts && document.fonts.load('20px "Jersey 10"'); } catch (e) {}   // make sure the pixel font is ready for the canvas bubble
-const BUBBLE_FONT = '20px "Jersey 10", Kanit, sans-serif';
+try { document.fonts && document.fonts.load('800 16px Kanit'); } catch (e) {}   // make sure the pixel font is ready for the canvas bubble
+const BUBBLE_FONT = '800 16px Kanit, sans-serif';
 function drawBubble() {
   const L = dialogue.lines[dialogue.i], a = speakers[L.who](), k = bubbleK();
   ctx.font = BUBBLE_FONT;
@@ -4361,41 +4364,27 @@ function drawBubble() {
   bx = Math.round(bx/2)*2; by = Math.round(by/2)*2;
   ctx.save(); ctx.translate(a.x,a.y); ctx.scale(k,k); ctx.translate(-a.x,-a.y);
 
-  const U = 2, INK = "#2a2330", PAPER = "#fffdf5";
-  // pixel rounded rectangle: stair-stepped quarter-circle corners made of U-sized pixels
-  const pxRR = (x, y, w, h, r) => { const rows = h / U; const insAt = i => { const ti = Math.min(i, rows - 1 - i); let ins = 0; if (ti < r) { const dy = r - ti - 0.5; ins = Math.round(r - Math.sqrt(r * r - dy * dy)); } return ins; }; let start = 0, prev = null; for (let i = 0; i <= rows; i++) { const v = i < rows ? insAt(i) : null; if (v !== prev) { if (prev !== null) ctx.fillRect(x + prev * U, y + start * U, w - 2 * prev * U, (i - start) * U); start = i; prev = v; } } };   // rows with the same inset are merged into one rect, so there are no seam lines when the bubble is scaled
-  const T = 2 * U;                                   // outline thickness = 2 pixels
-  ctx.fillStyle = INK;   pxRR(bx - T, by - T, W + 2 * T, H + 2 * T, 8);
-  ctx.fillStyle = PAPER; pxRR(bx, by, W, H, 6);
-  // tail: a stepped pixel triangle pointing at the speaker
-  const tailRows = [];
-  if (L.side === "left") {
-    const ty = by + H / 2, n = 4;
-    for (let j = 0; j < n; j++) { const hh = Math.max(4, 16 - 4 * j), cy = ty + (a.y + 10 - ty) * (j + 0.5) / n; tailRows.push([bx + W - 4 + j * 4, Math.round((cy - hh / 2) / 2) * 2, 4, hh, "h"]); }
-  } else {
-    const tx = Math.max(bx + 22, Math.min(bx + W - 22, a.x)), n = 5;
-    for (let j = 0; j < n; j++) { const ww = Math.max(4, 16 - 4 * j), cx = tx + (a.x - tx) * (j + 0.5) / n; tailRows.push([Math.round((cx - ww / 2) / 2) * 2, by + H - 4 + j * 4, ww, 4, "v"]); }
-  }
-  ctx.fillStyle = INK;
-  tailRows.forEach((r, j) => { const [x, y, w, h, d] = r, last = j === tailRows.length - 1;
-    if (d === "v") { ctx.fillRect(x - T, y, w + 2 * T, h); if (last) ctx.fillRect(x, y + h, w, T); }
-    else { ctx.fillRect(x, y - T, w, h + 2 * T); if (last) ctx.fillRect(x + w, y, T, h); } });
-  ctx.fillStyle = PAPER;
-  tailRows.forEach(([x, y, w, h]) => ctx.fillRect(x, y, w, h));
-  // little soap-bubble glints (light blue + pink) like the reference
-  ctx.fillStyle = "#a9defa"; ctx.fillRect(bx + 8, by + 6, 6, 2); ctx.fillRect(bx + 6, by + 8, 2, 6); ctx.fillRect(bx + 10, by + 8, 2, 2);
-  ctx.fillStyle = "#f7b2cf"; ctx.fillRect(bx + W - 14, by + 6, 4, 2); ctx.fillRect(bx + W - 10, by + 8, 2, 4);
-
-  ctx.fillStyle = "#8b4f55"; ctx.font = '8px "Press Start 2P"'; ctx.fillText(L.who.toUpperCase(),bx+14,by+18);
+  const INK = "#2a2330", PAPER = "#fffdf5", T = 3, R = 14;
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else { ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); } ctx.fill(); };
+  ctx.fillStyle = INK;   rr(bx - T, by - T, W + 2 * T, H + 2 * T, R + T);
+  ctx.fillStyle = PAPER; rr(bx, by, W, H, R);
+  // smooth tail pointing at the speaker
+  let tp;
+  if (L.side === "left") { const ty = Math.max(by + 16, Math.min(by + H - 16, a.y + 10)); tp = [[bx + W - 2, ty - 9], [bx + W + 16, ty], [bx + W - 2, ty + 9]]; }
+  else { const tx = Math.max(bx + 24, Math.min(bx + W - 24, a.x)); tp = [[tx - 9, by + H - 2], [tx, by + H + 16], [tx + 9, by + H - 2]]; }
+  ctx.lineJoin = "round"; ctx.lineWidth = 2 * T; ctx.strokeStyle = INK;
+  ctx.beginPath(); ctx.moveTo(tp[0][0], tp[0][1]); ctx.lineTo(tp[1][0], tp[1][1]); ctx.lineTo(tp[2][0], tp[2][1]); ctx.stroke();
+  ctx.fillStyle = PAPER; ctx.beginPath(); ctx.moveTo(tp[0][0], tp[0][1]); ctx.lineTo(tp[1][0], tp[1][1]); ctx.lineTo(tp[2][0], tp[2][1]); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#6e3a40"; ctx.font = '8px "Press Start 2P"'; ctx.fillText(L.who.toUpperCase(),bx+14,by+18);
   ctx.font = BUBBLE_FONT;
   lines.forEach((ln,i) => {
     let x = bx+14;
     ln.forEach(t => {
-      ctx.fillStyle = hlTest.test(t) ? "#c2410c" : "#2a2330";
+      ctx.fillStyle = hlTest.test(t) ? "#b53a08" : "#0f0a14";
       ctx.fillText(t,x,by+40+i*lh); x += ctx.measureText(t+" ").width;
     });
   });
-  ctx.fillStyle = "#8d849a"; ctx.font = "7px 'Press Start 2P', Kanit, monospace"; for (let r = 0; r < 5; r++) ctx.fillRect(bx+W-24, by+H-17+r*2, (r < 3 ? r + 1 : 5 - r) * 2, 2);
+  ctx.fillStyle = "#8d849a"; ctx.beginPath(); ctx.moveTo(bx + W - 20, by + H - 18); ctx.lineTo(bx + W - 20, by + H - 8); ctx.lineTo(bx + W - 12, by + H - 13); ctx.closePath(); ctx.fill();
   ctx.restore();
 }
 
