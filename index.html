@@ -3081,7 +3081,6 @@ function openGhostLetter(i, sp) {
   $("letterBody").innerHTML = `
   <div class="text-center">
     <div class="text-5xl mb-3"><i class="pxi pxi-mail"></i></div>
-    <div class="pixel text-[8px] text-[#d59ee8] mb-3">SEALED NOTE · ${place.toUpperCase()}</div>
     <div class="bg-[#160f1e] border-2 border-[#7b438a] rounded-xl p-4">
       <p class="text-sm sm:text-base leading-relaxed text-[#f7e9ff]">"${note}"</p>
     </div>
@@ -3103,7 +3102,6 @@ function openLetter(i) {
   $("letterBody").innerHTML = `
   <div class="text-center">
     <div class="text-5xl mb-3"><i class="pxi pxi-mail"></i></div>
-    <div class="pixel text-[8px] text-[#b9a7b8] mb-3">HIDDEN ${r.letter.place.toUpperCase()}</div>
     <div class="bg-[#121019] border-2 border-[#51485b] rounded-xl p-4">
       ${r.img ? (scopeMode() ? scopeHTML(r.img, false) : `<img src="${r.img}" alt="Clue picture" style="max-height:58vh;max-width:100%;margin:0 auto;border-radius:8px">`) : `<p class="text-sm sm:text-base leading-relaxed text-[#f5eadb]">"${hl(r.clue)}"</p>`}
     </div>
