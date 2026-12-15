@@ -4340,12 +4340,12 @@ function bubbleK() {
   const m = (DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) ? 0.9 : DEV === "tablet" ? 1.1 : 1.2;
   return base * m / ctxScale;
 }
-try { document.fonts && document.fonts.load('800 16px Kanit'); } catch (e) {}   // make sure the pixel font is ready for the canvas bubble
-const BUBBLE_FONT = '800 16px Kanit, sans-serif';
+try { document.fonts && document.fonts.load('800 14px Kanit'); } catch (e) {}   // make sure the pixel font is ready for the canvas bubble
+const BUBBLE_FONT = '800 14px Kanit, sans-serif';
 function drawBubble() {
   const L = dialogue.lines[dialogue.i], a = speakers[L.who](), k = bubbleK();
   ctx.font = BUBBLE_FONT;
-  const maxW = 330, lh = 22, lines = [[]];
+  const maxW = 290, lh = 20, lines = [[]];
   let w = 0;
   L.text.split(" ").forEach(t => {
     const tw = ctx.measureText(t+" ").width;
