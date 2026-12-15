@@ -417,7 +417,7 @@ html.touch #muteBtn { right:calc(env(safe-area-inset-right) + 56px); width:42px;
 @media (orientation: landscape) {
   html.touch #muteBtn { top:calc(env(safe-area-inset-top) + 18px); }
 }
-body.on-level2 #muteBtn { display:none !important; }
+#muteBtn { display:none !important; }   /* speaker icon removed: volume is controlled with the device's own volume buttons */
 
 /* ===== Touch ACT button glow ===== */
 #actBtn.has-act { opacity:.92 !important; background:#53426e !important; box-shadow:0 0 14px rgba(231,199,106,.75); }
@@ -674,11 +674,11 @@ html.phone #missionBar #missionLine, html.dev-mobile #missionBar #missionLine { 
 }
 .nb-line .hl-role, #letterBody .hl-role { padding: 2px 3px !important; }
 /* top-right button: EXIT (tap twice) instead of the minimize icon, like the MENU button of level 2 */
-#fsBtn.on { opacity: .85 !important; width: auto; min-width: 42px; height: 34px; padding: 0 10px; background: rgba(36,26,18,.85); border: 3px solid #dcc9a3; color: #dcc9a3; }
+#fsBtn.on { opacity: .75 !important; width: auto; min-width: 0; height: auto; padding: 6px 8px; background: rgba(36,26,18,.85); border: 3px solid #dcc9a3; color: #dcc9a3; }
 #fsBtn.on:active { background: #dcc9a3; color: #241a12; }
 body.on-level2 #fsBtn.on { display: none !important; }   /* level 2 already has its own MENU button */
 /* MENU button sits on the right edge, vertically centered; not needed on the title screen */
-html #fsBtn.on { top: 50% !important; right: calc(env(safe-area-inset-right) + 4px) !important; transform: translateY(-50%); }
+html #fsBtn.on { top: 0 !important; right: env(safe-area-inset-right) !important; transform: none; }   /* same size as the level 2 MENU button, flush to the top-right corner */
 body.on-title #fsBtn.on { display: none !important; }
 #fsBtn #fsExitTxt { font: 8px 'Press Start 2P', monospace !important; letter-spacing: 0 !important; white-space: nowrap; }
 /* letter hint + notebook lines: same font as level 2 (VT323) */
