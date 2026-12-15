@@ -677,6 +677,9 @@ html.phone #missionBar #missionLine, html.dev-mobile #missionBar #missionLine { 
 #fsBtn.on { opacity: .85 !important; width: auto; min-width: 42px; height: 34px; padding: 0 10px; background: rgba(36,26,18,.85); border: 3px solid #dcc9a3; color: #dcc9a3; }
 #fsBtn.on:active { background: #dcc9a3; color: #241a12; }
 body.on-level2 #fsBtn.on { display: none !important; }   /* level 2 already has its own MENU button */
+/* MENU button sits on the right edge, vertically centered; not needed on the title screen */
+html #fsBtn.on { top: 50% !important; right: calc(env(safe-area-inset-right) + 4px) !important; transform: translateY(-50%); }
+body.on-title #fsBtn.on { display: none !important; }
 #fsBtn #fsExitTxt { font: 8px 'Press Start 2P', monospace !important; letter-spacing: 0 !important; white-space: nowrap; }
 /* letter hint + notebook lines: same font as level 2 (VT323) */
 #letterModal #letterBody p, #letterModal #letterBody p * { font-family: 'VT323', monospace !important; letter-spacing: 0.3px !important; word-spacing: 0 !important; }
