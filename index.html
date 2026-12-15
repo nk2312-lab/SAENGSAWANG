@@ -4363,7 +4363,7 @@ function drawBubble() {
 
   const U = 2, INK = "#2a2330", PAPER = "#fffdf5";
   // pixel rounded rectangle: stair-stepped quarter-circle corners made of U-sized pixels
-  const pxRR = (x, y, w, h, r) => { const rows = h / U; for (let i = 0; i < rows; i++) { const ti = Math.min(i, rows - 1 - i); let ins = 0; if (ti < r) { const dy = r - ti - 0.5; ins = Math.round(r - Math.sqrt(r * r - dy * dy)); } ctx.fillRect(x + ins * U, y + i * U, w - 2 * ins * U, U); } };
+  const pxRR = (x, y, w, h, r) => { const rows = h / U; const insAt = i => { const ti = Math.min(i, rows - 1 - i); let ins = 0; if (ti < r) { const dy = r - ti - 0.5; ins = Math.round(r - Math.sqrt(r * r - dy * dy)); } return ins; }; let start = 0, prev = null; for (let i = 0; i <= rows; i++) { const v = i < rows ? insAt(i) : null; if (v !== prev) { if (prev !== null) ctx.fillRect(x + prev * U, y + start * U, w - 2 * prev * U, (i - start) * U); start = i; prev = v; } } };   // rows with the same inset are merged into one rect, so there are no seam lines when the bubble is scaled
   const T = 2 * U;                                   // outline thickness = 2 pixels
   ctx.fillStyle = INK;   pxRR(bx - T, by - T, W + 2 * T, H + 2 * T, 8);
   ctx.fillStyle = PAPER; pxRR(bx, by, W, H, 6);
