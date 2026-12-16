@@ -716,6 +716,9 @@ body.on-title #fsBtn.on { display: none !important; }
 html body #missionBar #missionLine, html body #missionBar #missionLine * { font-family: 'Press Start 2P', monospace !important; font-size: 8px !important; line-height: 1.9 !important; letter-spacing: 0 !important; word-spacing: -2px !important; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed; }
 html.phone body #missionBar #missionLine, html.phone body #missionBar #missionLine *, html.dev-mobile body #missionBar #missionLine, html.dev-mobile body #missionBar #missionLine * { font-size: 7px !important; }
 html.dev-tablet body #missionBar #missionLine, html.dev-tablet body #missionBar #missionLine * { font-size: 9px !important; }
+/* review: revealed word sits on the same baseline as the rest of the sentence */
+html body .rv-blank.filled { display: inline !important; vertical-align: baseline !important; height: auto !important; min-width: 0 !important; margin: 0 4px; }
+html body .rv-blank.filled .hl-role { display: inline; vertical-align: baseline; position: static; top: auto; transform: none; line-height: inherit; padding: 1px 5px !important; }
 </style>
 </head>
 
