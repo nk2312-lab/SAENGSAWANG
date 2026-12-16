@@ -719,6 +719,26 @@ html.dev-tablet body #missionBar #missionLine, html.dev-tablet body #missionBar 
 /* review: revealed word sits on the same baseline as the rest of the sentence */
 html body .rv-blank.filled { display: inline !important; vertical-align: baseline !important; height: auto !important; min-width: 0 !important; margin: 0 4px; }
 html body .rv-blank.filled .hl-role { display: inline; vertical-align: baseline; position: static; top: auto; transform: none; line-height: inherit; padding: 1px 5px !important; }
+/* review: chase + interrogation */
+#rvThief { position:absolute; left:0; top:0; width:3px; height:3px; z-index:1; animation:rvRun .3s steps(1) infinite; will-change:transform; pointer-events:none; }
+#rvThief::after { position:absolute; left:-4px; top:-13px; font-family:'Press Start 2P', monospace; font-size:6px; white-space:nowrap; }
+#rvThief.caught { animation:none; filter:brightness(1.35); }
+#rvThief.caught::after { content:"GOTCHA!"; color:#9fd4ad; }
+#rvThief.escaped { animation:none; }
+#rvThief.escaped::after { content:"GOT AWAY"; color:#f0a69b; left:-14px; }
+#rvTimer { height:8px; margin-top:6px; border:2px solid #51485b; background:#100f18; }
+#rvTimer i { display:block; height:100%; width:100%; background:#9fd4ad; }
+#rvQuiz { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+#rvQuiz.hidden { display:none; }
+.rv-wit { position:relative; text-align:left; background:#1d1a28; border:3px solid #5e536d; color:#f5eadb; padding:7px 8px 7px 26px; min-height:54px; font-size:11px; line-height:1.35; cursor:pointer; touch-action:manipulation; display:flex; align-items:center; -webkit-tap-highlight-color:transparent; }
+.rv-wit .rv-wl { position:absolute; left:7px; top:8px; font-size:8px; color:#e7c76a; }
+.rv-wit:active { background:#39304b; }
+.rv-wit.truth { border-color:#9fd4ad; background:#223a2e; box-shadow:0 0 14px rgba(159,212,173,.5); }
+.rv-wit.liar { border-color:#f0a69b; opacity:.45; pointer-events:none; text-decoration:line-through; }
+.rv-wit.liar::after { content:"LIAR"; position:absolute; right:4px; top:3px; font-family:'Press Start 2P', monospace; font-size:6px; color:#f0a69b; }
+.rv-wit.fade { opacity:.3; pointer-events:none; }
+.rv-clue { font-size:10px; line-height:1.4; color:#8f859b; margin-top:3px; }
+@media (max-height:520px) { .rv-wit { min-height:40px; font-size:9px; padding:5px 6px 5px 22px; } .rv-wit .rv-wl { left:5px; top:6px; font-size:7px; } #rvQuiz { gap:4px; margin-top:6px; } .rv-clue { font-size:8.5px; } #rvTimer { margin-top:4px; height:6px; } }
 </style>
 </head>
 
@@ -841,9 +861,11 @@ RETURN TO ROOM
 <div id="reviewModal" class="modal hidden"><div class="modal-card rounded-2xl p-4">
 <div class="flex justify-between items-center pixel text-[8px] text-[#e7c76a]"><span id="rvLevel">LEVEL 1 · CASE FILE REVIEW</span><span id="rvProg"></span></div>
 <div id="rvPlay">
-<div class="pixel text-[9px] text-[#f2d58b] text-center mt-3"><i class="pxi pxi-detective" style="width:2em;height:2em"></i> A WORD IS MISSING FROM THE FILE</div>
+<div id="rvHead" class="pixel text-[9px] text-[#f2d58b] text-center mt-3"><i class="pxi pxi-detective" style="width:2em;height:2em"></i> THE SUSPECT IS RUNNING!</div>
 <div class="rv-paper mt-3"><div id="rvSentence"></div></div>
+<div id="rvTimer" class="hidden"><i></i></div>
 <div id="rvSky" class="rv-sky"><canvas id="rvBg"></canvas></div>
+<div id="rvQuiz" class="hidden"></div>
 <p id="rvMsg" class="text-xs text-center mt-3 min-h-[18px] text-[#bcb3c3]"></p>
 <button id="rvNext" class="hidden w-full mt-2 bg-[#d3a15a] hover:bg-[#e4b56b] text-[#211e2d] py-2 rounded-lg pixel text-[8px]">NEXT</button>
 </div>
@@ -1692,13 +1714,27 @@ function rvWait(e) { const last = e.ok > 0 ? e.r : e.d; return Math.max(0, last 
 const rvDue = lv => rvWords(lv).filter(w => GAP.sameDay || rvWait(rv[rvKey(lv, w)]) === 0);
 const rvNextIn = lv => { const a = rvWords(lv).map(w => rvWait(rv[rvKey(lv, w)])); return a.length ? Math.max(1, Math.min(...a)) : 0; };
 
+const REVIEW_CLUES = {"1":{"distinct":{"c":["There is a distinct smell of cigarettes in here.","It is necessary to keep these two issues distinct.","His voice was quiet but every word was distinct."],"m":"Clearly separate and different","l":["Exactly like another or each other","Closely connected or related","Difficult to tell apart","Slightly different but similar","Hidden and hard to find"]},"spinal column":{"c":["Vertebra is one of the bones of the backbone or spinal column.","Spinal column is located along your back.","The spinal column helps hold the body upright."],"m":"backbone","l":["bone","back","stomach","spinal cord","rib cage","skull"]},"comprise":{"c":["Werewolf roles comprise Werewolves, Villagers, a Seer, a Doctor, and a Moderator.","The course comprises a class book, a practice book, and a CD.","Our house comprises six bedrooms and three living rooms."],"m":"include","l":["abandon","need","deny","compare","complain","prevent"]},"vertebrate":{"c":["We are vertebrates.","Latin vertebratus means “jointed, articulated.”","Vertebrates do not include molluscs, arthropods, and worms."],"m":"having a spine (= back bone)","l":["having a hard outer shell","having a tail","having wings","living only on land"]},"majority":{"c":["The majority religion in Thailand is Theravada Buddhism.","The majority of the population in Thailand is female, which is 51.4%.","The majority of people prefer TV to radio."],"m":"most","l":["few","half","none","all","both"]},"creature":{"c":["Fungi, bacteria, and plants are not usually called creatures.","You are a creature because you are alive.","Many creatures, such as birds, monkeys, and insects, live in the forest."],"m":"a living thing that can move independently","l":["a plant that grows in forests","a machine that moves on its own","a tiny living cell","a dead animal","a fungus that grows on trees"]},"ligament":{"c":["Ligament comes from the Latin ligamentum, the noun form of ligāre, meaning “to bind.”","A ligament literally ties bones at joints.","Ligaments connect bones to other bones and stabilize joints."],"m":"a band that connects bone to bone","l":["a band that connects muscle to bone","a tube that carries blood","a tissue that makes the body move","a place where two bones meet","a cord that carries signals to the brain"]},"limbs":{"c":["Old English lim (body part or tree branch), from Proto-Germanic *limu-.","We use our limbs for swimming.","He lost his limbs due to World War II."],"m":"arms and legs","l":["hands and feet","shoulders and knees","head and neck","eyes and ears","ribs and spine","heart and lungs"]},"steer":{"c":["Steer comes from the root *sta- (“to stand, firm”).","She steered her guests into the dining room.","He steered the car with one hand."],"m":"guide or direct","l":["aid or help","suggest or indicate","move or race","stop or block","follow or copy","push or pull"]},"separate":{"c":["Please separate the trash by type.","They separate the NIP and Excellence Program students into different buildings.","He cannot separate work from his personal life."],"m":"divide","l":["connect","link","associate","repeat","cover","measure"]}},"2":{"characteristic":{"c":["One of Holmes's characteristics is his ability to observe.","One of Gelato's characteristics is that it is ultrasmooth.","People have different characteristics because genetics, environment, and evolution."],"m":"typical feature","l":["skin tone","courage","old habit","special talent","strong opinion"]},"fin":{"c":["The aircraft has a long tail fin.","Most fish fins contain bones.","Fish fins provide propulsion, stability, steering, and braking."],"m":"a thin part that helps with balance and movement","l":["a thin part that helps with blood circulation","a thin part that helps with body support","a thin part that helps with breathing air","a thin part that helps with keeping warm","a thin part that helps with catching food"]},"condition":{"c":["We think taking a break from one another is the ideal condition.","When the conditions change, we might get sick.","A good work-life balance helps us stay in good physical condition."],"m":"status","l":["chaos","disqualification","break","prize","mistake","plan"]},"organism":{"c":["Organism combines organ + -ism to form a noun.","Organisms include animals, plants, fungi, and single-celled organisms.","We are organisms."],"m":"living thing","l":["robot","element","mineral","ecosystem","habitat"]},"rotate":{"c":["The wheels rotate while the car is running.","The Earth rotates 360 degrees.","The satellite slowly rotates as it circles the earth."],"m":"turn around a point","l":["slide in a straight line","jump up and down","stop moving","fall to the ground","stretch out"]},"elastic band":{"c":["You can build muscle with elastic bands.","Elastic bands can help you lose belly fat.","You can use an elastic band for exercise."],"m":"rubber band","l":["ring","gym ball","rope","wire","tape"]},"nerve":{"c":["Car crashes can affect your nerves.","Twelve pairs of cranial nerves connect directly to the brain and brainstem.","Nerves relate to reflexes."],"m":"neuron","l":["vein","hair","muscle","bone","gland"]},"stretch":{"c":["It is good to stretch directly after exercising.","She woke up and stretched her arms above her head.","I stretch to reduce my back pain."],"m":"lengthen","l":["shrink","touch","consume","squeeze","relax"]},"bend":{"c":["Please bend your knees when you lift heavy boxes.","She bends down to pick up her keys from the floor.","He bends over and kisses her cheek."],"m":"curve","l":["straighten","overdo","amplify","break","lift"]},"reptile":{"c":["A dinosaur is a giant reptile from the past.","The word reptile comes from the Latin verb rēpere, meaning “to creep” or “to crawl.”","We can eat some reptiles, such as lizards, chameleons, and snakes."],"m":"a cold-blooded animal with dry, scaly skin","l":["a warm-blooded animal with fur","an animal with smooth, wet skin that lives in water and on land","a small animal with six legs","an animal with feathers and wings","an animal that lives in water and breathes with gills"]}}};
+const RV_LIMIT = {chase: 9, quiz: 15};      // seconds before the suspect escapes / the polygraph runs out
 let rvS = null, rvScene = null;
+const RV_ICON = '<i class="pxi pxi-detective" style="width:2em;height:2em"></i> ';
+function rvThiefCss() {                      // pixel-art suspect drawn with box-shadows, two running frames
+  if (document.getElementById("rvThiefCss")) return;
+  const pal = {h: "#2a2535", f: "#f0c9a0", e: "#111111", s: "#c4574f", c: "#4a3f66", k: "#d3a15a", l: "#2a2535", b: "#111111"};
+  const body = ["...hhhh..", "..hhhhhh.", "...ffff..", "...ffef..", "..ssssss.", "kccccccc.", "kkccccccc", ".kcccccc.", "..cccccc."];
+  const A = ["..ll..ll.", ".bb...bb."], B = ["...ll.ll.", "..bb.bb.."], u = 3;
+  const sh = legs => body.concat(legs).map((r, y) => r.split("").map((ch, x) => pal[ch] ? (x * u) + "px " + (y * u) + "px 0 " + pal[ch] : "").filter(Boolean).join(",")).join(",");
+  const st = document.createElement("style"); st.id = "rvThiefCss";
+  st.textContent = "#rvThief{box-shadow:" + sh(A) + "}@keyframes rvRun{0%,49%{box-shadow:" + sh(A) + "}50%,100%{box-shadow:" + sh(B) + "}}";
+  document.head.appendChild(st);
+}
 function openReview(lv) {
   clearInput();
   const words = rvShuf(Object.keys(REVIEW_SENTENCES[lv]));      // review always covers all 10 words of the level
   if (!words.length) return;
-  rvS = {lv, qs: words, i: 0, clean: 0, log: [], orbs: [], raf: 0, t: 0, calm: !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)};
-  $("rvLevel").textContent = "LEVEL " + lv + " · CASE FILE REVIEW";
+  const quizAt = [2, 5, 8];                                     // 3 interrogations spread among the 10 files, the other 7 are chases
+  const qs = words.map((w, i) => ({w, t: quizAt.includes(i) && REVIEW_CLUES[lv] && REVIEW_CLUES[lv][w] ? "quiz" : "chase"}));
+  rvS = {lv, qs, i: 0, clean: 0, log: [], orbs: [], raf: 0, t: 0, tl: 0, mode: "", limit: 0, calm: !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)};
   hide("rvEnd"); show("rvPlay"); show("reviewModal");
   $("rvBack").onclick = closeReview; $("rvNext").onclick = rvAdvance;
   rvAsk();
@@ -1709,52 +1745,128 @@ function closeReview() {
   rvS = null; hide("reviewModal");
 }
 function rvAsk() {
-  const s = rvS, lv = s.lv, w = s.qs[s.i], list = REVIEW_SENTENCES[lv][w], k = rvKey(lv, w), e = rv[k];
+  const s = rvS, q = s.qs[s.i];
+  s.mode = q.t; s.word = q.w; s.wrong = false; s.solved = false; s.tl = 0; s.thief = null; s.orbs = [];
+  $("rvProg").textContent = (s.i + 1) + "/" + s.qs.length;
+  $("rvLevel").textContent = "LEVEL " + s.lv + " · " + (q.t === "quiz" ? "INTERROGATION" : "CHASE");
+  hide("rvNext");
+  $("rvSky").querySelectorAll(".rv-orb,#rvThief").forEach(o => o.remove());
+  if (q.t === "quiz") rvAskQuiz(); else rvAskChase();
+}
+function rvAskChase() {
+  const s = rvS, lv = s.lv, w = s.word, list = REVIEW_SENTENCES[lv][w], k = rvKey(lv, w);
   let idx = Math.floor(Math.random() * list.length);
   if (list.length > 1 && idx === rvLast[k]) idx = (idx + 1) % list.length;      // not the sentence you saw last time
   rvLast[k] = idx;
   const raw = list[idx], m = raw.match(/⟦(.*?)⟧/), parts = raw.split(m[0]);
-  s.word = w; s.form = m[1]; s.wrong = false; s.solved = false;
+  s.form = m[1]; s.limit = RV_LIMIT.chase;
+  hide("rvQuiz"); hide("rvTimer"); show("rvSky"); rvThiefCss();
+  $("rvHead").innerHTML = RV_ICON + "THE SUSPECT IS RUNNING!";
   $("rvSentence").innerHTML = rvEsc(parts[0]) + '<span class="rv-blank" id="rvBlank"></span>' + rvEsc(parts[1]);
-  $("rvProg").textContent = (s.i + 1) + "/" + s.qs.length;
-  $("rvMsg").style.color = "#bcb3c3"; $("rvMsg").textContent = "Tap the lantern with the missing word.";
-  hide("rvNext");
-  const sky = $("rvSky"); sky.querySelectorAll(".rv-orb").forEach(o => o.remove());
+  $("rvMsg").style.color = "#bcb3c3"; $("rvMsg").textContent = s.calm ? "Tap the lantern with the missing word." : "Catch the missing word before the suspect gets away!";
+  const sky = $("rvSky");
   const labels = rvShuf([w, ...rvShuf(Object.keys(REVIEW_SENTENCES[lv]).filter(x => x !== w)).slice(0, 3)]);
-  const W = sky.clientWidth, H = sky.clientHeight, cells = rvShuf([0, 1, 2, 3]);
+  const W = sky.clientWidth, H = sky.clientHeight, H2 = Math.max(50, H - 38), cells = rvShuf([0, 1, 2, 3]);
   s.orbs = labels.map((t, n) => {
     const el = document.createElement("button"); el.type = "button"; el.className = "rv-orb"; el.textContent = t; sky.appendChild(el);
     const o = {t, el, w: el.offsetWidth, h: el.offsetHeight, vx: 0, vy: 0, gone: false};
-    const cw = W / 2, ch = H / 2, c = cells[n];
-    o.x = (c % 2) * cw + Math.random() * Math.max(0, cw - o.w); o.y = 12 + Math.floor(c / 2) * ch + Math.random() * Math.max(0, ch - o.h - 14);
+    const cw = W / 2, ch = H2 / 2, c = cells[n];
+    o.x = (c % 2) * cw + Math.random() * Math.max(0, cw - o.w); o.y = 8 + Math.floor(c / 2) * ch + Math.random() * Math.max(0, ch - o.h - 10);
     const sp = s.calm ? 0 : 20 + Math.random() * 14, a = Math.random() * 6.283; o.vx = Math.cos(a) * sp; o.vy = Math.sin(a) * sp;
     el.addEventListener("pointerdown", ev => { ev.preventDefault(); rvPick(o); });
     return o;
   });
+  const th = document.createElement("div"); th.id = "rvThief"; th.style.top = (H - 36) + "px";
+  if (s.calm) th.style.animation = "none";
+  sky.appendChild(th); s.thief = th;
+}
+function rvAskQuiz() {
+  const s = rvS, d = REVIEW_CLUES[s.lv][s.word];
+  s.limit = RV_LIMIT.quiz; s.clues = d.c; s.shown = 0;
+  hide("rvSky"); show("rvQuiz"); show("rvTimer");
+  const bar = $("rvTimer").firstElementChild; bar.style.width = "100%"; bar.style.background = "#9fd4ad";
+  $("rvHead").innerHTML = RV_ICON + "WHO IS TELLING THE TRUTH?";
+  $("rvSentence").innerHTML = '<div class="pixel" style="font-size:9px;line-height:1.7"><span style="color:#a99eaa">SUSPECT: </span><span style="color:#e7c76a;font-size:12px">' + rvEsc(s.word) + '</span></div><div class="rv-clue" id="rvClue">No evidence yet…</div>';
+  $("rvMsg").style.color = "#bcb3c3"; $("rvMsg").textContent = s.calm ? "Only one witness tells the truth. Tap them." : "Only one witness tells the truth. Be quick, the polygraph is running!";
+  const items = rvShuf([{t: d.m, ok: true}, ...rvShuf(d.l).slice(0, 3).map(t => ({t, ok: false}))]);
+  const box = $("rvQuiz"); box.innerHTML = "";
+  items.forEach((it, n) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "rv-wit";
+    b.innerHTML = '<span class="pixel rv-wl">' + "ABCD"[n] + '</span><span>' + rvEsc(it.t) + "</span>";
+    b.addEventListener("click", () => rvQuizPick(b, it));
+    box.appendChild(b); it.el = b;
+  });
+  s.items = items;
+  if (s.calm) rvClueShow(1);
+}
+function rvClueShow(n) {
+  const s = rvS, c = $("rvClue"); if (!s || !c || n > s.clues.length || n <= s.shown) return;
+  s.shown = n; c.style.color = "#f2d58b"; c.textContent = "Exhibit " + n + ": " + s.clues[n - 1];
+}
+function rvMissOnce() {
+  const s = rvS; if (!s || s.wrong) return;
+  s.wrong = true; rvMiss(s.lv, s.word);                 // the first slip restarts this word's schedule
+  const ml = s.lv === 1 ? missed1 : missed2; if (!ml.includes(s.word)) ml.push(s.word);
+  writeSave();
 }
 function rvPick(o) {
-  const s = rvS; if (!s || s.solved || o.gone) return;
-  const lv = s.lv, k = rvKey(lv, s.word), msg = $("rvMsg");
+  const s = rvS; if (!s || s.solved || o.gone || s.mode !== "chase") return;
+  const msg = $("rvMsg");
   if (o.t !== s.word) {
     o.gone = true; o.el.classList.add("bad"); o.el.disabled = true;
-    if (!s.wrong) {                                         // first wrong tap restarts this word's schedule
-      s.wrong = true; rvMiss(lv, s.word);
-      const ml = lv === 1 ? missed1 : missed2; if (!ml.includes(s.word)) ml.push(s.word);
-      writeSave();
-    }
-    msg.style.color = "#f0a69b"; msg.textContent = "Not this one. Read the sentence again.";
+    rvMissOnce();
+    if (!s.calm) s.tl += 1.5;                           // a wrong tap lets the suspect gain ground
+    msg.style.color = "#f0a69b"; msg.textContent = s.calm ? "Not this one. Read the sentence again." : "Wrong! He is getting away!";
     return;
   }
-  s.solved = true; o.vx = o.vy = 0; o.el.classList.add("ok");
+  o.vx = o.vy = 0; o.el.classList.add("ok");
   s.orbs.forEach(x => { if (x !== o && !x.gone) x.el.classList.add("fade"); });
-  const b = $("rvBlank"); b.className = "rv-blank filled"; b.innerHTML = '<span class="hl-role">' + rvEsc(s.form) + "</span>";
+  if (s.thief) s.thief.classList.add("caught");
+  rvSolve("caught");
+}
+function rvQuizPick(b, it) {
+  const s = rvS; if (!s || s.solved || s.mode !== "quiz" || b.disabled) return;
+  if (!it.ok) {
+    b.disabled = true; b.classList.add("liar");
+    rvMissOnce();
+    if (!s.calm) s.tl += 2; else rvClueShow(s.shown + 1);
+    $("rvMsg").style.color = "#f0a69b"; $("rvMsg").textContent = "Liar! Somebody else is telling the truth.";
+    return;
+  }
+  s.items.forEach(x => x.el.classList.add(x === it ? "truth" : "fade"));
+  rvSolve("truth");
+}
+function rvTimeout() {
+  const s = rvS; if (!s || s.solved) return;
+  rvMissOnce();
+  if (s.mode === "chase") {
+    if (s.thief) { s.thief.classList.add("escaped"); s.thief.style.transform = "translateX(" + Math.max(0, $("rvSky").clientWidth - 34) + "px)"; }
+    s.orbs.forEach(x => { if (x.t === s.word) { x.vx = x.vy = 0; x.gone = false; x.el.classList.add("ok"); } else if (!x.gone) x.el.classList.add("fade"); });
+    rvSolve("escaped");
+  } else {
+    s.items.forEach(x => x.el.classList.add(x.ok ? "truth" : "fade"));
+    rvSolve("timeout");
+  }
+}
+function rvSolve(how) {
+  const s = rvS, lv = s.lv, k = rvKey(lv, s.word), msg = $("rvMsg");
+  s.solved = true;
+  if (s.mode === "chase") { const b = $("rvBlank"); b.className = "rv-blank filled"; b.innerHTML = '<span class="hl-role">' + rvEsc(s.form) + "</span>"; }
+  else { $("rvSentence").innerHTML = '<div><span class="hl-role">' + rvEsc(s.word) + '</span></div><div class="rv-clue" style="color:#9fd4ad;font-size:11px">= ' + rvEsc(REVIEW_CLUES[lv][s.word].m) + "</div>"; }
   const e = rv[k]; let next;
   if (!s.wrong) { s.clean++; if (e) { e.ok++; e.r = dayNo(); if (e.ok >= GAP.gaps.length) delete rv[k]; } }
   if (!rv[k]) next = e ? "file closed " + PXI("check") : "no problem " + PXI("check"); else { const w = rvWait(rv[k]) || GAP.gaps[0]; next = w === 1 ? "back tomorrow" : "back in " + w + " days"; }
-  s.log.push({w: s.word, clean: !s.wrong, next});
+  s.log.push({w: s.word, clean: !s.wrong, next, m: s.mode});
   writeSave();
-  msg.style.color = "#9fd4ad"; msg.textContent = s.wrong ? "Found it. We will ask this word again tomorrow." : "Evidence confirmed!";
-  $("rvNext").textContent = s.i + 1 >= s.qs.length ? "FINISH" : "NEXT"; show("rvNext"); try { $("rvNext").scrollIntoView({block: "nearest"}); } catch (e) {} { const qi = s.i; setTimeout(() => { if (rvS === s && s.i === qi && s.solved) rvAdvance(); }, s.wrong ? 2200 : 1300); }
+  const again = " We will ask this word again tomorrow.";
+  let t;
+  if (how === "escaped") t = "He got away! The missing word was “" + s.form + "”." + again;
+  else if (how === "timeout") t = "Time’s up. The truth is shown." + again;
+  else if (s.wrong) t = (how === "caught" ? "Caught him, but not clean." : "Truth found.") + again;
+  else t = how === "caught" ? "Caught! Evidence confirmed." : "Statement confirmed!";
+  msg.style.color = (how === "escaped" || how === "timeout") ? "#f0a69b" : "#9fd4ad"; msg.textContent = t;
+  $("rvNext").textContent = s.i + 1 >= s.qs.length ? "FINISH" : "NEXT"; show("rvNext"); try { $("rvNext").scrollIntoView({block: "nearest"}); } catch (e) {}
+  { const qi = s.i; setTimeout(() => { if (rvS === s && s.i === qi && s.solved) rvAdvance(); }, s.wrong ? 2400 : 1300); }
 }
 function rvAdvance() {
   const s = rvS; if (!s || !s.solved) return;
@@ -1768,11 +1880,11 @@ function rvTick(ts) {
   const s = rvS; if (!s) return;
   const dt = Math.min(.05, (ts - (s.t || ts)) / 1000); s.t = ts;
   const sky = $("rvSky"), W = sky.clientWidth, H = sky.clientHeight;
-  if (W && H) {
+  if (s.mode === "chase" && W && H) {
     const L = s.orbs.filter(o => !o.gone);
     L.forEach(o => {
       o.x += o.vx * dt; o.y += o.vy * dt;
-      const mx = Math.max(0, W - o.w), my = Math.max(0, H - o.h), top = 10;
+      const mx = Math.max(0, W - o.w), my = Math.max(0, H - o.h - 38), top = 10;       // the bottom lane belongs to the suspect
       if (o.x < 0) { o.x = 0; o.vx = Math.abs(o.vx); } else if (o.x > mx) { o.x = mx; o.vx = -Math.abs(o.vx); }
       if (o.y < top) { o.y = top; o.vy = Math.abs(o.vy); } else if (o.y > my) { o.y = my; o.vy = -Math.abs(o.vy); }
     });
@@ -1786,6 +1898,17 @@ function rvTick(ts) {
     }
     s.orbs.forEach(o => { o.el.style.transform = "translate(" + Math.round(o.x / 2) * 2 + "px," + Math.round(o.y / 2) * 2 + "px)"; });   // 2px steps: pixel-art motion
     rvDrawBg(ts, W, H);
+  }
+  if (!s.solved && s.limit && !s.calm) {
+    s.tl += dt;
+    const p = Math.min(1, s.tl / s.limit);
+    if (s.mode === "chase") { if (s.thief && W) s.thief.style.transform = "translateX(" + Math.round(p * (W - 34) / 3) * 3 + "px)"; }
+    else {
+      const bar = $("rvTimer").firstElementChild;
+      bar.style.width = Math.round((1 - p) * 50) * 2 + "%"; bar.style.background = p < .5 ? "#9fd4ad" : p < .75 ? "#e7c76a" : "#f0a69b";
+      if (p >= .3) rvClueShow(1); if (p >= .62) rvClueShow(2);
+    }
+    if (p >= 1) rvTimeout();
   }
   s.raf = requestAnimationFrame(rvTick);
 }
