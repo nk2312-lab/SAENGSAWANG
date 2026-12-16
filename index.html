@@ -719,27 +719,15 @@ html.dev-tablet body #missionBar #missionLine, html.dev-tablet body #missionBar 
 /* review: revealed word sits on the same baseline as the rest of the sentence */
 html body .rv-blank.filled { display: inline !important; vertical-align: baseline !important; height: auto !important; min-width: 0 !important; margin: 0 4px; }
 html body .rv-blank.filled .hl-role { display: inline; vertical-align: baseline; position: static; top: auto; transform: none; line-height: inherit; padding: 1px 5px !important; }
-/* review: chase + interrogation */
+/* review: chase */
 #rvThief { position:absolute; left:0; top:0; width:3px; height:3px; z-index:1; animation:rvRun .3s steps(1) infinite; will-change:transform; pointer-events:none; }
 #rvThief::after { position:absolute; left:-4px; top:-13px; font-family:'Press Start 2P', monospace; font-size:6px; white-space:nowrap; }
 #rvThief.caught { animation:none; filter:brightness(1.35); }
 #rvThief.caught::after { content:"GOTCHA!"; color:#9fd4ad; }
 #rvThief.escaped { animation:none; }
 #rvThief.escaped::after { content:"GOT AWAY"; color:#f0a69b; left:-14px; }
-#rvTimer { height:8px; margin-top:6px; border:2px solid #51485b; background:#100f18; }
-#rvTimer i { display:block; height:100%; width:100%; background:#9fd4ad; }
-#rvQuiz { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
-#rvQuiz.hidden { display:none; }
-.rv-wit { position:relative; text-align:left; background:#1d1a28; border:3px solid #5e536d; color:#f5eadb; padding:7px 8px 7px 26px; min-height:54px; font-size:11px; line-height:1.35; cursor:pointer; touch-action:manipulation; display:flex; align-items:center; -webkit-tap-highlight-color:transparent; }
-.rv-wit .rv-wl { position:absolute; left:7px; top:8px; font-size:8px; color:#e7c76a; }
-.rv-wit:active { background:#39304b; }
-.rv-wit.truth { border-color:#9fd4ad; background:#223a2e; box-shadow:0 0 14px rgba(159,212,173,.5); }
-.rv-wit.liar { border-color:#f0a69b; opacity:.45; pointer-events:none; text-decoration:line-through; }
-.rv-wit.liar::after { content:"LIAR"; position:absolute; right:4px; top:3px; font-family:'Press Start 2P', monospace; font-size:6px; color:#f0a69b; }
-.rv-wit.fade { opacity:.3; pointer-events:none; }
 .rv-clue { font-size:10px; line-height:1.4; color:#8f859b; margin-top:3px; }
-@media (max-height:520px) { .rv-wit { min-height:40px; font-size:9px; padding:5px 6px 5px 22px; } .rv-wit .rv-wl { left:5px; top:6px; font-size:7px; } #rvQuiz { gap:4px; margin-top:6px; } .rv-clue { font-size:8.5px; } #rvTimer { margin-top:4px; height:6px; } }
-/* review v2: briefing + interrogation room */
+/* review v2: briefing */
 #rvPlay { position:relative; }
 #rvBrief { position:absolute; inset:0; z-index:20; background:rgba(16,15,24,.97); border:3px solid #5e536d; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:14px; text-align:center; }
 #rvBrief.hidden { display:none; }
@@ -747,29 +735,7 @@ html body .rv-blank.filled .hl-role { display: inline; vertical-align: baseline;
 #rvBriefTxt .rv-brief-sub { display:block; margin-top:8px; font-size:10px; color:#a99eaa; }
 #rvGo { background:#d3a15a; color:#211e2d; padding:9px 22px; font-size:9px; cursor:pointer; border:0; }
 #rvGo:active { background:#e4b56b; }
-#rvRoom { position:relative; height:clamp(110px, 26vh, 150px); margin-top:8px; overflow:hidden; border:3px solid #5e536d; box-shadow:inset 0 0 0 2px #100f18; background:linear-gradient(#1a1626,#0f0e16); }
-#rvRoom.hidden { display:none; }
-#rvLamp { position:absolute; left:50%; top:0; width:56%; height:100%; transform:translateX(-50%); background:linear-gradient(180deg,rgba(242,213,139,.22),rgba(242,213,139,.02)); clip-path:polygon(42% 0,58% 0,100% 100%,0 100%); }
-#rvLamp::before { content:""; position:absolute; left:42%; top:0; width:16%; height:5px; background:#7a5a40; }
-.rv-sp, #rvDet, #rvSus { position:absolute; width:3px; height:3px; z-index:2; top:calc(100% - 33px); }
-#rvDet { left:12%; }
-#rvDet::after { content:"YOU"; position:absolute; left:6px; top:-13px; font-family:'Press Start 2P', monospace; font-size:6px; color:#e7c76a; }
-#rvSus { right:calc(12% + 27px); }
-#rvTable { position:absolute; left:5%; right:5%; bottom:0; height:12px; background:#5a4030; border-top:3px solid #7a5a40; z-index:3; }
-#rvTable::before { content:""; position:absolute; left:47%; top:-8px; width:14px; height:5px; background:#f5eadb; box-shadow:0 0 6px rgba(245,234,219,.5); }
-#rvBub { position:absolute; z-index:4; top:6px; max-width:66%; min-height:2.7em; background:#fffdf6; color:#1d1a28; border:3px solid #2a2535; padding:4px 8px 5px; font-size:11px; line-height:1.35; text-align:left; box-shadow:0 0 0 2px #100f18; cursor:pointer; }
-#rvBub.hidden { display:none; }
-#rvBub.det { left:6px; }
-#rvBub.sus { right:6px; background:#e6dff4; }
-#rvBub b { display:block; font-weight:400; font-size:6px; color:#8a5a3a; margin-bottom:3px; }
-#rvBub.sus b { color:#5a4a86; }
-#rvBub::after { content:""; position:absolute; bottom:-10px; width:0; height:0; border:6px solid transparent; border-top-color:#2a2535; }
-#rvBub.det::after { left:26px; }
-#rvBub.sus::after { right:26px; }
-#rvQuiz { grid-template-columns:repeat(4,1fr); }
-#rvQuiz .rv-wit { justify-content:center; text-align:center; padding:6px 8px; min-height:42px; }
-@media (max-width:620px) { #rvQuiz { grid-template-columns:1fr 1fr; } }
-@media (max-height:520px) { #rvRoom { height:clamp(104px, 28vh, 120px); margin-top:6px; } #rvBub { font-size:9px; padding:3px 6px 4px; } #rvQuiz .rv-wit { min-height:34px; } #rvBrief { gap:8px; } #rvBriefTxt { font-size:12px; } }
+@media (max-height:520px) { #rvBrief { gap:8px; } #rvBriefTxt { font-size:12px; } }
 /* chase: drag the suspect back */
 #rvThief { pointer-events:auto; touch-action:none; cursor:grab; }
 #rvThief::before { content:""; position:absolute; left:-8px; top:-14px; width:44px; height:50px; }
@@ -782,6 +748,7 @@ html body .rv-blank.filled .hl-role { display: inline; vertical-align: baseline;
 #rvGrip i { display:block; height:100%; width:100%; background:#e7c76a; }
 #rvGrip.empty span { color:#f0a69b; }
 #rvGrip.empty i { background:#f0a69b; }
+#rvGrip i { transition:width .25s steps(5); }
 </style>
 </head>
 
@@ -907,10 +874,7 @@ RETURN TO ROOM
 <div id="rvBrief" class="hidden"><div class="pixel" style="font-size:10px;color:#e7c76a">CASE BRIEFING</div><p id="rvBriefTxt"></p><button id="rvGo" type="button" class="pixel">START</button></div>
 <div id="rvHead" class="pixel text-[9px] text-[#f2d58b] text-center mt-3"><i class="pxi pxi-detective" style="width:2em;height:2em"></i> THE SUSPECT IS RUNNING!</div>
 <div class="rv-paper mt-3"><div id="rvSentence"></div></div>
-<div id="rvTimer" class="hidden"><i></i></div>
 <div id="rvSky" class="rv-sky"><canvas id="rvBg"></canvas></div>
-<div id="rvRoom" class="hidden"><div id="rvLamp"></div><div id="rvDet"></div><div id="rvSus"></div><div id="rvTable"></div><div id="rvBub" class="hidden"><b class="pixel" id="rvBubWho"></b><span id="rvBubTxt"></span></div></div>
-<div id="rvQuiz" class="hidden"></div>
 <p id="rvMsg" class="text-xs text-center mt-3 min-h-[18px] text-[#bcb3c3]"></p>
 <button id="rvNext" class="hidden w-full mt-2 bg-[#d3a15a] hover:bg-[#e4b56b] text-[#211e2d] py-2 rounded-lg pixel text-[8px]">NEXT</button>
 </div>
@@ -1759,59 +1723,51 @@ function rvWait(e) { const last = e.ok > 0 ? e.r : e.d; return Math.max(0, last 
 const rvDue = lv => rvWords(lv).filter(w => GAP.sameDay || rvWait(rv[rvKey(lv, w)]) === 0);
 const rvNextIn = lv => { const a = rvWords(lv).map(w => rvWait(rv[rvKey(lv, w)])); return a.length ? Math.max(1, Math.min(...a)) : 0; };
 
-const RV_LIMIT = {chase: 20, quiz: 20};
-const RV_GRIP = 6;                            // seconds of "pull the suspect back" you can use per chase file      // seconds per question once the clock starts
-const RV_SAY = {
-  open: ["Fine, fine. I’ll tell you what the note said.", "Okay… I’ll talk. But only about the note.", "Turn that lamp away. I’ll tell you about the note."],
-  read: ["Here is what I remember.", "It went something like this."],
-  ask: ["Go on, detective. Fill in the blank if you’re so smart.", "You tell me, detective. What word goes in the blank?"]
-};
+const RV_LIMIT = {chase: 20};
+const RV_GRIP = 100;                          // grip meter, in percent
+const RV_GRIP_STEPS = [25, 15, 5, 10];        // every pull-back step costs one of these, picked at random
+const RV_SEC_PER_PCT = 5 / 15;                // chase seconds won back per 1% of grip spent (15% = 5 seconds)
 const rvOne = a => a[Math.floor(Math.random() * a.length)];
 let rvS = null, rvScene = null;
 const RV_ICON = '<i class="pxi pxi-detective" style="width:2em;height:2em"></i> ';
 function rvSpriteCss() {                     // pixel-art people drawn with box-shadows (suspect runs, detective + suspect sit at the table)
   if (document.getElementById("rvThiefCss")) return;
-  const pal = {h: "#2a2535", f: "#f0c9a0", e: "#111111", s: "#c4574f", c: "#4a3f66", k: "#d3a15a", l: "#2a2535", b: "#111111",
-               H: "#3a2f26", F: "#f0c9a0", E: "#111111", C: "#b08a55", T: "#c4574f", D: "#3b3350", S: "#1c1826", W: "#f5eadb"};
+  const pal = {h: "#2a2535", f: "#f0c9a0", e: "#111111", s: "#c4574f", c: "#4a3f66", k: "#d3a15a", l: "#2a2535", b: "#111111"};
   const u = 3, grid = rows => rows.map((r, y) => r.split("").map((ch, x) => pal[ch] ? (x * u) + "px " + (y * u) + "px 0 " + pal[ch] : "").filter(Boolean).join(",")).join(",");
   const body = ["...hhhh..", "..hhhhhh.", "...ffff..", "...ffef..", "..ssssss.", "kccccccc.", "kkccccccc", ".kcccccc.", "..cccccc."];
   const A = body.concat(["..ll..ll.", ".bb...bb."]), B = body.concat(["...ll.ll.", "..bb.bb.."]);
-  const det = ["...HHH...", "..HHHHH..", ".HHHHHHH.", "..FFFFE..", "..FFFFF..", ".CCCTCCC.", "CCCCTCCCC", "CCCCCCCCC", "CCCCCCCCC"];
-  const sus = ["..DDDDD..", ".DDDDDDD.", ".DSSSSSD.", ".DSWSWSD.", ".DSSSSSD.", "DDDDDDDDD", "DDDDDDDDD", "DDDDDDDDD", "DDDDDDDDD"];
   const st = document.createElement("style"); st.id = "rvThiefCss";
-  st.textContent = "#rvThief{box-shadow:" + grid(A) + "}@keyframes rvRun{0%,49%{box-shadow:" + grid(A) + "}50%,100%{box-shadow:" + grid(B) + "}}#rvDet{box-shadow:" + grid(det) + "}#rvSus{box-shadow:" + grid(sus) + "}";
+  st.textContent = "#rvThief{box-shadow:" + grid(A) + "}@keyframes rvRun{0%,49%{box-shadow:" + grid(A) + "}50%,100%{box-shadow:" + grid(B) + "}}";
   document.head.appendChild(st);
 }
 function openReview(lv) {
   clearInput();
   const words = rvShuf(Object.keys(REVIEW_SENTENCES[lv]));      // review always covers all 10 words of the level
   if (!words.length) return;
-  const quizAt = [2, 5, 8];                                     // 3 interrogations spread among the 10 files, the other 7 are chases
-  const qs = words.map((w, i) => ({w, t: quizAt.includes(i) ? "quiz" : "chase"}));
-  rvS = {lv, qs, i: 0, clean: 0, log: [], orbs: [], raf: 0, t: 0, tl: 0, mode: "", limit: 0, live: false, briefing: true, sayT: 0, calm: !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)};
+  const qs = words.map(w => ({w, t: "chase"}));                 // review is chase-only: all 10 files are chases
+  rvS = {lv, qs, i: 0, clean: 0, log: [], orbs: [], raf: 0, t: 0, tl: 0, mode: "", limit: 0, live: false, briefing: true, calm: !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)};
   hide("rvEnd"); show("rvPlay"); show("reviewModal");
   rvSpriteCss();
   $("rvBack").onclick = closeReview; $("rvNext").onclick = rvAdvance;
   $("rvBriefTxt").innerHTML = (rvS.calm ? "Tap the lantern with the missing word." : "Catch the missing word before the suspect gets away!") +
-    '<span class="rv-brief-sub">' + (rvS.calm ? "No timer. Take your time." : "You have " + RV_LIMIT.chase + " seconds per file. Stuck? Drag the suspect back to buy time, but your grip is limited. Later, you will question a suspect as the detective.") + "</span>";
+    '<span class="rv-brief-sub">' + (rvS.calm ? "No timer. Take your time." : "You have " + RV_LIMIT.chase + " seconds per file. Stuck? Drag the suspect back to buy time, but your grip is limited.") + "</span>";
   $("rvGo").onclick = () => { const s = rvS; if (!s) return; s.briefing = false; hide("rvBrief"); if (s.mode === "chase") s.live = true; };
   show("rvBrief");
   rvAsk();
   rvS.raf = requestAnimationFrame(rvTick);
 }
 function closeReview() {
-  if (rvS) { cancelAnimationFrame(rvS.raf); clearTimeout(rvS.sayT); }
+  if (rvS) { cancelAnimationFrame(rvS.raf); }
   rvS = null; hide("reviewModal");
 }
 function rvAsk() {
   const s = rvS, q = s.qs[s.i];
-  clearTimeout(s.sayT);
   s.mode = q.t; s.word = q.w; s.wrong = false; s.solved = false; s.tl = 0; s.thief = null; s.orbs = []; s.live = false;
   $("rvProg").textContent = (s.i + 1) + "/" + s.qs.length;
-  $("rvLevel").textContent = "LEVEL " + s.lv + " · " + (q.t === "quiz" ? "INTERROGATION" : "CHASE");
+  $("rvLevel").textContent = "LEVEL " + s.lv + " · CHASE";
   hide("rvNext");
-  $("rvSky").querySelectorAll(".rv-orb,#rvThief").forEach(o => o.remove());
-  if (q.t === "quiz") rvAskQuiz(); else rvAskChase();
+  $("rvSky").querySelectorAll(".rv-orb,#rvThief,#rvGrip").forEach(o => o.remove());
+  rvAskChase();
 }
 function rvPickSentence() {
   const s = rvS, list = REVIEW_SENTENCES[s.lv][s.word], k = rvKey(s.lv, s.word);
@@ -1826,7 +1782,7 @@ function rvLabels() { const s = rvS; return rvShuf([s.word, ...rvShuf(Object.key
 function rvAskChase() {
   const s = rvS;
   rvPickSentence(); s.limit = RV_LIMIT.chase; s.live = !s.briefing;
-  hide("rvQuiz"); hide("rvTimer"); hide("rvRoom"); show("rvSky");
+  show("rvSky");
   $("rvHead").innerHTML = RV_ICON + "THE SUSPECT IS RUNNING!";
   rvShowSentence();
   $("rvMsg").style.color = "#bcb3c3"; $("rvMsg").textContent = s.calm ? "Tap the lantern with the missing word." : "Catch the missing word before the suspect gets away!";
@@ -1844,11 +1800,11 @@ function rvAskChase() {
   const th = document.createElement("div"); th.id = "rvThief"; th.style.top = (H - 36) + "px";
   if (s.calm) th.style.animation = "none";
   sky.appendChild(th); s.thief = th;
-  s.grip = RV_GRIP; s.drag = null;
-  if (!s.calm) {                                // drag the suspect back to buy thinking time, limited by the grip meter
+  s.grip = RV_GRIP; s.pullLeft = 0; s.drag = null;
+  if (!s.calm) {                                // drag the suspect back to buy thinking time; every pull-back step costs a random chunk of the grip meter
     const gp = document.createElement("div"); gp.id = "rvGrip"; gp.innerHTML = '<span class="pixel">GRIP</span><b><i></i></b>'; sky.appendChild(gp);
     th.addEventListener("pointerdown", ev => {
-      if (rvS !== s || s.solved || !s.live || s.grip <= 0.01) return;
+      if (rvS !== s || s.solved || !s.live || rvGripOut(s)) return;
       ev.preventDefault(); s.drag = {off: ev.clientX - th.getBoundingClientRect().left};
       try { th.setPointerCapture(ev.pointerId); } catch (e) {}
       th.classList.add("pulled");
@@ -1858,71 +1814,26 @@ function rvAskChase() {
     th.addEventListener("pointerup", end); th.addEventListener("pointercancel", end);
   }
 }
+const rvGripOut = s => s.grip <= 0 && s.pullLeft <= 0.001;
 function rvDragMove(ev) {
   const s = rvS; if (!s || !s.drag || s.solved || !s.live || s.mode !== "chase") return;
   const sky = $("rvSky"), W = sky.clientWidth, span = Math.max(1, W - 34);
   const want = Math.min(1, Math.max(0, (ev.clientX - sky.getBoundingClientRect().left - sky.clientLeft - s.drag.off) / span));
-  const cur = s.tl / s.limit;
-  if (want < cur) {
-    const use = Math.min((cur - want) * s.limit, s.grip);
-    if (use > 0) { s.tl -= use; s.grip -= use; rvGripUi(); }
+  let need = s.tl - want * s.limit;               // seconds of lead the player wants to win back
+  while (need > 0.0001 && !rvGripOut(s)) {
+    if (s.pullLeft <= 0.001) {                    // start a new pull-back step: costs 25, 15, 5 or 10 grip (random); the time won back depends on that cost
+      const cost = rvOne(RV_GRIP_STEPS);
+      s.grip = Math.max(0, s.grip - cost); s.pullLeft = cost * RV_SEC_PER_PCT; rvGripUi();
+    }
+    const use = Math.min(need, s.pullLeft);
+    s.tl -= use; s.pullLeft -= use; need -= use;
   }
+  if (rvGripOut(s)) rvGripUi();
 }
 function rvGripUi() {
   const s = rvS, g = $("rvGrip"); if (!s || !g) return;
-  g.firstElementChild.nextElementSibling.firstElementChild.style.width = Math.max(0, Math.round(s.grip / RV_GRIP * 100)) + "%";
-  if (s.grip <= 0.01) { g.classList.add("empty"); s.drag = null; if (s.thief) s.thief.classList.remove("pulled"); }
-}
-function rvAskQuiz() {
-  const s = rvS;
-  rvPickSentence(); s.limit = RV_LIMIT.quiz;
-  hide("rvSky"); hide("rvQuiz"); hide("rvTimer"); show("rvRoom");
-  const bar = $("rvTimer").firstElementChild; bar.style.width = "100%"; bar.style.background = "#9fd4ad";
-  $("rvHead").innerHTML = RV_ICON + "YOU ARE THE DETECTIVE. QUESTION THE SUSPECT!";
-  $("rvSentence").innerHTML = '<span style="color:#6f6679">…</span>';
-  $("rvMsg").style.color = "#bcb3c3"; $("rvMsg").textContent = "Listen to the suspect. (Tap the bubble to skip.)";
-  const box = $("rvQuiz"); box.innerHTML = ""; s.items = [];
-  rvLabels().forEach(t => {
-    const it = {t, ok: t === s.word}, b = document.createElement("button"); b.type = "button"; b.className = "rv-wit"; b.textContent = t;
-    b.addEventListener("click", () => rvQuizPick(b, it));
-    box.appendChild(b); it.el = b; s.items.push(it);
-  });
-  s.script = [{who: "sus", text: rvOne(RV_SAY.open)}, {who: "sus", text: rvOne(RV_SAY.read), reveal: true}, {who: "sus", text: rvOne(RV_SAY.ask)}];
-  $("rvBub").onclick = rvSkipSay;
-  rvSay(0);
-}
-function rvBubble(who, text) {
-  const b = $("rvBub"); b.className = who; $("rvBubWho").textContent = who === "det" ? "YOU" : "SUSPECT"; $("rvBubTxt").textContent = text;
-}
-function rvSay(i) {                           // the story: bubbles type out one after another, the clock only starts after the last one
-  const s = rvS; if (!s || s.mode !== "quiz" || s.solved) return;
-  clearTimeout(s.sayT);
-  const line = s.script[i];
-  if (!line) { rvQuizLive(); return; }
-  s.sayI = i; rvBubble(line.who, "");
-  if (line.reveal) rvShowSentence();
-  const el = $("rvBubTxt"), txt = line.text;
-  if (s.calm) { el.textContent = txt; s.typing = false; s.sayT = setTimeout(() => rvSay(i + 1), 1500); return; }
-  let n = 0; s.typing = true;
-  const step = () => {
-    if (rvS !== s || s.sayI !== i) return;
-    n++; el.textContent = txt.slice(0, n);
-    if (n < txt.length) s.sayT = setTimeout(step, 28);
-    else { s.typing = false; s.sayT = setTimeout(() => rvSay(i + 1), 900); }
-  };
-  step();
-}
-function rvSkipSay() {
-  const s = rvS; if (!s || s.mode !== "quiz" || s.live || s.solved || s.briefing) return;
-  clearTimeout(s.sayT);
-  if (s.typing) { $("rvBubTxt").textContent = s.script[s.sayI].text; s.typing = false; s.sayT = setTimeout(() => rvSay(s.sayI + 1), 500); }
-  else rvSay(s.sayI + 1);
-}
-function rvQuizLive() {
-  const s = rvS; if (!s || s.mode !== "quiz" || s.solved) return;
-  if (!$("rvBlank")) rvShowSentence();
-  s.live = true; s.tl = 0; show("rvQuiz"); if (!s.calm) show("rvTimer");
-  $("rvMsg").style.color = "#bcb3c3"; $("rvMsg").textContent = s.calm ? "Tap the word that fits." : "Answer before the clock runs out!";
+  g.firstElementChild.nextElementSibling.firstElementChild.style.width = Math.max(0, Math.round(s.grip)) + "%";
+  if (rvGripOut(s)) { g.classList.add("empty"); s.drag = null; if (s.thief) s.thief.classList.remove("pulled"); }
 }
 function rvMissOnce() {
   const s = rvS; if (!s || s.wrong) return;
@@ -1945,32 +1856,12 @@ function rvPick(o) {
   if (s.thief) s.thief.classList.add("caught");
   rvSolve("caught");
 }
-function rvQuizPick(b, it) {
-  const s = rvS; if (!s || s.solved || s.mode !== "quiz" || !s.live || b.disabled) return;
-  if (!it.ok) {
-    b.disabled = true; b.classList.add("liar");
-    rvMissOnce();
-    if (!s.calm) s.tl += 2;
-    rvBubble("sus", "Nope. Try again, detective.");
-    $("rvMsg").style.color = "#f0a69b"; $("rvMsg").textContent = "Not that word.";
-    return;
-  }
-  s.items.forEach(x => x.el.classList.add(x === it ? "truth" : "fade"));
-  rvBubble("det", "Got you. It was “" + s.form + "”.");
-  rvSolve("truth");
-}
 function rvTimeout() {
   const s = rvS; if (!s || s.solved) return;
   rvMissOnce();
-  if (s.mode === "chase") {
-    if (s.thief) { s.thief.classList.add("escaped"); s.thief.style.transform = "translateX(" + Math.max(0, $("rvSky").clientWidth - 34) + "px)"; }
-    s.orbs.forEach(x => { if (x.t === s.word) { x.vx = x.vy = 0; x.gone = false; x.el.classList.add("ok"); } else if (!x.gone) x.el.classList.add("fade"); });
-    rvSolve("escaped");
-  } else {
-    s.items.forEach(x => x.el.classList.add(x.ok ? "truth" : "fade"));
-    rvBubble("sus", "Too slow, detective. It was “" + s.form + "”.");
-    rvSolve("timeout");
-  }
+  if (s.thief) { s.thief.classList.add("escaped"); s.thief.style.transform = "translateX(" + Math.max(0, $("rvSky").clientWidth - 34) + "px)"; }
+  s.orbs.forEach(x => { if (x.t === s.word) { x.vx = x.vy = 0; x.gone = false; x.el.classList.add("ok"); } else if (!x.gone) x.el.classList.add("fade"); });
+  rvSolve("escaped");
 }
 function rvSolve(how) {
   const s = rvS, lv = s.lv, k = rvKey(lv, s.word), msg = $("rvMsg");
@@ -1984,10 +1875,9 @@ function rvSolve(how) {
   const again = " We will ask this word again tomorrow.";
   let t;
   if (how === "escaped") t = "He got away! The missing word was “" + s.form + "”." + again;
-  else if (how === "timeout") t = "Time’s up. The suspect gave the answer." + again;
   else if (s.wrong) t = (how === "caught" ? "Caught him, but not clean." : "Case closed, but not clean.") + again;
   else t = how === "caught" ? "Caught! Evidence confirmed." : "Case closed!";
-  msg.style.color = (how === "escaped" || how === "timeout") ? "#f0a69b" : "#9fd4ad"; msg.textContent = t;
+  msg.style.color = how === "escaped" ? "#f0a69b" : "#9fd4ad"; msg.textContent = t;
   $("rvNext").textContent = s.i + 1 >= s.qs.length ? "FINISH" : "NEXT"; show("rvNext"); try { $("rvNext").scrollIntoView({block: "nearest"}); } catch (e) {}
   { const qi = s.i; setTimeout(() => { if (rvS === s && s.i === qi && s.solved) rvAdvance(); }, s.wrong ? 2400 : 1300); }
 }
@@ -2025,11 +1915,7 @@ function rvTick(ts) {
   if (!s.solved && s.live && s.limit && !s.calm) {
     s.tl += dt;
     const p = Math.min(1, s.tl / s.limit);
-    if (s.mode === "chase") { if (s.thief && W) s.thief.style.transform = "translateX(" + Math.round(p * (W - 34) / 3) * 3 + "px)"; }
-    else {
-      const bar = $("rvTimer").firstElementChild;
-      bar.style.width = Math.round((1 - p) * 50) * 2 + "%"; bar.style.background = p < .5 ? "#9fd4ad" : p < .75 ? "#e7c76a" : "#f0a69b";
-    }
+    if (s.thief && W) s.thief.style.transform = "translateX(" + Math.round(p * (W - 34) / 3) * 3 + "px)";
     if (p >= 1) rvTimeout();
   }
   s.raf = requestAnimationFrame(rvTick);
