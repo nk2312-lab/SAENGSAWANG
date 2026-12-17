@@ -841,6 +841,7 @@ RETURN TO ROOM
 <button id="modeMiss" class="w-full mt-2 bg-[#9fd4ad] hover:bg-[#b4e3c0] text-[#211e2d] py-2 rounded-lg pixel text-[8px]">MISSED WORDS ONLY</button>
 <button id="modeGap" class="hidden w-full mt-2 bg-[#b9a6e8] hover:bg-[#cdbdf2] text-[#211e2d] py-2 rounded-lg pixel text-[8px]">REVIEW</button>
 <div id="modeGapHint" class="hidden text-[10px] text-[#a99eaa] mt-1"></div>
+<div id="modeScore" class="hidden pixel text-[8px] text-[#e7c76a] mt-3" style="line-height:1.9"></div>
 <button id="modeBack" class="w-full mt-3 text-xs text-[#aaa1b0] underline">Back</button>
 </div></div>
 <div id="endModal" class="modal hidden"><div class="modal-card rounded-2xl p-5 text-center">
@@ -1546,6 +1547,19 @@ const PXI = n => '<i class="pxi pxi-' + n + '"></i>';
 let learned = [], cleared1 = false, cleared2 = false, titleMsg = null, missed1 = [], missed2 = [];
 let run1 = null;     // Level 1 run in progress: {mode, words: [words still to solve, current first], caseNo, total, score}
 let rv = {}, rvAnnounced = false, rvLast = {};
+let sc = {1: {}, 2: {}}, l2Last = 0;   // finished-run scores: sc[lv][mode] = {last, best}; sc[lv].lm = mode of the latest run
+function recordScore(lv, mode, v) {
+  mode = mode === "missed" ? "missed" : "all"; v = Math.max(0, v | 0);
+  const o = sc[lv][mode] || (sc[lv][mode] = {});
+  o.last = v; o.best = Math.max(o.best | 0, v); sc[lv].lm = mode; writeSave();
+}
+function scSanitize(x) {
+  const out = {1: {}, 2: {}};
+  [1, 2].forEach(lv => { const a = x && x[lv]; if (!a || typeof a !== "object") return;
+    ["all", "missed"].forEach(m => { if (a[m] && typeof a[m] === "object") out[lv][m] = {last: Math.max(0, a[m].last | 0), best: Math.max(0, a[m].best | 0)}; });
+    if (a.lm === "all" || a.lm === "missed") out[lv].lm = a.lm; });
+  return out;
+}
 let run2 = null, l2Pool = null;   // Level 2 run in progress: {mode, pool, done: [words solved], seen: [letters found], score, tries}
 /* ===== Level 2 save helpers ===== */
 function l2Sanitize(r) {
@@ -1583,9 +1597,10 @@ function loadSave() {
     if (r && Array.isArray(r.words) && r.words.length && r.words.every(w => CASES.some(c => c.word === w)))
       run1 = {mode: r.mode === "missed" ? "missed" : "all", words: r.words, caseNo: Math.max(1, r.caseNo | 0), total: Math.max(r.words.length, r.total | 0), score: r.score | 0};
     run2 = l2Sanitize(d.run2);
+    sc = scSanitize(d.sc);
   } catch (e) {}
 }
-function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({learned, cleared1, cleared2, missed1, missed2, rv, rvs: rvLast, run1, run2})); } catch (e) {} }
+function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({learned, cleared1, cleared2, missed1, missed2, rv, rvs: rvLast, run1, run2, sc})); } catch (e) {} }
 const learnedCount = () => CASES.filter(c => learned.includes(c.word)).length;
 
 /* ================= REVIEW : missed words come back as fill-in-the-blank evidence ================= */
@@ -1835,7 +1850,7 @@ function startLevel1(mode, resume) {
 function askMode(lv) {
   SFX.click();
   const n = lv === 1 ? CASES.filter(c => missed1.includes(c.word)).length : missed2.length;
-  const due = rvDue(lv).length, rs2 = lv === 2 ? l2Remaining() : null, played = lv === 1 ? learned.length > 0 : (cleared2 || !!rs2);
+  const due = rvDue(lv).length, rs2 = lv === 2 ? l2Remaining() : null, played = (lv === 1 ? learned.length > 0 : (cleared2 || !!rs2)) || !!sc[lv].lm;
   if (!n && !rvActive(lv) && !played) { if (lv === 1) startLevel1("all"); else startLevel2("all"); return; }       // brand-new level: no need to ask
   $("modeTitle").textContent = "LEVEL " + lv;
   const wd = k => k + (k === 1 ? " word" : " words");
@@ -1848,6 +1863,8 @@ function askMode(lv) {
   gb.classList.remove("hidden"); gb.textContent = "REVIEW (10 words)".toUpperCase().replace("WORDS", "words");
   gh.textContent = due ? due + (due > 1 ? " words are" : " word is") + " ready for review" : (nx ? "Next scheduled review " + (nx === 1 ? "tomorrow" : "in " + nx + " days") : "");
   gh.classList.toggle("hidden", !gh.textContent);
+  const se = $("modeScore"), sl = ["all", "missed"].filter(m => sc[lv][m]).map(m => (m === "all" ? "ALL WORDS" : "MISSED WORDS") + "<br>LAST " + sc[lv][m].last + " · BEST " + sc[lv][m].best);
+  se.innerHTML = sl.join("<br>"); se.classList.toggle("hidden", !sl.length);
   gb.onclick = () => { hide("modeModal"); openReview(lv); };
   $("modeAll").onclick = () => { hide("modeModal"); if (lv === 1) startLevel1("all", true); else startLevel2("all"); };
   mb.onclick = () => { if (!nm) return; hide("modeModal"); if (lv === 1) startLevel1("missed", true); else startLevel2("missed"); };
@@ -1903,9 +1920,9 @@ function exitLevel2() {
 }
 window.addEventListener("message", e => {
   if (scene !== "level2" || !s2Frame || e.source !== s2Frame.contentWindow) return;
-  if (typeof e.data === "string" && e.data.indexOf("sw-done") === 0) { cleared2 = true; run2 = null; writeSave(); }
+  if (typeof e.data === "string" && e.data.indexOf("sw-done") === 0) { cleared2 = true; const fs2 = run2 ? run2.score : l2Last; run2 = null; recordScore(2, l2Mode, fs2); }
   else if (e.data && e.data.sw === "l2state") {                       // Level 2 progress: save after every letter found / answer
-    const d = e.data, inPool = k => typeof k === "string" && (!l2Pool || l2Pool.includes(k)), arr = a => Array.isArray(a) ? a.filter(inPool) : [], tr = {};
+    const d = e.data; l2Last = d.score | 0; const inPool = k => typeof k === "string" && (!l2Pool || l2Pool.includes(k)), arr = a => Array.isArray(a) ? a.filter(inPool) : [], tr = {};
     if (d.tries && typeof d.tries === "object") Object.keys(d.tries).forEach(k => { if (inPool(k)) tr[k] = d.tries[k] | 0; });
     run2 = l2Sanitize({mode: l2Mode, pool: l2Pool || [], done: arr(d.done), seen: arr(d.seen), score: d.score, tries: tr});
     writeSave();
@@ -2008,7 +2025,7 @@ function titleClick(x,y) { SFX.unlock();
     else titleMsg = {text: `Clear Level 1 first to unlock Level 2 (${learnedCount()}/${CASES.length} words).`, until: Date.now() + 2800};
   }
   else if (inRect(TITLE_BTN.reset, x, y)) {
-    if (Date.now() < resetArmed) { resetArmed = 0; learned = []; cleared1 = false; cleared2 = false; missed1 = []; missed2 = []; rv = {}; rvLast = {}; run1 = null; run2 = null; writeSave(); titleMsg = {text: "Progress reset.", until: Date.now() + 1800}; }
+    if (Date.now() < resetArmed) { resetArmed = 0; learned = []; cleared1 = false; cleared2 = false; missed1 = []; missed2 = []; rv = {}; rvLast = {}; run1 = null; run2 = null; sc = {1: {}, 2: {}}; l2Last = 0; writeSave(); titleMsg = {text: "Progress reset.", until: Date.now() + 1800}; }
     else { resetArmed = Date.now() + 3000; titleMsg = {text: "Tap RESET again to erase all progress.", until: Date.now() + 3000}; }
   }
 }
@@ -2241,7 +2258,7 @@ function showFinalEndModal(justCleared, meaning) {
   clearInput();
   setStage(3);
   $("scoreLbl").textContent = "LEVEL 1 FINAL SCORE";
-  $("finalScore").textContent = score;
+  $("finalScore").textContent = score; recordScore(1, l1Mode, score);
   $("endWord").textContent = cur ? cur.word : "COMPLETE";
   $("endMeaning").textContent = meaning || (cur ? cur.opts[cur.ans] : "");
   $("endCase").textContent = justCleared ? "LEVEL 1 CLEARED! LEVEL 2 UNLOCKED!" : "LEVEL 1 COMPLETE";
@@ -4395,8 +4412,13 @@ function drawPrompt(o) {
 // One on-screen bubble size for BOTH the lobby and the 4 rooms: divide out whatever zoom the scene is drawn with
 function bubbleK() {
   const ctxScale = scene === "lobby" ? LB.s : (scene === "rooms" ? CAM.z : 1);
-  const base = Math.min(2.2, Math.max(1, 800 / canvas.getBoundingClientRect().width));
-  const m = (DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) ? 0.9 : DEV === "tablet" ? 1.1 : 1.2;
+  const cr = canvas.getBoundingClientRect();
+  if ((DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) && cr.width > 0) {   // phones: fixed on-screen text size, so Android (shorter viewport) matches iPhone
+    const sPx = cr.width / canvas.width;
+    return Math.min(4, 10 / (14 * sPx)) / ctxScale;
+  }
+  const base = Math.min(2.8, Math.max(1, 800 / cr.width));
+  const m = (DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) ? 1.17 : DEV === "tablet" ? 1.1 : 1.2;   // phones: bigger bubble text
   return base * m / ctxScale;
 }
 try { document.fonts && document.fonts.load('800 14px Kanit'); } catch (e) {}   // make sure the pixel font is ready for the canvas bubble
