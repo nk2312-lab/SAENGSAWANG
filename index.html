@@ -681,6 +681,11 @@ body.on-level2 #fsBtn.on { display: none !important; }   /* level 2 already has 
 html #fsBtn.on { top: 50% !important; right: calc(env(safe-area-inset-right) + 4px) !important; transform: translateY(-50%); }
 body.on-title #fsBtn.on { display: none !important; }
 #fsBtn #fsExitTxt { font: 8px 'Press Start 2P', monospace !important; letter-spacing: 0 !important; white-space: nowrap; }
+/* touch: no sound button, no MENU text; the minimize icon sits at the top-right instead (tap twice = back to the title) */
+html.touch #muteBtn { opacity: 0 !important; background: transparent !important; border-color: transparent !important; }   /* invisible, but the tap area stays: still mutes */
+html.touch #fsBtn.on, html #fsBtn.on { width: 42px; min-width: 0; height: 42px; padding: 0; transform: none; top: calc(env(safe-area-inset-top) + 8px) !important; right: calc(env(safe-area-inset-right) + 8px) !important; border: 2px solid #dcc9a3; }
+@media (orientation: landscape) { html.touch #fsBtn.on, html #fsBtn.on { top: calc(env(safe-area-inset-top) + 18px) !important; } }
+#fsBtn.on #fsExitTxt { display: none !important; }
 /* letter hint + notebook lines: same font as level 2 (VT323) */
 #letterModal #letterBody p, #letterModal #letterBody p * { font-family: 'VT323', monospace !important; letter-spacing: 0.3px !important; word-spacing: 0 !important; }
 #letterModal #letterBody p { font-size: 22px !important; line-height: 1.3 !important; }
@@ -1022,6 +1027,7 @@ const RESPAWN_SFX_URI = "data:audio/mpeg;base64,//vkRAAAAAAAAAAAAAAAAAAAAAAAAAAA
 const SFX = (() => {
   let ctxA = null, muted = false, noiseBuf = null, respawnBuf = null, respawnDecoding = false, respawnEl = null;
   try { muted = localStorage.getItem("ss_muted") === "1"; } catch (e) {}
+  try { if (matchMedia("(pointer: coarse)").matches || "ontouchstart" in window) { muted = false; localStorage.setItem("ss_muted", "0"); } } catch (e) {}   // phones have no in-game sound button: always start with sound on
   function ensure() {
     if (!ctxA) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1976,7 +1982,7 @@ let fsExitArmed = 0;                                     // EXIT needs two taps,
 function fsExitTap() {
   const t = $("fsExitTxt");
   if (Date.now() < fsExitArmed) { fsExitArmed = 0; t.textContent = "MENU"; if (scene === "level2") exitLevel2(); else showTitle(); return; }
-  fsExitArmed = Date.now() + 2500; t.textContent = "TAP AGAIN";
+  fsExitArmed = Date.now() + 2500; t.textContent = "TAP AGAIN"; fsToast("Tap again to go back to the menu", 2400);
   setTimeout(() => { if (Date.now() >= fsExitArmed) { fsExitArmed = 0; t.textContent = "MENU"; } }, 2600);
 }
 function toggleFullscreen() {
@@ -1991,8 +1997,8 @@ function updateFsUi() {
   const real = realFS();
   $("fsBtn").classList.toggle("on", real);
   $("fsIcoIn").style.display = real ? "none" : "block";
-  $("fsIcoOut").style.display = "none";
-  $("fsExitTxt").style.display = real ? "block" : "none";
+  $("fsIcoOut").style.display = real ? "block" : "none";
+  $("fsExitTxt").style.display = "none";
   if (want && !was) {                      // gate appeared: stop the player, take keyboard focus away from level 2
     kd.clear(); player.dx = player.dy = 0;
     try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); window.focus(); } catch (e) {}
@@ -2004,6 +2010,7 @@ function updateFsUi() {
 window.addEventListener("resize", () => { updateFsUi(); });
 try { matchMedia("(display-mode: fullscreen)").addEventListener("change", updateFsUi); } catch (e) {}
 $("fsBtn").addEventListener("click", toggleFullscreen);
+$("muteBtn").addEventListener("click", () => { if (IS_TOUCH) setTimeout(() => fsToast($("muteBtn").classList.contains("muted") ? "Sound off" : "Sound on", 1200), 0); });
 function startFromGate() { SFX.unlock(); SFX.click(); gateStarted = true; goFullscreen(); updateFsUi(); }
 $("fsGate").addEventListener("click", startFromGate);
 if (IS_TOUCH) $("fsGoMain").textContent = "TAP TO PLAY";
