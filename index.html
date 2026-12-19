@@ -427,6 +427,8 @@ html header .flex.gap-2 > div > .pixel { display: block; line-height: 1 !importa
 }   /* speaker icon removed: volume is controlled with the device's own volume buttons */
 
 /* ===== Touch ACT button glow ===== */
+#actBtn.long-lbl { font-size: 9px; }
+html body #actBtn.long-lbl { font-size: clamp(8px, calc(var(--ctl, 120px) * .115), 12px) !important; }
 #actBtn.has-act { opacity:.92 !important; background:#53426e !important; box-shadow:0 0 14px rgba(231,199,106,.75); }
 
 /* ===== Mission bar: centred banner above the game on tablets / notebooks, auto pop-up pill on phones only ===== */
@@ -681,6 +683,8 @@ html.phone #missionBar #missionLine, html.dev-mobile #missionBar #missionLine { 
   #letterModal #letterBody p { font-size: 7px !important; }
 }
 .nb-line .hl-role, #letterBody .hl-role { padding: 2px 3px !important; }
+/* notebook header + title: heavier strokes (the pixel font has only one weight) */
+.nb-head, .nb-head span, .nb-title, #meetingModal .nb-title { -webkit-text-stroke: 0.7px currentColor; }
 /* notebook scaled up on big screens: same look as on a phone in landscape (card fills the screen) */
 #meetingModal.nbfit { padding: 6px !important; }
 #meetingModal.nbfit .nb-card { --nbl: 21px; padding: 8px 12px 8px 50px !important; }
@@ -3217,7 +3221,9 @@ function update(k) {
   const actEl = $("actBtn");
   if (actEl) {
     actEl.classList.toggle("has-act", !!active || (ghostMode && playerHidden));
-    actEl.textContent = (ghostMode && playerHidden) ? "EXIT" : (active ? active.label.slice(0, 7) : "ACT");
+    const actTxt = (ghostMode && playerHidden) ? "EXIT" : (active ? active.label.slice(0, 8) : "ACT");
+    actEl.textContent = actTxt;
+    actEl.classList.toggle("long-lbl", actTxt.length > 7);   // 8-letter label (ELEVATOR) needs a slightly smaller font to fit the round button
   }
 }
 
