@@ -661,8 +661,8 @@ html.phone #missionBar #missionLine, html.dev-mobile #missionBar #missionLine { 
 #letterModal #letterBody p, #letterModal #letterBody p * { font-family: 'Press Start 2P', monospace !important; font-weight: 400 !important; letter-spacing: 0.5px !important; word-spacing: -2px !important; -webkit-font-smoothing: auto; font-smooth: auto; text-rendering: auto; }
 #letterModal #letterBody p { font-size: 8px !important; line-height: 2.2 !important; }
 .nb-card, .nb-card *, #meetingModal * { font-family: 'Press Start 2P', monospace !important; letter-spacing: 0.5px !important; word-spacing: -2px !important; }
-.nb-head, .nb-head span { font-size: 7px !important; }
-.nb-title, #meetingModal .nb-title { font-size: 8px !important; }
+.nb-head, .nb-head span { font-size: 8px !important; }
+.nb-title, #meetingModal .nb-title { font-size: 9px !important; }
 .nb-line, #meetingModal .nb-line { font-size: 8px !important; }
 .nb-q, #meetingModal .nb-q { font-size: 9px !important; }
 .nb-msg { font-size: 7px !important; }
@@ -672,14 +672,25 @@ html.phone #missionBar #missionLine, html.dev-mobile #missionBar #missionLine { 
 .nb-line .hl-role, #letterBody .hl-role { padding: 0 3px !important; }
 .nb-line b { margin-right: 2px !important; }
 @media (orientation: landscape) and (max-height: 520px) {
-  .nb-head, .nb-head span { font-size: 6px !important; }
-  #meetingModal .nb-line, #meetingModal .nb-title { font-size: 7px !important; }
+  .nb-head, .nb-head span { font-size: 7px !important; }
+  #meetingModal .nb-line { font-size: 7px !important; }
+  #meetingModal .nb-title { font-size: 8px !important; }
   #meetingModal .nb-q { font-size: 7px !important; }
   .nb-msg, .nb-close { font-size: 6px !important; }
   .nb-card .choice, .nb-card .choice span { font-size: 7px !important; }
   #letterModal #letterBody p { font-size: 7px !important; }
 }
 .nb-line .hl-role, #letterBody .hl-role { padding: 2px 3px !important; }
+/* notebook scaled up on big screens: same look as on a phone in landscape (card fills the screen) */
+#meetingModal.nbfit { padding: 6px !important; }
+#meetingModal.nbfit .nb-card { --nbl: 21px; padding: 8px 12px 8px 50px !important; }
+#meetingModal.nbfit .nb-head, #meetingModal.nbfit .nb-head span { font-size: 7px !important; }
+#meetingModal.nbfit .nb-line { font-size: 7px !important; }
+#meetingModal.nbfit .nb-title { font-size: 8px !important; }
+#meetingModal.nbfit .nb-q { font-size: 7px !important; margin-top: 8px; }
+#meetingModal.nbfit .nb-msg, #meetingModal.nbfit .nb-close { font-size: 6px !important; }
+#meetingModal.nbfit .nb-card .choice, #meetingModal.nbfit .nb-card .choice span { font-size: 7px !important; }
+#meetingModal.nbfit .nb-card .choice { padding: 6px 10px !important; }
 /* top-right button: EXIT (tap twice) instead of the minimize icon, like the MENU button of level 2 */
 #fsBtn.on { opacity: .45 !important; width: auto; min-width: 0; height: auto; padding: 4px; background: rgba(36,26,18,.7); border: 2px solid #dcc9a3; color: #dcc9a3; }
 #fsBtn.on:active { background: #dcc9a3; color: #241a12; }
@@ -3348,6 +3359,23 @@ function closeLetter() {
     ], openMeeting);
   }
 }
+function fitNotebook() {
+  const m = $("meetingModal"), card = m && m.querySelector(".nb-card");
+  if (!card) return;
+  card.style.zoom = ""; card.style.width = ""; card.style.maxHeight = "";
+  m.classList.remove("nbfit");
+  if (m.classList.contains("hidden")) return;
+  const vw = innerWidth, vh = innerHeight;
+  if (vw < vh) return;                                   // portrait: keep the normal layout
+  const z = Math.min((vw - 12) / 520, vh / 380);         // 520x380 = the phone-landscape size the notebook is designed for
+  if (z <= 1.1) return;
+  m.classList.add("nbfit");
+  card.style.width = "520px";
+  card.style.maxHeight = (vh * 0.96 / z).toFixed(1) + "px";
+  card.style.zoom = z.toFixed(3);
+}
+window.addEventListener("resize", fitNotebook);
+window.addEventListener("orientationchange", () => setTimeout(fitNotebook, 200));
 function openMeeting() {
   clearInput();
   $("nbFloor").textContent = ghostMode ? "" : "FLOOR " + floorNo();
@@ -3355,6 +3383,7 @@ function openMeeting() {
   $("answerMsg").textContent = "";
   document.querySelectorAll("#meetingModal .choice").forEach(b => { b.disabled = false; b.style.opacity = ""; });
   show("meetingModal");
+  fitNotebook();
   initScopes($("meetingClues"));
 }
 function closeMeeting() { SFX.click(); hide("meetingModal"); }
