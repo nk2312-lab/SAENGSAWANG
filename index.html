@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -25,8 +25,6 @@
 </script>
 <title>SAENG SAWANG — Every word is a little light</title>
 
-<script>(function(){var w=console.warn;console.warn=function(){if(String(arguments[0]).indexOf("cdn.tailwindcss.com")>-1)return;w.apply(console,arguments);};})();</script>
-<script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=Press+Start+2P&family=Jersey+10&family=VT323&display=swap" rel="stylesheet">
 
 <style>
@@ -41,10 +39,10 @@ overflow-x: hidden;
 }
 .pixel { font-family: 'Press Start 2P', monospace; }
 button, input, textarea, select { font-family: inherit; }
-.text-xs { font-size: 8px !important; line-height: 1.7 !important; }
-.text-sm { font-size: 9px !important; line-height: 1.7 !important; }
-.text-base { font-size: 10px !important; line-height: 1.7 !important; }
-.text-lg { font-size: 12px !important; line-height: 1.6 !important; }
+.text-xs { font-size: 10px !important; line-height: 1.7 !important; }
+.text-sm { font-size: 11px !important; line-height: 1.7 !important; }
+.text-base { font-size: 12px !important; line-height: 1.7 !important; }
+.text-lg { font-size: 14px !important; line-height: 1.6 !important; }
 .hl-role, b, strong { font-weight: 400; }
 
 canvas {
@@ -88,7 +86,7 @@ letter-spacing: 2px;
 text-align: center;
 margin-top: 7px;
 font-family: 'Press Start 2P', monospace;
-font-size: 6px;
+font-size: 9px;
 opacity: .75;
 }
 .ouija-letters {
@@ -99,7 +97,7 @@ grid-template-columns: repeat(13, 1fr);
 gap: 7px 3px;
 text-align: center;
 font-family: 'Press Start 2P', monospace;
-font-size: 7px;
+font-size: 9px;
 }
 .ouija-letters span {
 padding: 3px 0;
@@ -120,7 +118,7 @@ box-shadow: 0 5px 0 rgba(67,48,42,.25);
 .ouija-bottom {
 text-align: center;
 font-family: 'Press Start 2P', monospace;
-font-size: 7px;
+font-size: 9px;
 margin-top: 10px;
 }
 
@@ -253,7 +251,7 @@ padding: 35px 20px 20px;
 .ouija-title { text-align:center; font-size:10px; letter-spacing:2px; }
 .ouija-letters {
 display:grid; grid-template-columns:repeat(13,1fr); gap:5px 2px;
-text-align:center; font-size:7px; margin-top:15px;
+text-align:center; font-size:9px; margin-top:15px;
 }
 .ouija-letters span { opacity:.9; }
 .ouija-moon { position:absolute; left:15px; bottom:12px; font-size:24px; }
@@ -558,10 +556,10 @@ html.dev-tablet #touchPad { --joy: 120px; padding: 4px 28px 12px; }
 html.dev-mobile header { padding: 5px 56px 5px 10px; gap: 6px; flex-wrap: nowrap; }
 html.dev-mobile header .flex.gap-2 { gap: 5px; flex: none; }
 html.dev-mobile header .flex.gap-2 > div { padding: 2px 6px; }
-html.dev-mobile header .pixel { font-size: 7px !important; }
+html.dev-mobile header .pixel { font-size: 9px !important; }
 html.dev-mobile header > div:first-child { min-width: 0; gap: 6px; }
-html.dev-mobile #caseChip { font-size: 7px; }
-html.dev-mobile #missionLine { font-size: 7px; line-height: 1.5; margin-top: 2px; }
+html.dev-mobile #caseChip { font-size: 9px; }
+html.dev-mobile #missionLine { font-size: 9px; line-height: 1.5; margin-top: 2px; }
 html.dev-mobile #missionBar { padding: 3px 8px; max-width: calc(100vw - 16px); }
 html.dev-tablet #caseChip { font-size: 8px; }
 html.dev-tablet #missionLine { font-size: 9px; }
@@ -667,20 +665,20 @@ html.phone #missionBar #missionLine, html.dev-mobile #missionBar #missionLine { 
 .nb-title, #meetingModal .nb-title { font-size: 9px !important; }
 .nb-line, #meetingModal .nb-line { font-size: 8px !important; }
 .nb-q, #meetingModal .nb-q { font-size: 9px !important; }
-.nb-msg { font-size: 7px !important; }
+.nb-msg { font-size: 9px !important; }
 .nb-card .choice, .nb-card .choice span { font-size: 8px !important; line-height: 1.7 !important; }
-.nb-card .choice .pixel { font-size: 7px !important; }
-.nb-close { font-size: 7px !important; }
+.nb-card .choice .pixel { font-size: 9px !important; }
+.nb-close { font-size: 9px !important; }
 .nb-line .hl-role, #letterBody .hl-role { padding: 0 3px !important; }
 .nb-line b { margin-right: 2px !important; }
 @media (orientation: landscape) and (max-height: 520px) {
-  .nb-head, .nb-head span { font-size: 7px !important; }
-  #meetingModal .nb-line { font-size: 7px !important; }
+  .nb-head, .nb-head span { font-size: 9px !important; }
+  #meetingModal .nb-line { font-size: 9px !important; }
   #meetingModal .nb-title { font-size: 8px !important; }
-  #meetingModal .nb-q { font-size: 7px !important; }
-  .nb-msg, .nb-close { font-size: 6px !important; }
-  .nb-card .choice, .nb-card .choice span { font-size: 7px !important; }
-  #letterModal #letterBody p { font-size: 7px !important; }
+  #meetingModal .nb-q { font-size: 9px !important; }
+  .nb-msg, .nb-close { font-size: 9px !important; }
+  .nb-card .choice, .nb-card .choice span { font-size: 9px !important; }
+  #letterModal #letterBody p { font-size: 9px !important; }
 }
 .nb-line .hl-role, #letterBody .hl-role { padding: 2px 3px !important; }
 /* notebook page: heavier strokes on all text (the pixel font has only one weight) */
@@ -688,12 +686,12 @@ html.phone #missionBar #missionLine, html.dev-mobile #missionBar #missionLine { 
 /* notebook scaled up on big screens: same look as on a phone in landscape (card fills the screen) */
 #meetingModal.nbfit { padding: 6px !important; }
 #meetingModal.nbfit .nb-card { --nbl: 21px; padding: 8px 12px 8px 50px !important; }
-#meetingModal.nbfit .nb-head, #meetingModal.nbfit .nb-head span { font-size: 7px !important; }
-#meetingModal.nbfit .nb-line { font-size: 7px !important; }
+#meetingModal.nbfit .nb-head, #meetingModal.nbfit .nb-head span { font-size: 9px !important; }
+#meetingModal.nbfit .nb-line { font-size: 9px !important; }
 #meetingModal.nbfit .nb-title { font-size: 8px !important; }
-#meetingModal.nbfit .nb-q { font-size: 7px !important; margin-top: 8px; }
-#meetingModal.nbfit .nb-msg, #meetingModal.nbfit .nb-close { font-size: 6px !important; }
-#meetingModal.nbfit .nb-card .choice, #meetingModal.nbfit .nb-card .choice span { font-size: 7px !important; }
+#meetingModal.nbfit .nb-q { font-size: 9px !important; margin-top: 8px; }
+#meetingModal.nbfit .nb-msg, #meetingModal.nbfit .nb-close { font-size: 9px !important; }
+#meetingModal.nbfit .nb-card .choice, #meetingModal.nbfit .nb-card .choice span { font-size: 9px !important; }
 #meetingModal.nbfit .nb-card .choice { padding: 6px 10px !important; }
 /* top-right button: EXIT (tap twice) instead of the minimize icon, like the MENU button of level 2 */
 #fsBtn.on { opacity: .45 !important; width: auto; min-width: 0; height: auto; padding: 4px; background: rgba(36,26,18,.7); border: 2px solid #dcc9a3; color: #dcc9a3; }
@@ -724,14 +722,14 @@ body.on-title #fsBtn.on { display: none !important; }
 #letterModal #letterBody img { border-radius: 8px !important; }
 /* guide line under CASE: same pixel font as the CASE label */
 html body #missionBar #missionLine, html body #missionBar #missionLine * { font-family: 'Press Start 2P', monospace !important; font-size: 8px !important; line-height: 1.9 !important; letter-spacing: 0 !important; word-spacing: -2px !important; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed; }
-html.phone body #missionBar #missionLine, html.phone body #missionBar #missionLine *, html.dev-mobile body #missionBar #missionLine, html.dev-mobile body #missionBar #missionLine * { font-size: 7px !important; }
+html.phone body #missionBar #missionLine, html.phone body #missionBar #missionLine *, html.dev-mobile body #missionBar #missionLine, html.dev-mobile body #missionBar #missionLine * { font-size: 9px !important; }
 html.dev-tablet body #missionBar #missionLine, html.dev-tablet body #missionBar #missionLine * { font-size: 9px !important; }
 /* review: revealed word sits on the same baseline as the rest of the sentence */
 html body .rv-blank.filled { display: inline !important; vertical-align: baseline !important; height: auto !important; min-width: 0 !important; margin: 0 4px; }
 html body .rv-blank.filled .hl-role { display: inline; vertical-align: baseline; position: static; top: auto; transform: none; line-height: inherit; padding: 1px 5px !important; }
 /* review: chase */
 #rvThief { position:absolute; left:0; top:0; width:3px; height:3px; z-index:1; animation:rvRun .3s steps(1) infinite; will-change:transform; pointer-events:none; }
-#rvThief::after { position:absolute; left:-4px; top:-13px; font-family:'Press Start 2P', monospace; font-size:6px; white-space:nowrap; }
+#rvThief::after { position:absolute; left:-4px; top:-13px; font-family:'Press Start 2P', monospace; font-size:9px; white-space:nowrap; }
 #rvThief.caught { animation:none; filter:brightness(1.35); }
 #rvThief.caught::after { content:"GOTCHA!"; color:#9fd4ad; }
 #rvThief.escaped { animation:none; }
@@ -753,13 +751,15 @@ html body .rv-blank.filled .hl-role { display: inline; vertical-align: baseline;
 #rvThief.pulled::after { content:"LET GO!"; color:#e7c76a; }
 #rvThief.caught, #rvThief.escaped { pointer-events:none; }
 #rvGrip { position:absolute; left:6px; top:5px; z-index:3; display:flex; align-items:center; gap:5px; pointer-events:none; }
-#rvGrip span { font-size:6px; color:#e7c76a; }
+#rvGrip span { font-size:9px; color:#e7c76a; }
 #rvGrip b { display:block; width:54px; height:6px; border:2px solid #51485b; background:#100f18; }
 #rvGrip i { display:block; height:100%; width:100%; background:#e7c76a; }
 #rvGrip.empty span { color:#f0a69b; }
 #rvGrip.empty i { background:#f0a69b; }
 #rvGrip i { transition:width .25s steps(5); }
+#solveBtn { position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:30; white-space:nowrap; background:#e7c76a; color:#211e2d; border:3px solid #fff1b8; border-radius:8px; padding:12px 16px; font:11px 'Press Start 2P', monospace; cursor:pointer; }
 </style>
+<style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.visible{visibility:visible}.invisible{visibility:hidden}.static{position:static}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.mx-2{margin-left:.5rem;margin-right:.5rem}.mb-3{margin-bottom:.75rem}.ml-2{margin-left:.5rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.block{display:block}.inline-block{display:inline-block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-8{height:2rem}.h-9{height:2.25rem}.min-h-\[18px\]{min-height:18px}.w-9{width:2.25rem}.w-full{width:100%}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.resize{resize:both}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-4{border-bottom-width:4px}.border-\[\#3f384b\]{--tw-border-opacity:1;border-color:rgb(63 56 75/var(--tw-border-opacity,1))}.border-\[\#50465c\]{--tw-border-opacity:1;border-color:rgb(80 70 92/var(--tw-border-opacity,1))}.border-\[\#51485b\]{--tw-border-opacity:1;border-color:rgb(81 72 91/var(--tw-border-opacity,1))}.border-\[\#5a4f65\]{--tw-border-opacity:1;border-color:rgb(90 79 101/var(--tw-border-opacity,1))}.border-\[\#7b438a\]{--tw-border-opacity:1;border-color:rgb(123 67 138/var(--tw-border-opacity,1))}.border-\[\#e6a58d\]{--tw-border-opacity:1;border-color:rgb(230 165 141/var(--tw-border-opacity,1))}.border-\[\#e7c76a\]{--tw-border-opacity:1;border-color:rgb(231 199 106/var(--tw-border-opacity,1))}.bg-\[\#121019\]{--tw-bg-opacity:1;background-color:rgb(18 16 25/var(--tw-bg-opacity,1))}.bg-\[\#160f1e\]{--tw-bg-opacity:1;background-color:rgb(22 15 30/var(--tw-bg-opacity,1))}.bg-\[\#1d1a27\]{--tw-bg-opacity:1;background-color:rgb(29 26 39/var(--tw-bg-opacity,1))}.bg-\[\#211e2d\]{--tw-bg-opacity:1;background-color:rgb(33 30 45/var(--tw-bg-opacity,1))}.bg-\[\#282332\]{--tw-bg-opacity:1;background-color:rgb(40 35 50/var(--tw-bg-opacity,1))}.bg-\[\#2c2740\]{--tw-bg-opacity:1;background-color:rgb(44 39 64/var(--tw-bg-opacity,1))}.bg-\[\#934f58\]{--tw-bg-opacity:1;background-color:rgb(147 79 88/var(--tw-bg-opacity,1))}.bg-\[\#9fd4ad\]{--tw-bg-opacity:1;background-color:rgb(159 212 173/var(--tw-bg-opacity,1))}.bg-\[\#b9a6e8\]{--tw-bg-opacity:1;background-color:rgb(185 166 232/var(--tw-bg-opacity,1))}.bg-\[\#d3a15a\]{--tw-bg-opacity:1;background-color:rgb(211 161 90/var(--tw-bg-opacity,1))}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-3{padding-left:.75rem;padding-right:.75rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-2{padding-bottom:.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[8px\]{font-size:8px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.leading-relaxed{line-height:1.625}.text-\[\#211e2d\]{--tw-text-opacity:1;color:rgb(33 30 45/var(--tw-text-opacity,1))}.text-\[\#9fd4ad\]{--tw-text-opacity:1;color:rgb(159 212 173/var(--tw-text-opacity,1))}.text-\[\#a99eaa\]{--tw-text-opacity:1;color:rgb(169 158 170/var(--tw-text-opacity,1))}.text-\[\#a9a1b0\]{--tw-text-opacity:1;color:rgb(169 161 176/var(--tw-text-opacity,1))}.text-\[\#aaa1b0\]{--tw-text-opacity:1;color:rgb(170 161 176/var(--tw-text-opacity,1))}.text-\[\#bcb3c3\]{--tw-text-opacity:1;color:rgb(188 179 195/var(--tw-text-opacity,1))}.text-\[\#e7c76a\]{--tw-text-opacity:1;color:rgb(231 199 106/var(--tw-text-opacity,1))}.text-\[\#f2d58b\]{--tw-text-opacity:1;color:rgb(242 213 139/var(--tw-text-opacity,1))}.text-\[\#f5eadb\]{--tw-text-opacity:1;color:rgb(245 234 219/var(--tw-text-opacity,1))}.text-\[\#f7e9ff\]{--tw-text-opacity:1;color:rgb(247 233 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.blur{--tw-blur:blur(8px)}.blur,.drop-shadow{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.hover\:bg-\[\#3a3454\]:hover{--tw-bg-opacity:1;background-color:rgb(58 52 84/var(--tw-bg-opacity,1))}.hover\:bg-\[\#b4e3c0\]:hover{--tw-bg-opacity:1;background-color:rgb(180 227 192/var(--tw-bg-opacity,1))}.hover\:bg-\[\#cdbdf2\]:hover{--tw-bg-opacity:1;background-color:rgb(205 189 242/var(--tw-bg-opacity,1))}.hover\:bg-\[\#e4b56b\]:hover{--tw-bg-opacity:1;background-color:rgb(228 181 107/var(--tw-bg-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}@media (min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:text-\[11px\]{font-size:11px}.sm\:text-base{font-size:1rem;line-height:1.5rem}}</style>
 </head>
 
 <body>
@@ -862,7 +862,7 @@ RETURN TO ROOM
 <div id="meetingModal" class="modal hidden">
 <div class="modal-card nb-card rounded-2xl">
 <div class="nb-head"><span>DETECTIVE'S NOTEBOOK</span><span id="nbFloor">FLOOR 1</span></div>
-<div class="nb-title">Clues from the 4 letters</div>
+<div class="nb-title">Clues from your letters</div>
 <div id="meetingClues" class="nb-clues"></div>
 <h2 class="nb-q">What does "<span id="qWord"></span>" mean?</h2>
 
@@ -979,12 +979,12 @@ const CASES = [
 {
   word: "spinal column", pos: "n.", img: IMG_SPINAL,
   clues: [
-    "Vertebra is one of the bones of the backbone or spinal column.",
+    "After the fall, the doctor checked every bone in her spinal column.",
     "Spinal column is located along your back.",
     "The spinal column helps hold the body upright.",
     "Look at the picture."
   ],
-  opts: ["backbone", "bone", "back", "stomach"], decoys: ["spinal cord", "rib cage", "skull"],
+  opts: ["backbone", "rib cage", "skull", "hip bone"], decoys: ["spinal cord", "breastbone", "shoulder blade"],
   ans: 0
 },
 {
@@ -1002,11 +1002,11 @@ const CASES = [
   word: "vertebrate", pos: "n.", img: IMG_VERTEBRATE, extra: ["vertebratus"],
   clues: [
     "We are vertebrates.",
-    "Latin vertebratus means “jointed, articulated.”",
+    "Fish, frogs, and birds are all vertebrates.",
     "Vertebrates do not include molluscs, arthropods, and worms.",
     "Look at the picture."
   ],
-  opts: ["having a spine (= back bone)", "having a hard outer shell", "having a tail", "having wings"], decoys: ["living only on land"],
+  opts: ["an animal with a backbone", "an animal with a hard outer shell", "an animal with a long tail", "an animal with wings"], decoys: ["an animal that lives only on land"],
   ans: 0
 },
 {
@@ -1024,7 +1024,7 @@ const CASES = [
   word: "creature", pos: "n.", img: IMG_CREATURE,
   clues: [
     "Fungi, bacteria, and plants are not usually called creatures.",
-    "You are a creature because you are alive.",
+    "Strange creatures live at the bottom of the sea.",
     "Many creatures, such as birds, monkeys, and insects, live in the forest.",
     "Look at the picture."
   ],
@@ -1034,9 +1034,9 @@ const CASES = [
 {
   word: "ligament", pos: "n.", img: IMG_LIGAMENT, extra: ["ligamentum"],
   clues: [
-    "Ligament comes from the Latin ligamentum, the noun form of ligāre, meaning “to bind.”",
-    "A ligament literally ties bones at joints.",
-    "Ligaments connect bones to other bones and stabilize joints.",
+    "He tore a ligament in his knee while playing football.",
+    "At the knee, a ligament holds the thigh bone and the shin bone together.",
+    "Strong ligaments stop your ankle from bending too far.",
     "Look at the picture."
   ],
   opts: ["a band that connects muscle to bone", "a band that connects bone to bone", "a tube that carries blood", "a tissue that makes the body move"], decoys: ["a place where two bones meet", "a cord that carries signals to the brain"],
@@ -1045,9 +1045,9 @@ const CASES = [
 {
   word: "limbs", pos: "n.", img: IMG_LIMBS, extra: ["lim"],
   clues: [
-    "Old English lim (body part or tree branch), from Proto-Germanic *limu-.",
+    "The baby happily waved all four limbs in the air.",
     "We use our limbs for swimming.",
-    "He lost his limbs due to World War II.",
+    "He lost two of his limbs in World War II.",
     "Look at the picture."
   ],
   opts: ["arms and legs", "hands and feet", "shoulders and knees", "head and neck"], decoys: ["eyes and ears", "ribs and spine", "heart and lungs"],
@@ -1056,7 +1056,7 @@ const CASES = [
 {
   word: "steer", pos: "v.", img: IMG_STEER, extra: ["steered", "steering"],
   clues: [
-    "Steer comes from the root *sta- (“to stand, firm”).",
+    "The captain steered the ship away from the rocks.",
     "She steered her guests into the dining room.",
     "He steered the car with one hand.",
     "Look at the picture."
@@ -1315,6 +1315,7 @@ function setStage(n) {
     if (n === 1 && lockedRoom >= 0 && !hasKey) mt += ` (Room ${lockedRoom + 1} is locked — find the key!)`;
     if (n === 3 && queue.length) mt = "Case closed! Take the elevator up to the next floor.";
   }
+  if (n === 1 && !pendingPoliceReport) mt += " (2 letters are enough to SOLVE!)";
   $("missionText").innerHTML = mt;
   openMission(true);
 }
@@ -1338,14 +1339,14 @@ function nextCase() {
   if (!queue.length) {
     const idx = CASES.map((_,i) => i).filter(i => l1Mode === "all" || missed1.includes(CASES[i].word));
     queue = shuffle(idx.length ? idx : CASES.map((_,i) => i)); runTotal = queue.length; caseNo = 0; score = 0;
-    seenWords = []; ghostClearedFloors = new Set(); ghostRound = 0; runMistakes = 0; ghostCatches = 0;
+    seenWords = []; ghostClearedFloors = new Set(); ghostRound = 0; runMistakes = 0; ghostCatches = 0; threat = 0;
     pendingPoliceReport = false;
     ghostPlan = makeGhostPlan();
   }
   ghostMode = false; ghostWordFloor = false;
   cur = CASES[queue.shift()]; caseNo++; caseWrong = false;
   if (!seenWords.includes(cur.word)) seenWords.push(cur.word);
-  run1 = {mode: l1Mode, words: [cur.word, ...queue.map(i => CASES[i].word)], caseNo, total: runTotal, score, gp: ghostPlan}; writeSave();
+  run1 = {threat, mode: l1Mode, words: [cur.word, ...queue.map(i => CASES[i].word)], caseNo, total: runTotal, score, gp: ghostPlan}; writeSave();
   loadCase(); beginCase();
 }
 function setupLockedRoomForFloor() {
@@ -1495,6 +1496,7 @@ function beginGhostFloor(wordFloor) {
   }
 }
 function useElevator() {
+  if (caseSolved && !pendingPoliceReport) { rideElevator(); return; }
   if (ghostMode && ghostWordFloor && !ghostBanished) {
     const litW = ghostLit.filter(Boolean).length;
     say([{who:"detective", text:`The shadow still blocks the elevator. Find all 4 letters first! (${litW}/4)`}]);
@@ -1623,7 +1625,7 @@ function loadSave() {
     run1 = null;
     const r = d.run1;
     if (r && Array.isArray(r.words) && r.words.length && r.words.every(w => CASES.some(c => c.word === w)))
-      run1 = {mode: r.mode === "missed" ? "missed" : "all", words: r.words, caseNo: Math.max(1, r.caseNo | 0), total: Math.max(r.words.length, r.total | 0), score: r.score | 0};
+      run1 = {mode: r.mode === "missed" ? "missed" : "all", words: r.words, caseNo: Math.max(1, r.caseNo | 0), total: Math.max(r.words.length, r.total | 0), score: r.score | 0, threat: Math.min(5, r.threat | 0)};
     run2 = null;                                        // Level 2 run in progress (same idea as run1)
     const r2 = d.run2;
     if (r2 && Array.isArray(r2.target) && Array.isArray(r2.solved) && r2.target.every(w => typeof w === "string") && r2.solved.every(w => typeof w === "string")) {
@@ -1976,7 +1978,7 @@ function startLevel1(mode, resume) {
   l1Mode = mode === "missed" ? "missed" : "all"; document.body.classList.remove("on-title"); queue = [];
   if (resume && run1 && run1.mode === l1Mode) {            // pick up exactly where the last session stopped
     queue = run1.words.map(w => CASES.findIndex(c => c.word === w)); runTotal = run1.total; caseNo = run1.caseNo - 1; score = run1.score;
-    ghostPlan = run1.gp || makeGhostPlan();
+    ghostPlan = run1.gp || makeGhostPlan(); threat = run1.threat || 0;
   }
   nextCase(); applyCanvasMode();
 }
@@ -2287,7 +2289,7 @@ function drawTitle() {
   if (titleGate) {
     ctx.textAlign = "center"; ctx.font = '14px "Press Start 2P"';
     ctx.fillStyle = `rgba(255,233,160,${(0.45 + 0.55*Math.abs(Math.sin(t*2.5))).toFixed(2)})`;
-    ctx.fillText("TAP TO START", cx, 520);
+    ctx.fillText(IS_TOUCH ? "TAP TO START" : "CLICK TO START", cx, 520);
     ctx.textAlign = "left";
     return;
   }
@@ -2307,8 +2309,8 @@ function drawTitle() {
   ctx.font = '10px "Press Start 2P"'; ctx.fillStyle = open2 ? "#9fd4ad" : tc; ctx.fillText(open2 ? (cleared2 ? "CLEARED" : (run2 ? "CONTINUE" : "START")) : "LOCKED", c.x + c.w/2 + 20, c.y + 66);
 
   ctx.font = '8px "Press Start 2P"'; ctx.fillStyle = `rgba(138,150,200,${(0.45 + 0.4*Math.abs(Math.sin(t*2))).toFixed(2)})`;
-  ctx.fillText("TAP LEVEL 1 TO START", cx, 604);
-  ctx.textAlign = "right"; ctx.font = '7px "Press Start 2P"'; ctx.fillStyle = "#394066"; ctx.fillText("RESET", W - 16, 662);
+  ctx.fillText(IS_TOUCH ? "TAP LEVEL 1 TO START" : "CLICK LEVEL 1 TO START", cx, 604);
+  ctx.textAlign = "right"; ctx.font = '11px "Press Start 2P"'; ctx.fillStyle = "#9aa6dc"; ctx.fillText("RESET", W - 16, 662);
   ctx.textAlign = "left";
   if (titleMsg) {
     if (Date.now() > titleMsg.until) titleMsg = null;
@@ -3051,7 +3053,7 @@ function updateGhost(k) {
 
   const basePatrol = surgeOn ? 1.95 : (surgeTired ? 1.15 : (r3 ? 1.56 : (hard ? 1.52 : 1.35)));
   const baseChase  = surgeOn ? 2.62 : (surgeTired ? 1.72 : (r3 ? 2.28 : (hard ? 2.24 : 2.05)));
-  const spd = (ghost.state === "chase" ? baseChase : basePatrol) * k;
+  const spd = (ghost.state === "chase" ? baseChase : basePatrol) * k * (1 + 0.05 * threat);
   let tx, ty;
   if (ghost.state === "chase" && (!playerHidden || spottedHiding)) {
     if (hasLineOfSight(ghost.x, ghost.y, player.x, player.y)) {
@@ -3312,7 +3314,7 @@ function openLetter(i) {
   const r = rooms[i];
   const wasNew = !found[i];
   if (wasNew) {
-    found[i] = true; score += 25;
+    found[i] = true;
     if (ghostMode) { ghostLit[i] = true; ghostGrace = Math.max(ghostGrace, 1.5); ghostLastRoom = i; }
   }
   SFX.paper();
@@ -3385,14 +3387,55 @@ window.addEventListener("orientationchange", () => setTimeout(fitNotebook, 200))
 function openMeeting() {
   clearInput();
   $("nbFloor").textContent = ghostMode ? "" : "FLOOR " + floorNo();
-  $("meetingClues").innerHTML = rooms.map((r,i) => `<div class="nb-line" style="animation-delay:${(i*0.45).toFixed(2)}s"><b>${i+1}.</b> ${r.img ? (scopeMode() ? scopeHTML(r.img, true) : `<img src="${r.img}" alt="Clue picture" style="max-height:200px;max-width:100%;margin:6px 0;border-radius:6px;border:2px solid #7a5a32">`) : hl(r.clue)}</div>`).join("");
+  $("meetingClues").innerHTML = rooms.map((r,i) => !evidence()[i] ? `<div class="nb-line"><b>${i+1}.</b> ??? (letter not found yet)</div>` : `<div class="nb-line" style="animation-delay:${(i*0.45).toFixed(2)}s"><b>${i+1}.</b> ${r.img ? (scopeMode() ? scopeHTML(r.img, true) : `<img src="${r.img}" alt="Clue picture" style="max-height:200px;max-width:100%;margin:6px 0;border-radius:6px;border:2px solid #7a5a32">`) : hl(r.clue)}</div>`).join("");
   $("answerMsg").textContent = "";
   document.querySelectorAll("#meetingModal .choice").forEach(b => { b.disabled = false; b.style.opacity = ""; });
   show("meetingModal");
   fitNotebook();
   initScopes($("meetingClues"));
 }
-function closeMeeting() { SFX.click(); hide("meetingModal"); }
+function closeMeeting() { SFX.click(); hide("meetingModal"); ghostGrace = Math.max(ghostGrace, 1.5); }
+
+/* ===== early guess, shadow meter, tower mystery ===== */
+let threat = 0;
+const TOWER_CLUES = [
+  "This tower was once a night school.",
+  "Its last teacher kept a lantern on every floor.",
+  "She wrote every new word in a small black book.",
+  "One winter night, the book disappeared.",
+  "Without it, the lanterns went out one by one.",
+  "The shadow is made of forgotten words.",
+  "It follows people because it wants to be remembered.",
+  "The teacher hid one last page at the top.",
+  "Each word you solve writes a page back.",
+  "The teacher's name was Saeng Sawang."
+];
+const towerClue = () => { const n = Math.max(1, Math.round(caseNo * 10 / runTotal)); return `(${n}/10) ` + TOWER_CLUES[n - 1]; };
+const evidence = () => ghostMode ? ghostLit : found;
+const solveBonus = () => [200, 200, 200, 150, 100][evidence().filter(Boolean).length];
+function shadowCloser() {
+  threat = Math.min(5, threat + 1);
+  SFX.alert();
+  if (ghostMode && !ghostBanished) {
+    shakeT = 0.4; flashRed = 0.6;
+    // jump to the waypoint nearest the player that is still a fair distance away
+    let best = -1, bd = 1e9;
+    GHOST_WPS.forEach((w, i) => { const d = Math.hypot(w.x - player.x, w.y - player.y); if (d > 130 && d < bd) { bd = d; best = i; } });
+    if (best >= 0) { const w = GHOST_WPS[best]; Object.assign(ghost, {x: w.x, y: w.y, wp: best, targetWp: nearestGhostWp(player.x, player.y), prevWp: -1, state: "patrol"}); }
+    ghostGrace = 1.5;
+  }
+}
+const solveBtn = document.createElement("button");
+solveBtn.id = "solveBtn"; solveBtn.type = "button"; solveBtn.className = "hidden";
+solveBtn.onclick = () => { SFX.click(); solveBtn.blur(); openMeeting(); };
+$("stage").appendChild(solveBtn);
+const canSolve = () => scene === "rooms" && cur && !caseSolved && !dialogue && !anyModal() && !ghostCutscene && evidence().filter(Boolean).length >= 2;
+setInterval(() => {
+  const ok = canSolve();
+  solveBtn.classList.toggle("hidden", !ok);
+  if (ok) solveBtn.textContent = `SOLVE +${solveBonus()}` + (threat ? ` · SHADOW ${threat}/5` : "");
+}, 150);
+window.addEventListener("keydown", e => { if (e.code === "KeyN" && canSolve()) openMeeting(); });
 function chooseAnswer(i) {
   if (!opts[i].ok) {
     const btn = $("opt"+i).closest("button");
@@ -3402,11 +3445,14 @@ function chooseAnswer(i) {
     runMistakes++;
     caseWrong = true; rvMiss(1, cur.word); if (!missed1.includes(cur.word)) missed1.push(cur.word); writeSave();
     score = Math.max(0, score - 50); updateHud();
-    $("answerMsg").innerHTML = "Not yet! " + '<i class="pxi pxi-minus"></i>' + "50 points. Re-read your notes and connect the evidence.";
+    shadowCloser();
+    $("answerMsg").innerHTML = "Not yet! " + '<i class="pxi pxi-minus"></i>' + "50 points. The shadow moves closer! Check your evidence.";
     return;
   }
   SFX.correct();
-  score += 100; updateHud(); hide("meetingModal"); caseSolved = true; flashGold = 0.7;
+  const bonus = solveBonus(); score += bonus; threat = Math.max(0, threat - 1);
+  updateHud(); hide("meetingModal"); caseSolved = true; allDone = true; flashGold = 0.7;
+  if (ghostMode) { ghostBanished = true; ghostCutscene = null; playerHidden = false; hideSpot = null; }
   // Spawn golden fireflies from the detective's notebook ("Every new word is a little light")
   for (let fi = 0; fi < 4; fi++) {
     floorFireflies.push({
@@ -3417,7 +3463,7 @@ function chooseAnswer(i) {
       t: 0
     });
   }
-  run1 = queue.length ? {mode: l1Mode, words: queue.map(i => CASES[i].word), caseNo: caseNo + 1, total: runTotal, score, gp: ghostPlan} : null;
+  run1 = queue.length ? {threat, mode: l1Mode, words: queue.map(i => CASES[i].word), caseNo: caseNo + 1, total: runTotal, score, gp: ghostPlan} : null;
   if (!learned.includes(cur.word)) learned.push(cur.word);
   if (!caseWrong) missed1 = missed1.filter(w => w !== cur.word);
   const justCleared = !cleared1 && learnedCount() >= CASES.length;
@@ -3425,10 +3471,12 @@ function chooseAnswer(i) {
   if (justCleared) unlockNotice = true;
   writeSave();
   const meaning = cur.opts[cur.ans];
+  const clueLine = {who:"detective", text:"TOWER CLUE: " + towerClue()};
   if (!queue.length) {
     pendingPoliceReport = true;
     say([
       {who:"detective", text:`That's it! "${cur.word}" means: ${meaning}.`},
+      clueLine,
       {who:"detective", text:"Case closed! That was the last floor—let's take the elevator down to report to the police officer!"}
     ], () => {
       clearInput();
@@ -3438,6 +3486,7 @@ function chooseAnswer(i) {
   }
   say([
     {who:"detective", text:`That's it! "${cur.word}" means: ${meaning}.`},
+      clueLine,
     {who:"detective", text:"Case closed! Time to take the elevator up."}
   ], () => {
     clearInput();
@@ -3547,7 +3596,7 @@ function floorOver(i) {
 
 function drawElevatorHub() {
   const ex = ROOM_GEO.ex, ey = ROOM_GEO.ey;
-  const ready = ghostMode ? ghostBanished : !!(found && found.every(Boolean));
+  const ready = caseSolved || ghostMode ? ghostBanished || caseSolved : !!(found && found.every(Boolean));
   const f = ghostMode ? "" : String(floorNo());
 
   ctx.fillStyle = "#221e2a"; ctx.fillRect(ex - 32, ey - 26, 64, 48);
