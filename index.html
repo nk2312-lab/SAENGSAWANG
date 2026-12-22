@@ -4298,7 +4298,7 @@ function openLetter(i) {
   setStage(stage);
   const fc = found.filter(Boolean).length;
   $("letterTitle").textContent = "CLUE FOUND!";
-  $("letterBody").innerHTML = `<div class="lt-sub">${r.name} - Clue ${fc} of 4</div>` + (r.img
+  $("letterBody").innerHTML = `<div class="lt-sub">${cur.word} (${cur.pos})</div>` + (r.img
     ? `<img src="${r.img}" alt="Clue picture" style="max-height:48vh;max-width:100%;margin:12px auto 0">`
     : `<p>"${hl(r.clue)}"</p>`);
   show("letterModal");
