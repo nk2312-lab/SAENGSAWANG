@@ -863,6 +863,8 @@ html body .rv-blank.filled .hl-role { display: inline; vertical-align: baseline;
 #letterModal .lt-sub { font: 14px 'Kanit', sans-serif; color: #a99eaa; margin-top: 6px; }
 #letterModal #letterBody p, #letterModal #letterBody p * { font-family: 'Kanit', sans-serif !important; letter-spacing: 0 !important; }
 #letterModal #letterBody p { font-size: 19px !important; line-height: 1.6 !important; margin: 14px 0 0; color: #f5eadb; }
+/* bold headings in the notebook (the pixel font has one weight, so thicken the strokes) */
+#meetingModal .nb-head span, #meetingModal .nb-title, #meetingModal .nb-q, #meetingModal .nb-q span { -webkit-text-stroke: 0.8px currentColor !important; }
 </style>
 </head>
 
@@ -1605,7 +1607,7 @@ function openMission(on) {
 const caseLabel = () => {
   const b = SK.bossFloor && !SK.bossDefeated ? " · BOSS" : "";
   const k = SK.killerFloor > 0 && SK.killerFloor === caseNo ? " · HUNTER!" : (SK.killerFloor > 0 ? ` · H:F${SK.killerFloor}` : "");
-  return `F${caseNo}/${runTotal} ${cur ? cur.word.toUpperCase() + "(" + cur.pos + ")" : ""}${b}${k}`;
+  return `${caseNo}/${runTotal} ${cur ? cur.word.toUpperCase() + "(" + cur.pos + ")" : ""}${b}${k}`;
 };
 function setStage(n) {
   stage = n;
@@ -4332,7 +4334,7 @@ window.addEventListener("orientationchange", () => setTimeout(fitNotebook, 200))
 
 function renderNotebookClues() {
   const fc = found.filter(Boolean).length;
-  $("nbFloor").textContent = `F${floorNo()} · ${fc}/4 CLUES`;
+  $("nbFloor").textContent = `${caseNo}/${runTotal} · ${fc}/4 CLUES`;
   $("meetingClues").innerHTML = rooms.map((r, i) => {
     if (!found[i]) return `<div class="nb-line" style="opacity:.52"><b>${i+1}.</b> <i>Room ${i+1} locked — clear room to reveal this clue.</i></div>`;
     return `<div class="nb-line"><b>${i+1}.</b> ${r.img ? `<img src="${r.img}" alt="Clue picture" style="max-height:160px;max-width:100%;margin:4px 0;border-radius:6px;border:2px solid #7a5a32">` : hl(r.clue)}</div>`;
