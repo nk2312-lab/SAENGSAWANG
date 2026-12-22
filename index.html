@@ -856,6 +856,13 @@ html body .rv-blank.filled .hl-role { display: inline; vertical-align: baseline;
 #rvGrip.empty span { color:#f0a69b; }
 #rvGrip.empty i { background:#f0a69b; }
 #rvGrip i { transition:width .25s steps(5); }
+/* letter card = same look as the CASE CLOSED card */
+#letterModal .modal-card { border: 4px solid #d9a85a !important; background: #23202f !important; box-shadow: 0 16px 50px rgba(0,0,0,.55) !important; width: min(650px, 100%); text-align: center; }
+#letterModal #letterTitle { color: #9fd4ad; font-size: 12px !important; }
+#letterModal #letterBody { padding: 4px 0 18px !important; }
+#letterModal .lt-sub { font: 14px 'Kanit', sans-serif; color: #a99eaa; margin-top: 6px; }
+#letterModal #letterBody p, #letterModal #letterBody p * { font-family: 'Kanit', sans-serif !important; letter-spacing: 0 !important; }
+#letterModal #letterBody p { font-size: 19px !important; line-height: 1.6 !important; margin: 14px 0 0; color: #f5eadb; }
 </style>
 </head>
 
@@ -978,11 +985,9 @@ html body .rv-blank.filled .hl-role { display: inline; vertical-align: baseline;
 
 <!-- Letter Modal -->
 <div id="letterModal" class="modal hidden">
-<div class="modal-card rounded-2xl p-4">
-<div class="flex items-center justify-between border-b border-[#50465c] pb-2">
-<div id="letterTitle" class="pixel text-[9px] text-[#f2d58b]">LETTER FOUND</div>
-<button onclick="closeLetter()" class="text-[#aaa1b0] hover:text-white text-lg">×</button>
-</div>
+<div class="modal-card rounded-2xl p-5 text-center">
+<div class="text-5xl"><i class="pxi pxi-mail"></i></div>
+<div id="letterTitle" class="pixel mt-3">CLUE FOUND!</div>
 
 <div id="letterBody" class="py-5"></div>
 
@@ -4085,17 +4090,7 @@ function updateCombat(dt) {
         if (!found[dr.room]) { found[dr.room] = true; score += 25; }
         updateHud();
         setStage(stage);
-        if (r && r.img) {
-          // Picture clue opens full modal so image is crystal clear
-          openLetter(dr.room);
-        } else if (r) {
-          // Non-blocking Clue Toast keeps combat momentum blazing fast!
-          showClueToast(dr.room);
-          if (found.every(Boolean) && !allDone && !caseSolved) {
-            allDone = true; setStage(2);
-            hintMsg = { text: "All 4 clues unlocked! Tap NOTES (N) to solve & pick a Buff!", until: Date.now() + 3400 };
-          }
-        }
+        if (r) openLetter(dr.room);
       } else if (dr.kind === "coin") {
         SK.coins += 10; score += 15;
         SFX.key();
@@ -4302,14 +4297,10 @@ function openLetter(i) {
   updateHud();
   setStage(stage);
   const fc = found.filter(Boolean).length;
-  $("letterTitle").textContent = `${r.name} — CLUE ${fc}/4`;
-  $("letterBody").innerHTML = `
-  <div class="text-center">
-    <div class="text-5xl mb-3"><i class="pxi pxi-mail"></i></div>
-    <div class="bg-[#181422] border-2 border-[#7d3c47] rounded-xl p-4">
-      ${r.img ? `<img src="${r.img}" alt="Clue picture" style="max-height:54vh;max-width:100%;margin:0 auto;border-radius:8px">` : `<p class="text-[#f7efe2]">"${hl(r.clue)}"</p>`}
-    </div>
-  </div>`;
+  $("letterTitle").textContent = "CLUE FOUND!";
+  $("letterBody").innerHTML = `<div class="lt-sub">${r.name} - Clue ${fc} of 4</div>` + (r.img
+    ? `<img src="${r.img}" alt="Clue picture" style="max-height:48vh;max-width:100%;margin:12px auto 0">`
+    : `<p>"${hl(r.clue)}"</p>`);
   show("letterModal");
 }
 function closeLetter() {
