@@ -709,15 +709,8 @@ body.on-title #fsBtn.on { display: none !important; }
 html body #missionBar #missionLine, html body #missionBar #missionLine * { font-family: 'Kanit', 'VT323', sans-serif !important; font-size: 15px !important; line-height: 1.35 !important; letter-spacing: 0.2px !important; word-spacing: 0 !important; }
 html.phone body #missionBar #missionLine, html.phone body #missionBar #missionLine *, html.dev-mobile body #missionBar #missionLine, html.dev-mobile body #missionBar #missionLine * { font-size: 14px !important; }
 html.dev-tablet body #missionBar #missionLine, html.dev-tablet body #missionBar #missionLine * { font-size: 15px !important; }
-/* Notebook readable clue lines */
-#meetingModal .nb-line { font-family: 'Kanit', sans-serif !important; font-size: 14px !important; line-height: 1.45 !important; letter-spacing: 0 !important; word-spacing: 0 !important; -webkit-text-stroke: 0 !important; }
-#meetingModal .nb-card .choice, #meetingModal .nb-card .choice span { font-family: 'Kanit', sans-serif !important; font-size: 14px !important; line-height: 1.35 !important; letter-spacing: 0 !important; word-spacing: 0 !important; -webkit-text-stroke: 0 !important; }
-#meetingModal .nb-q { font-size: 11px !important; line-height: 1.5 !important; }
-#meetingModal .nb-msg { font-family: 'Kanit', sans-serif !important; font-size: 13px !important; -webkit-text-stroke: 0 !important; }
-@media (orientation: landscape) and (max-height: 520px) {
-  #meetingModal .nb-line { font-size: 12.5px !important; }
-  #meetingModal .nb-card .choice, #meetingModal .nb-card .choice span { font-size: 12.5px !important; }
-}
+/* Notebook: one pixel font for every line, no fake italic or smoothing */
+.nb-card, .nb-card * { font-style: normal !important; -webkit-text-stroke: 0 !important; -webkit-font-smoothing: none; font-synthesis: none; }
 /* Persistent Notebook chip */
 #nbBtn {
   position: fixed; z-index: 115; display: none; align-items: center; gap: 5px;
@@ -1788,7 +1781,9 @@ function spawnRoomCrates() {
 function setupFloorEncounter() {
   resetCombatStats(false);
   // Every floor: 2 fight rooms (ghost wave) and 2 search rooms (check the suspicious spots)
-  SK.roomType = shuffle(["fight", "fight", "search", "search"]);
+  SK.roomType = ["fight", "fight", "fight", "fight"];
+  // letters lie in plain sight; the player has to get past the ghosts to reach them
+  rooms.forEach((r, ri) => SK.drops.push({ kind: "clue", placed: true, room: ri, x: r.letter.x, y: r.letter.y, bob: ri }));
   spawnRoomCrates();
   // Boss placement safe for both 10-word and short "Missed Words Only" runs
   const mid = isMidBossFloor(caseNo, runTotal);
@@ -1830,7 +1825,7 @@ function beginLobby() {
     {who:"detective", side:"left", text:`Excuse me. What is the meaning of "${cur.word}"?`},
     {who:"staff", text:"Hmm... I cannot tell you the answer myself."},
     {who:"staff", text:"The tower has ten floors. Every floor holds one case."},
-    {who:"staff", text:"Go and inspect Rooms 1, 2, 3 and 4. Each room hides one real letter among suspicious spots!"},
+    {who:"staff", text:"Go and inspect Rooms 1, 2, 3 and 4. Each room holds one letter, and ghosts guard it!"},
     {who:"detective", side:"left", text:"Understood! I will search every room carefully."}
   ], () => setStage(1)));
 }
@@ -1848,7 +1843,7 @@ function enterFloor() {
     SFX.spawnSting();
     hintMsg = { text: SK.bossKind === "final" ? "FINAL BOSS: Pink Cat-Eared Phantom guards the elevator!" : "MID-BOSS: Defeat the Phantom in the center hall!", until: Date.now() + 3800 };
   } else {
-    hintMsg = { text: "2 rooms have ghosts, 2 need searching. Find 3 clues to answer.", until: Date.now() + 4200 };
+    hintMsg = { text: "Ghosts guard every letter. Get past them! Find 3 clues to answer.", until: Date.now() + 4200 };
   }
 }
 // A haunted floor IS the floor of one of the words (no extra floor): the 4 real letters are found while the phantom prowls
@@ -3545,7 +3540,8 @@ function startRoomWave(ri) {
 }
 function spawnWave(room, spot) {
   const d = diff();
-  const count = Math.max(2, Math.min(4, 2 + (caseNo >= 4 ? 1 : 0) + (caseNo >= 8 ? 1 : 0)) + d.add);
+  const count = room >= 0 ? 3 + Math.floor(Math.random() * 3)   // every room: 3-5 ghosts, random
+    : Math.max(2, Math.min(4, 2 + (caseNo >= 4 ? 1 : 0) + (caseNo >= 8 ? 1 : 0)) + d.add);
   const spitters = (d.spit && (caseNo >= 2 || Math.random() < 0.45)) ? Math.min(d.spit, count - 1) : 0;
   for (let k = 0; k < count; k++) {
     const pos = spot();
@@ -3623,7 +3619,7 @@ function clearRoomWave(ri) {
   SK.drops.push({ kind: "coin", room: ri, x: lx - 18, y: ly + 6, bob: 1 });
   SK.drops.push({ kind: "coin", room: ri, x: lx + 18, y: ly + 6, bob: 2 });
   if (!found[ri]) {
-    SK.drops.push({ kind: "clue", room: ri, x: lx, y: ly, bob: 0 });
+    if (!SK.drops.some(d => d.kind === "clue" && d.room === ri)) SK.drops.push({ kind: "clue", room: ri, x: lx, y: ly, bob: 0 });
     spawnFloat(player.x, player.y - 28, "CLEAR! +SHIELD", "#9fd4ad");
   } else {
     SK.drops.push({ kind: SK.hp < SK.maxHp ? "heart" : "orb", room: ri, x: lx, y: ly, bob: 0 });
@@ -4082,13 +4078,14 @@ function updateCombat(dt) {
     const dr = SK.drops[i];
     dr.bob += dt * 4;
     const dxD = player.x - dr.x, dyD = player.y - dr.y, distD = Math.hypot(dxD, dyD) || 1;
-    const magRange = (dr.kind === "clue" || dr.kind === "coin" || dr.kind === "orb") ? 210 : (dr.kind === "heart" ? 130 : 0);
+    if (dr.placed) { dr.x = rooms[dr.room].letter.x; dr.y = rooms[dr.room].letter.y; }
+    const magRange = dr.placed ? 0 : (dr.kind === "clue" || dr.kind === "coin" || dr.kind === "orb") ? 210 : (dr.kind === "heart" ? 130 : 0);
     if (magRange > 0 && distD < magRange && distD > 8) {
       const pull = (dr.kind === "clue" ? 280 : 240) * dt;
       dr.x += (dxD / distD) * pull;
       dr.y += (dyD / distD) * pull;
     }
-    if (distD < 28) {
+    if (distD < (dr.placed ? 40 : 28)) {
       if (dr.kind === "starter" || dr.kind === "clue") {
         SFX.cluePickup();
         const r = rooms[dr.room];
