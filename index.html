@@ -2570,9 +2570,9 @@ function askMode(lv) {
   mb.innerHTML += rvBackTag(lv);
   mb.disabled = !nm; mb.style.opacity = nm ? "" : ".4";
   const gb = $("modeGap"), gh = $("modeGapHint");
-  gb.classList.toggle("hidden", lv === 1 && !due); gb.textContent = "REVIEW (10 words)".toUpperCase().replace("WORDS", "words");
+  gb.classList.add("hidden"); gb.textContent = "REVIEW (10 words)".toUpperCase().replace("WORDS", "words");
   gh.textContent = due ? due + (due > 1 ? " words are" : " word is") + " ready for review" : "";
-  gh.classList.toggle("hidden", !gh.textContent);
+  gh.classList.add("hidden");
   gb.onclick = () => { hide("modeModal"); openReview(lv); };
   $("modeAll").onclick = () => { hide("modeModal"); if (lv === 1) startLevel1("all", true); else startLevel2("all", true); };
   mb.onclick = () => { if (!nm) return; hide("modeModal"); if (lv === 1) startLevel1("missed", true); else startLevel2("missed", true); };
