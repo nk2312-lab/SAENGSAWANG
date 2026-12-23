@@ -6171,11 +6171,18 @@ function drawPrompt(o) {
 function bubbleK() {
   const ctxScale = scene === "lobby" ? LB.s : (scene === "rooms" ? CAM.z : 1);
   const base = Math.min(2.2, Math.max(1, 800 / canvas.getBoundingClientRect().width));
-  const m = (DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) ? 1.5 : DEV === "tablet" ? 1.1 : 1.2;
+  const m = (DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) ? 1.1 : DEV === "tablet" ? .9 : 1;
   return base * m / ctxScale;
 }
 try { document.fonts && document.fonts.load('800 14px Kanit'); } catch (e) {}   // make sure the pixel font is ready for the canvas bubble
 const BUBBLE_FONT = '800 14px Kanit, sans-serif';
+// lowest edge of the top mission banner, in the canvas's current drawing coordinates, so bubbles start below it
+function bannerBottom() {
+  const el = document.getElementById("missionText"), box = el && el.parentElement.getBoundingClientRect();
+  if (!box || !box.height) return 0;
+  const c = canvas.getBoundingClientRect(), m = ctx.getTransform();
+  return ((box.bottom + 8 - c.top) * canvas.height / c.height - m.f) / m.d;
+}
 function drawBubble() {
   const L = dialogue.lines[dialogue.i], a = speakers[L.who](), k = bubbleK();
   ctx.font = BUBBLE_FONT;
@@ -6191,7 +6198,7 @@ function drawBubble() {
   let bx, by;
   if (L.side === "left") { bx = a.x-W-34; by = a.y-H/2+10; }
   else { bx = a.x-W/2; by = a.y-H-24; }
-  const rm = scene === "rooms", L0 = rm ? CAM.x + 8 : 8, T0 = rm ? CAM.y + 8 : 8;
+  const rm = scene === "rooms", L0 = rm ? CAM.x + 8 : 8, T0 = Math.max(rm ? CAM.y + 8 : 8, bannerBottom());
   const X1 = scene === "lobby" ? LB.vw - 8 : (rm ? CAM.x + CAM.vw - 8 : canvas.width - 8);
   bx = Math.max(a.x+(L0-a.x)/k, Math.min(a.x+(X1-a.x)/k-W, bx));
   by = Math.max(a.y+(T0-a.y)/k, by);
