@@ -884,6 +884,7 @@ html body #endLine { font-size: clamp(20px, 3.2vw, 30px) !important; line-height
   html.touch:not(.ios-web) body:not(.on-title) #rotOverlay,
   html.ios-web.rot-dismissed body:not(.on-title) #rotOverlay { display: none !important; }
 }
+#muteBtn { display: none !important; }
 #rotOverlay .rot-small b.rot-key { display: inline-block; font-weight: 800; font-size: 1.25em; color: #211e2d; background: #ffd95a; padding: 0 7px; -webkit-text-stroke: 0.5px #211e2d; }
 </style>
 </head>
@@ -1246,7 +1247,7 @@ const SFX = (() => {
   let ctxA = null, master = null, comp = null, muted = false, noiseBuf = null, respawnBuf = null, respawnDecoding = false, respawnEl = null;
   let ambActive = false, ambGain = null, ambWind = null, ambDrone1 = null, ambDrone2 = null, creakTimer = null;
   const lastPlay = {};
-  try { muted = localStorage.getItem("ss_muted") === "1"; } catch (e) {}
+  /* no sound button: sound is always on */
 
   function ensure() {
     if (!ctxA) {
