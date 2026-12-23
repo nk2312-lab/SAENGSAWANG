@@ -885,6 +885,12 @@ html body #endLine { font-size: clamp(20px, 3.2vw, 30px) !important; line-height
   html.ios-web.rot-dismissed body:not(.on-title) #rotOverlay { display: none !important; }
 }
 #muteBtn { display: none !important; }
+/* clue card: word, type and sentence in the same pixel font as CLUE FOUND, but smaller */
+html body #letterModal #letterBody .lt-sub,
+html body #letterModal #letterBody p,
+html body #letterModal #letterBody p * { font-family: 'Press Start 2P', 'Kanit', monospace !important; font-weight: 400 !important; letter-spacing: 0 !important; word-spacing: -2px !important; -webkit-font-smoothing: none; }
+html body #letterModal #letterBody .lt-sub { font-size: 9px !important; line-height: 1.8 !important; }
+html body #letterModal #letterBody p { font-size: 9px !important; line-height: 2.4 !important; }
 #rotOverlay .rot-small b.rot-key { display: inline-block; font-weight: 800; font-size: 1.25em; color: #211e2d; background: #ffd95a; padding: 0 7px; -webkit-text-stroke: 0.5px #211e2d; }
 </style>
 </head>
