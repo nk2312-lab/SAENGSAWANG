@@ -2548,6 +2548,13 @@ function startLevel1(mode, resume) {
   if (SK.nightmare) SK.step = 5;
   nextCase(); applyCanvasMode();
 }
+// "(BACK IN n DAYS)" line: the soonest scheduled review among this level's missed words
+function rvBackTag(lv) {
+  const a = rvWords(lv).map(w => rvWait(rv[rvKey(lv, w)]));
+  if (!a.length) return "";
+  const n = Math.min(...a);
+  return "<br>" + (n === 0 ? "(REVIEW TODAY)" : "(BACK IN " + n + (n === 1 ? " DAY)" : " DAYS)"));
+}
 function askMode(lv) {
   SFX.click();
   const n = lv === 1 ? CASES.filter(c => missed1.includes(c.word)).length : missed2.length;
@@ -2560,11 +2567,12 @@ function askMode(lv) {
   $("modeAll").textContent = "ALL WORDS (" + wd(resA || (lv === 1 ? CASES.length : 10)) + ")";
   const nm = resM || n;
   const mb = $("modeMiss"); mb.textContent = nm ? "MISSED WORDS ONLY (" + wd(nm) + ")" : "MISSED WORDS ONLY (NONE YET)";
+  mb.innerHTML += rvBackTag(lv);
   mb.disabled = !nm; mb.style.opacity = nm ? "" : ".4";
-  const gb = $("modeGap"), gh = $("modeGapHint"), nx = due ? 0 : rvNextIn(lv);
-  gb.classList.toggle("hidden", lv === 1); gb.textContent = "REVIEW (10 words)".toUpperCase().replace("WORDS", "words");
-  gh.textContent = due ? due + (due > 1 ? " words are" : " word is") + " ready for review" : (nx ? "Next scheduled review " + (nx === 1 ? "tomorrow" : "in " + nx + " days") : "");
-  gh.classList.toggle("hidden", lv === 1 || !gh.textContent);
+  const gb = $("modeGap"), gh = $("modeGapHint");
+  gb.classList.toggle("hidden", lv === 1 && !due); gb.textContent = "REVIEW (10 words)".toUpperCase().replace("WORDS", "words");
+  gh.textContent = due ? due + (due > 1 ? " words are" : " word is") + " ready for review" : "";
+  gh.classList.toggle("hidden", !gh.textContent);
   gb.onclick = () => { hide("modeModal"); openReview(lv); };
   $("modeAll").onclick = () => { hide("modeModal"); if (lv === 1) startLevel1("all", true); else startLevel2("all", true); };
   mb.onclick = () => { if (!nm) return; hide("modeModal"); if (lv === 1) startLevel1("missed", true); else startLevel2("missed", true); };
@@ -2617,6 +2625,21 @@ function restartLevel2() {                               // "YOU DIED": the case
   s2Frame = null; s2Armed = 0;
   startLevel2(l2Mode, false, true);
 }
+// Level 2 closing card: same review reminder as Level 1 (the card lives inside the Level 2 frame)
+function addLevel2EndButtons() {
+  const doc = s2Frame.contentDocument, card = doc && doc.querySelector("#end .card");
+  if (!card || card.querySelector(".l2-extra")) return;
+  const add = (html, color, on, off) => {
+    const b = doc.createElement("button");
+    b.className = "go l2-extra"; b.innerHTML = html; b.disabled = off;
+    b.style.cssText = "display:block;width:100%;margin:8px 0 0;background:" + color + ";color:#211e2d;opacity:" + (off ? ".4" : "1");
+    b.onclick = on;
+    card.insertBefore(b, card.querySelector('button.go:not(.l2-extra)'));
+  };
+  const n = missed2.length;
+  if (n || rvActive(2)) add("MISSED WORDS ONLY (" + n + ")" + rvBackTag(2), "#9fd4ad", () => { exitLevel2(); startLevel2("missed"); }, !n);
+  add("REVIEW (10 words)", "#b9a6e8", () => { exitLevel2(); openReview(2); }, false);
+}
 function exitLevel2() {
   [document.getElementById("s2frame"), document.getElementById("s2menu")].forEach(n => n && n.remove());
   s2Frame = null; s2Armed = 0;
@@ -2625,7 +2648,7 @@ function exitLevel2() {
 }
 window.addEventListener("message", e => {
   if (scene !== "level2" || !s2Frame || e.source !== s2Frame.contentWindow) return;
-  if (typeof e.data === "string" && e.data.indexOf("sw-done") === 0) { cleared2 = true; run2 = null; writeSave(); }
+  if (typeof e.data === "string" && e.data.indexOf("sw-done") === 0) { cleared2 = true; run2 = null; writeSave(); addLevel2EndButtons(); }
   else if (e.data && e.data.sw === "l2ans" && typeof e.data.w === "string") {
     if (!e.data.ok) { if (!missed2.includes(e.data.w)) missed2.push(e.data.w); rvMiss(2, e.data.w); }
     else if (e.data.first) missed2 = missed2.filter(w => w !== e.data.w);
@@ -3009,9 +3032,10 @@ function showFinalEndModal(justCleared, meaning) {
   const er = $("endRank");
   er.textContent = rank.txt; er.style.color = rank.col; er.classList.remove("hidden");
   $("endBtn").textContent = "START OVER"; $("endBtn").onclick = () => { SFX.click(); hide("endModal"); startLevel1("all"); };
-  $("endMiss").textContent = "MISSED WORDS ONLY (" + nMiss + ")";
+  $("endMiss").innerHTML = "MISSED WORDS ONLY (" + nMiss + ")" + rvBackTag(1);
   $("endMiss").onclick = () => { SFX.click(); hide("endModal"); startLevel1("missed"); };
-  $("endMiss").classList.toggle("hidden", !nMiss);
+  $("endMiss").classList.toggle("hidden", !nMiss && !rvActive(1));
+  $("endMiss").disabled = !nMiss; $("endMiss").style.opacity = nMiss ? "" : ".4";
   $("endTitle").classList.remove("hidden"); $("endTitle").onclick = () => { SFX.click(); showTitle(); };
   show("endModal");
 }
