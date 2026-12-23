@@ -942,6 +942,9 @@ html body #letterModal #letterBody p * { font-family: 'Press Start 2P', 'Kanit',
 html body #letterModal #letterBody .lt-sub { font-size: 9px !important; line-height: 1.8 !important; }
 html body #letterModal #letterBody p { font-size: 9px !important; line-height: 2.4 !important; }
 html body #letterModal #letterBody p { transform: scaleY(1.35); margin-top: 18px !important; margin-bottom: 6px !important; }
+html.ios-web #rotOverlay .rot-in { box-sizing: border-box; width: max-content; max-width: 100%; padding: 22px 12px; }
+html.ios-web #rotOverlay .rot-small { max-width: none; font-size: clamp(8px, calc((100vw - 96px) / 24), 17px); }
+#rotOverlay .rot-ios, #rotOverlay .rot-small { min-width: 0; max-width: 100%; }
 #rotOverlay .rot-small b.rot-key { display: inline-block; font-weight: 800; font-size: 1.25em; color: #211e2d; background: #ffd95a; padding: 0 7px; -webkit-text-stroke: 0.5px #211e2d; }
 </style>
 </head>
