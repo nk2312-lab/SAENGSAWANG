@@ -945,13 +945,17 @@ html body #letterModal #letterBody p { transform: scaleY(1.35); margin-top: 18px
 html.ios-web #rotOverlay .rot-in { box-sizing: border-box; width: max-content; max-width: 100%; padding: 22px 12px; }
 html.ios-web #rotOverlay .rot-small { max-width: none; font-size: clamp(8px, calc((100vw - 96px) / 24), 17px); }
 #rotOverlay .rot-ios, #rotOverlay .rot-small { min-width: 0; max-width: 100%; }
+html.ios-web #rotOverlay .rot-in { width: 100%; max-width: 560px; align-items: stretch; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html.ios-web #rotOverlay .rot-ios, html.ios-web #rotOverlay .rot-small { width: 100%; }
+#rotOverlay .rot-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px .6em; }
+#rotOverlay .rot-row b.rot-key { max-width: 100%; box-sizing: border-box; }
 #rotOverlay .rot-small b.rot-key { display: inline-block; font-weight: 800; font-size: 1.25em; color: #211e2d; background: #ffd95a; padding: 0 7px; -webkit-text-stroke: 0.5px #211e2d; }
 </style>
 </head>
 
 <body>
 <div id="rotOverlay" role="alert"><div class="rot-in">
-<div class="rot-ios"><div>ADD TO <span style="white-space:nowrap">HOME SCREEN</span></div><div class="rot-small"><div style="white-space:nowrap">1. Tap <span class="rot-share"><i class="pxi pxi-arrow"></i></span> <b class="rot-key">Share</b></div><div style="margin-top:12px;white-space:nowrap">2. Add to <b class="rot-key">Home Screen</b></div></div></div>
+<div class="rot-ios"><div>ADD TO <span style="white-space:nowrap">HOME SCREEN</span></div><div class="rot-small"><div class="rot-row">1. Tap <span class="rot-share"><i class="pxi pxi-arrow"></i></span> <b class="rot-key">Share</b></div><div class="rot-row" style="margin-top:12px">2. Add to <b class="rot-key">Home Screen</b></div></div></div>
 <div class="rot-land">BEST IN LANDSCAPE<div class="rot-small">Rotate sideways for wider view, or keep playing in portrait.</div><button type="button" class="rot-skip" onclick="try{sessionStorage.setItem('ss_skip_rot','1')}catch(e){};document.documentElement.classList.add('rot-dismissed');">Play in portrait</button></div>
 </div></div>
 <script>(function(){var ua=navigator.userAgent||"",d=document.documentElement,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),sa=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches),skip=false;try{skip=sessionStorage.getItem("ss_skip_add")==="1";}catch(e){}if(ios&&!sa&&!skip)d.classList.add("ios-web");if(ios&&sa)d.classList.add("ios-app");try{if(sessionStorage.getItem("ss_skip_rot")==="1")d.classList.add("rot-dismissed");}catch(e){}})();</script>
