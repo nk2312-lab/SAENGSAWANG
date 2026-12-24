@@ -1712,7 +1712,7 @@ function setStage(n) {
     mt = "Boss Floor! Defeat the Pink Cat-Eared Phantom & clear rooms for clues!";
   } else if (n === 1) {
     const fc = found ? found.filter(Boolean).length : 0;
-    mt = `Fight or search rooms for clues (${fc}/4) · You need 3 to answer · 30G buys a Buff at the South Shrine`;
+    mt = `Fight or search rooms for clues (${fc}/4) · You need at least 3 to answer · 30G buys a Buff at the South Shrine`;
   } else if (n === 2) {
     mt = "All 4 clues unlocked! Open NOTES to solve the word!";
   } else if (n === 3 && queue.length) {
