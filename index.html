@@ -148,6 +148,7 @@ position: relative; width: 120px; height: 120px; border-radius: 50%;
 background: rgba(57,48,75,.75); border: 2px solid #e7c76a;
 touch-action: none; -webkit-user-select: none; user-select: none;
 }
+html.touch #stage, html.touch #stage canvas, html.touch #touchPad { touch-action: none; }
 #joy::before { content: ""; position: absolute; inset: 22%; border-radius: 50%; border: 1px dashed rgba(231,199,106,.45); }
 #joyKnob {
 position: absolute; left: 50%; top: 50%; width: 42%; height: 42%; border-radius: 50%;
@@ -2092,25 +2093,45 @@ function setupTouch() {
   let jid = null;
   const stop = () => { player.dx = 0; player.dy = 0; };
   const setKnob = (x,y) => { knob.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`; };
+  // floating joystick (RoV style): appears under the thumb and trails it
+  let ox = 0, oy = 0;   // how far the base is moved from its home spot
+  const place = (x, y) => { ox = x; oy = y; joy.style.translate = `${x}px ${y}px`; };
+  const shiftTo = (cx, cy) => {   // put the base centre at screen point (cx, cy)
+    const r = joy.getBoundingClientRect(), s = r.width / joy.offsetWidth || 1;
+    place(ox + (cx - r.left - r.width/2) / s, oy + (cy - r.top - r.height/2) / s);
+  };
   function joyMove(e) {
     const r = joy.getBoundingClientRect(), R = r.width / 2;
-    const dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
-    const len = Math.hypot(dx, dy), k = len > R*0.55 ? R*0.55/len : 1;
+    let cx = r.left + R, cy = r.top + r.height/2;
+    let dx = e.clientX - cx, dy = e.clientY - cy, len = Math.hypot(dx, dy);
+    const max = R*0.55;
+    if (len > R) {   // finger left the ring: drag the base along
+      const pull = (len - R) / len;
+      shiftTo(cx + dx*pull, cy + dy*pull);
+      dx *= R/len; dy *= R/len; len = R;
+    }
+    const k = len > max ? max/len : 1;
     setKnob(dx*k, dy*k);
     if (anyModal() || dialogue || auto || playerHidden || len < R*0.18) { stop(); return; }
     player.dx = dx/len * player.speed; player.dy = dy/len * player.speed;
   }
-  function joyEnd(e) {
-    if (e.pointerId !== jid) return;
-    jid = null; joy.classList.remove("on"); setKnob(0,0); stop();
-  }
-  joy.addEventListener("pointerdown", e => {
-    e.preventDefault(); SFX.unlock();
-    if (jid !== null) return;
-    jid = e.pointerId; joy.setPointerCapture(e.pointerId); joy.classList.add("on"); joyMove(e);
+  function joyReset() { jid = null; joy.classList.remove("on"); setKnob(0,0); place(0,0); stop(); }
+  function joyEnd(e) { if (e.pointerId === jid) joyReset(); }
+  window.addEventListener("pointerdown", e => {
+    if (jid !== null || !document.documentElement.classList.contains("touch")) return;
+    const onJoy = joy.contains(e.target);
+    if (!onJoy) {   // empty space in the lower left of the screen
+      if (scene !== "lobby" && scene !== "rooms") return;
+      if (anyModal() || dialogue || auto) return;
+      if (e.clientX > innerWidth*0.45 || e.clientY < innerHeight*0.35) return;
+      if (!(e.target === canvas || e.target.id === "touchPad" || e.target.id === "stage")) return;
+    }
+    SFX.unlock(); jid = e.pointerId; joy.classList.add("on");
+    shiftTo(e.clientX, e.clientY); joyMove(e);
   });
-  joy.addEventListener("pointermove", e => { if (e.pointerId === jid) joyMove(e); });
-  ["pointerup","pointercancel","lostpointercapture"].forEach(t => joy.addEventListener(t, joyEnd));
+  window.addEventListener("pointermove", e => { if (e.pointerId === jid) joyMove(e); });
+  ["pointerup","pointercancel"].forEach(t => window.addEventListener(t, joyEnd));
+  window.addEventListener("blur", joyReset);
   joy.addEventListener("contextmenu", e => e.preventDefault());
   $("actBtn").addEventListener("pointerdown", e => { e.preventDefault(); doAction(); });
   const sb = $("shootBtn"), db = $("dashBtn"), nb = $("novaBtn");
