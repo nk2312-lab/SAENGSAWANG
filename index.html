@@ -1705,7 +1705,7 @@ function setStage(n) {
   $("phoneCase").textContent = caseLabel();
   let mt = missions[n];
   if (pendingPoliceReport) {
-    mt = "All cases solved! Celebrating in the Lobby!";
+    mt = scene === "lobby" ? "All cases solved! Report to the police." : "All cases solved! Take the elevator and report to the police in the lobby!";
   } else if (SK.bossFloor && !SK.bossDefeated && caseSolved) {
     mt = "Word solved! Defeat the Pink Cat-Eared Phantom guarding the elevator!";
   } else if (SK.bossFloor && !SK.bossDefeated) {
@@ -4006,7 +4006,7 @@ function damageEnemy(en, dmg, kx, ky, kForce = 70) {
       const cols = ["#ffe388", "#ff8ab8", "#9fd4ad", "#8fd4e8", "#f7f0e6"];
       for (let i = 0; i < 42; i++) spawnParticles(en.x, en.y - 10, cols[i % cols.length], 1, 210);
       spawnFloat(en.x, en.y - 28, "PHANTOM DEFEATED! +300", "#ffe388");
-      hintMsg = { text: caseSolved ? "Boss defeated! Take the elevator!" : "Boss defeated! Clear rooms or solve NOTES to unlock the elevator!", until: Date.now() + 3600 };
+      hintMsg = { text: caseSolved ? (pendingPoliceReport ? "Boss defeated! Take the elevator to report to the police!" : "Boss defeated! Take the elevator!") : "Boss defeated! Clear rooms or solve NOTES to unlock the elevator!", until: Date.now() + 3600 };
     } else {
       spawnParticles(en.x, en.y - 8, "#c7b8e8", 9, 100);
     }
@@ -4680,9 +4680,9 @@ function chooseAnswer(i) {
       pendingPoliceReport = true;
       setStage(3);
       if (SK.bossFloor && !SK.bossDefeated) {
-        hintMsg = { text: "Word solved! Defeat the Final Boss to unlock the elevator finale!", until: Date.now() + 3600 };
+        hintMsg = { text: "Defeat the Final Boss, then take the elevator to report to the police!", until: Date.now() + 3600 };
       } else {
-        hintMsg = { text: "All cases solved! Step into the elevator for the Lobby finale!", until: Date.now() + 3600 };
+        hintMsg = { text: "Take the elevator to report to the police in the lobby!", until: Date.now() + 3600 };
       }
       return;
     }
