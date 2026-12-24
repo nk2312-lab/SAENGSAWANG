@@ -1714,7 +1714,7 @@ function setStage(n) {
     const fc = found ? found.filter(Boolean).length : 0;
     mt = `Fight or search rooms for clues (${fc}/4) · You need 3 to answer · 30G buys a Buff at the South Shrine`;
   } else if (n === 2) {
-    mt = "All 4 clues unlocked! Open NOTES (N) to solve the word and pick a Buff!";
+    mt = "All 4 clues unlocked! Open NOTES to solve the word!";
   } else if (n === 3 && queue.length) {
     mt = "Case closed! Head to the glowing elevator to climb up!";
   }
@@ -4478,7 +4478,7 @@ function showClueToast(i) {
   const el = $("clueToast"), r = rooms[i];
   if (!el || !r) return;
   const fc = found.filter(Boolean).length;
-  el.innerHTML = `<span class="ct-head">CLUE ${fc}/4 UNLOCKED — TAP FOR NOTES (N)</span>"${hl(r.clue)}"`;
+  el.innerHTML = `<span class="ct-head">CLUE ${fc}/4 UNLOCKED — TAP FOR NOTES</span>"${hl(r.clue)}"`;
   el.classList.add("show");
   clearTimeout(SK.clueToastTimer);
   SK.clueToastTimer = setTimeout(() => el.classList.remove("show"), 5200);
