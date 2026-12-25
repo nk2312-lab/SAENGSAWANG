@@ -6889,12 +6889,13 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
 #coachCard{position:fixed;z-index:9001;max-width:min(300px,80vw);background:#211e2d;border:2px solid #ffd873;border-radius:10px;padding:10px 14px;color:#fff4d6;font:600 15px/1.45 Kanit,sans-serif;text-align:center;pointer-events:none}
 #coachCard kbd{display:inline-block;min-width:28px;padding:0 7px;margin:0 2px;border:1px solid #e7c76a;border-bottom-width:4px;border-radius:6px;font:inherit}
 #coachSkip{display:block;margin:6px auto 0;padding:4px 12px;background:none;border:0;color:#b9aecb;font:13px Kanit,sans-serif;text-decoration:underline;pointer-events:auto;cursor:pointer}
+#coachCard{display:flex;align-items:center;gap:12px;width:max-content;max-width:96vw;white-space:nowrap;font-size:clamp(12px,2.2vw,16px);animation:coachGlow 1.2s ease-in-out infinite}#coachCard button{display:inline-block;margin:0;padding:2px 4px}@keyframes coachGlow{0%,100%{box-shadow:0 0 8px 1px rgba(255,216,115,.6)}50%{box-shadow:0 0 24px 8px #ffd873}}@media(prefers-reduced-motion:reduce){#coachCard{animation:none;box-shadow:0 0 18px 4px #ffd873}}
 #coachRing[hidden],#coachCard[hidden]{display:none}
 @keyframes coachPulse{50%{transform:scale(1.08);box-shadow:0 0 0 9999px rgba(8,6,16,.42),0 0 34px 10px #ffd873}}
 @media (prefers-reduced-motion:reduce){#coachRing{animation:none}}
 </style>
 <div id="coachRing" hidden></div>
-<div id="coachCard" hidden role="status"><div id="coachText"></div><button id="coachSkip" type="button">Skip tutorial</button></div>
+<div id="coachCard" hidden role="status"><div id="coachText"></div><button id="coachSkip" type="button">Skip</button></div>
 <script>
 /* First-play coach: one tip at a time, only when the situation calls for it */
 (function () {
@@ -6977,11 +6978,11 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
   let done = {}; try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
   const css = document.createElement("style");
-  css.textContent = "#cRing{position:fixed;z-index:9000;pointer-events:none;border:3px solid #ffd873;border-radius:12px;box-shadow:0 0 20px 5px #ffd873;animation:cP 1s ease-in-out infinite}#cCard{position:fixed;z-index:9001;left:50%;top:24%;transform:translateX(-50%);width:max-content;max-width:80vw;background:#211e2d;border:2px solid #ffd873;border-radius:10px;padding:10px 14px;color:#fff4d6;font:600 15px/1.45 Kanit,sans-serif;text-align:center;pointer-events:none}#cCard button{display:block;margin:4px auto 0;background:none;border:0;color:#b9aecb;font:13px sans-serif;text-decoration:underline;pointer-events:auto}#cRing[hidden],#cCard[hidden]{display:none}@keyframes cP{50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){#cRing{animation:none}}";
+  css.textContent = "#cRing{position:fixed;z-index:9000;pointer-events:none;border:3px solid #ffd873;border-radius:12px;box-shadow:0 0 20px 5px #ffd873;animation:cP 1s ease-in-out infinite}#cCard{position:fixed;z-index:9001;left:50%;top:24%;transform:translateX(-50%);width:max-content;max-width:80vw;background:#211e2d;border:2px solid #ffd873;border-radius:10px;padding:10px 14px;color:#fff4d6;font:600 15px/1.45 Kanit,sans-serif;text-align:center;pointer-events:none}#cCard button{display:block;margin:4px auto 0;background:none;border:0;color:#b9aecb;font:13px sans-serif;text-decoration:underline;pointer-events:auto}#cCard{display:flex;align-items:center;gap:12px;width:max-content;max-width:96vw;white-space:nowrap;font-size:clamp(12px,2.2vw,16px);animation:coachGlow 1.2s ease-in-out infinite}#cCard button{display:inline-block;margin:0;padding:2px 4px}@keyframes coachGlow{0%,100%{box-shadow:0 0 8px 1px rgba(255,216,115,.6)}50%{box-shadow:0 0 24px 8px #ffd873}}@media(prefers-reduced-motion:reduce){#cCard{animation:none;box-shadow:0 0 18px 4px #ffd873}}#cRing[hidden],#cCard[hidden]{display:none}@keyframes cP{50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){#cRing{animation:none}}";
   document.head.appendChild(css);
   const ring = document.createElement("div"), card = document.createElement("div");
   ring.id = "cRing"; card.id = "cCard"; ring.hidden = card.hidden = true;
-  card.innerHTML = "<div></div><button type='button'>Skip tutorial</button>";
+  card.innerHTML = "<div></div><button type='button'>Skip</button>";
   document.body.append(ring, card);
   const STEPS = [
     { id: "item", when: () => nearItem(), el: "pr", pc: "Click the letter or press E to open it", m: "Tap the letter to open it", did: () => !!modal },
