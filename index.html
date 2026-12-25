@@ -6928,8 +6928,8 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
     { id: "notes", btn: "nbBtn", pc: "Clue found! Click NOTES to read it", m: "Clue found! Tap NOTES to read it",
       when: () => el("nbBtn").classList.contains("show"), did: () => !el("meetingModal").classList.contains("hidden") }
   ];
-  let cur = null, start = null, shownAt = 0, firstVisit = null;
-  const hide = () => { document.querySelectorAll(".coach-lit").forEach(e => e.classList.remove("coach-lit")); el("nbBtn").classList.remove("coach-glow"); cur = null; el("coachRing").hidden = el("coachCard").hidden = true; };
+  let cur = null, start = null, shownAt = 0, firstVisit = null, endAt = 0;
+  const hide = () => { document.querySelectorAll(".coach-lit").forEach(e => e.classList.remove("coach-lit")); el("nbBtn").classList.remove("coach-glow"); cur = null; endAt = 0; el("coachRing").hidden = el("coachCard").hidden = true; };
   const finish = () => { done[cur.id] = 1; save(); hide(); };
   const used = () => { if (cur && cur.id === "use") finish(); };
   addEventListener("keydown", e => { if (e.code === "KeyF") used(); }, true);
@@ -6938,7 +6938,7 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
 
   // slow the world while a combat tip is up, so there is time to read and react
   const baseUpdate = update;
-  update = k => baseUpdate(cur && cur.slow && performance.now() - shownAt < 6000 ? k * 0.2 : k);
+  update = k => baseUpdate(cur && cur.slow && !endAt && performance.now() - shownAt < 6000 ? k * 0.2 : k);
 
   function place() {
     const touch = document.documentElement.classList.contains("touch");
@@ -6969,19 +6969,24 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
       try { firstVisit = !sessionStorage.getItem(KEY + "_seen"); sessionStorage.setItem(KEY + "_seen", "1"); } catch (e) { firstVisit = true; }
     }
     if (!firstVisit) return hide();
-    if (cur && cur.did(start)) return finish();
+    // after the player does the action, keep the tip for 3 more seconds
+    if (cur && !endAt && cur.did(start)) {
+      if (cur.id === "notes") return finish();
+      done[cur.id] = 1; save(); endAt = performance.now() + 3000;
+    }
+    if (endAt && performance.now() >= endAt) return hide();
     if (dialogue || anyModal() || ghostCutscene) return hide();
     const touch = document.documentElement.classList.contains("touch");
     const next = STEPS.find(s => !done[s.id] && s.when());
     // keep the current tip unless a more urgent one appears
     if (next && (!cur || (!cur.slow && (next.slow || next.id === "notes")))) {
-      cur = next; start = { x: player.x, y: player.y }; shownAt = performance.now();
+      cur = next; start = { x: player.x, y: player.y }; shownAt = performance.now(); endAt = 0;
       el("coachText").innerHTML = touch ? cur.m : cur.pc;
     }
     if (cur && cur.id === "notes" && !cur.when()) return hide(); // no clue on this floor any more
     el("nbBtn").classList.toggle("coach-glow", !!cur && cur.id === "notes");
     if (!cur) return;
-    if (cur.id !== "notes" && performance.now() - shownAt > 10000) return finish(); // NOTES glows until clicked
+    if (cur.id !== "notes" && !endAt && performance.now() - shownAt > 13000) return finish(); // NOTES glows until clicked
     place();
   }
   requestAnimationFrame(tick);
@@ -7007,7 +7012,7 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
     { id: "look", when: () => true, pc: "Click the screen, then move the mouse to look around", m: "Drag the screen to turn", did: s => Math.abs(yaw - s.yaw) > 0.5 },
     { id: "map", when: () => true, el: "map", pc: "Press M or click the map to enlarge it", m: "Tap the map to enlarge it", did: () => id("map").classList.contains("big") }
   ];
-  let cur = null, s = null;
+  let cur = null, s = null, endAt = 0;
   const hide = () => { document.querySelectorAll(".coach-lit").forEach(e => e.classList.remove("coach-lit")); ring.hidden = card.hidden = true; };
   const used = () => { if (s) s.used = true; };
   addEventListener("keydown", e => { if (e.code === "KeyE") used(); }, true);
@@ -7015,7 +7020,8 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
   card.querySelector("button").onclick = () => { STEPS.forEach(t => done[t.id] = 1); save(); cur = null; hide(); };
   (function tick() {
     requestAnimationFrame(tick);
-    if (cur && cur.did(s)) { done[cur.id] = 1; save(); cur = null; }
+    if (cur && !endAt && cur.did(s)) { done[cur.id] = 1; save(); if (cur.id === "item") cur = null; else endAt = performance.now() + 3000; }
+    if (endAt && performance.now() >= endAt) { cur = null; endAt = 0; }
     if (!go || modal || over || matchMedia("(orientation: portrait) and (pointer: coarse)").matches) return hide();
     if (parent.l2FirstVisit === undefined) {
       try { parent.l2FirstVisit = !sessionStorage.getItem(KEY + "_seen"); sessionStorage.setItem(KEY + "_seen", "1"); } catch (e) { parent.l2FirstVisit = true; }
@@ -7023,9 +7029,9 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
     if (!parent.l2FirstVisit) return hide();
     const next = STEPS.find(t => !done[t.id] && t.when());
     // door and letter tips interrupt the general ones, and leave when you walk away
-    if (cur && cur.el === "pr" && !cur.when()) cur = null;
+    if (cur && !endAt && cur.el === "pr" && !cur.when()) cur = null;
     if (next && (!cur || (next.el === "pr" && cur.el !== "pr"))) {
-      cur = next; s = { x: P.x, z: P.z, yaw: yaw, used: false };
+      cur = next; endAt = 0; s = { x: P.x, z: P.z, yaw: yaw, used: false };
       card.firstChild.textContent = touch ? cur.m : cur.pc;
     }
     if (!cur) return hide();
