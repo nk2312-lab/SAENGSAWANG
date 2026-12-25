@@ -6908,7 +6908,7 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
 (function () {
   const KEY = "ss_coach_v1", el = id => document.getElementById(id);
   let done = {};
-  try { if (location.hash === "#tutorial") { localStorage.removeItem(KEY); localStorage.removeItem("ss_coach_l2_v1"); } done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  try { if (location.hash === "#tutorial") { localStorage.removeItem(KEY); localStorage.removeItem("ss_coach_l2_v1"); localStorage.removeItem(KEY + "_seen"); localStorage.removeItem("ss_coach_l2_v1_seen"); } done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
   const near = r => (SK.enemies || []).filter(e => Math.hypot(e.x - player.x, e.y - player.y) < r).length;
   const K = k => "<kbd>" + k + "</kbd>";
@@ -6927,7 +6927,7 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
     { id: "notes", btn: "nbBtn", pc: "Clue found! Click NOTES to read it", m: "Clue found! Tap NOTES to read it",
       when: () => el("nbBtn").classList.contains("show"), did: () => !el("meetingModal").classList.contains("hidden") }
   ];
-  let cur = null, start = null, shownAt = 0;
+  let cur = null, start = null, shownAt = 0, firstVisit = null;
   const hide = () => { el("nbBtn").classList.remove("coach-glow"); cur = null; el("coachRing").hidden = el("coachCard").hidden = true; };
   const finish = () => { done[cur.id] = 1; save(); hide(); };
   const used = () => { if (cur && cur.id === "use") finish(); };
@@ -6962,6 +6962,10 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
   function tick() {
     requestAnimationFrame(tick);
     if (scene !== "rooms" || isPortrait()) return hide();
+    if (firstVisit === null) { // decided once per page load, when Level 1 is first played
+      try { firstVisit = !localStorage.getItem(KEY + "_seen"); localStorage.setItem(KEY + "_seen", "1"); } catch (e) { firstVisit = true; }
+    }
+    if (!firstVisit) return hide();
     if (cur && cur.did(start)) return finish();
     if (dialogue || anyModal() || ghostCutscene) return hide();
     const touch = document.documentElement.classList.contains("touch");
@@ -7010,6 +7014,10 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
     requestAnimationFrame(tick);
     if (cur && cur.did(s)) { done[cur.id] = 1; save(); cur = null; }
     if (!go || modal || over || matchMedia("(orientation: portrait) and (pointer: coarse)").matches) return hide();
+    if (parent.l2FirstVisit === undefined) {
+      try { parent.l2FirstVisit = !localStorage.getItem(KEY + "_seen"); localStorage.setItem(KEY + "_seen", "1"); } catch (e) { parent.l2FirstVisit = true; }
+    }
+    if (!parent.l2FirstVisit) return hide();
     const next = STEPS.find(t => !done[t.id] && t.when());
     // door and letter tips interrupt the general ones, and leave when you walk away
     if (cur && cur.el === "pr" && !cur.when()) cur = null;
