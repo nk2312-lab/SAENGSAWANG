@@ -6898,6 +6898,7 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
 @keyframes coachBtn{0%,100%{box-shadow:0 0 8px 2px rgba(255,216,115,.7);text-shadow:0 0 6px rgba(255,216,115,.7)}50%{box-shadow:0 0 28px 10px #ffd873,0 0 56px 16px rgba(255,181,46,.6);text-shadow:0 0 16px #ffd873,0 0 30px #ffb52e}}
 @media(prefers-reduced-motion:reduce){html body #nbBtn.coach-glow{animation:none;box-shadow:0 0 24px 8px #ffd873}}
 #coachRing[hidden],#coachCard[hidden]{display:none}
+html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infinite}@keyframes coachLit{0%,100%{filter:brightness(1.2) drop-shadow(0 0 6px #ffd873)}50%{filter:brightness(1.6) drop-shadow(0 0 16px #ffd873) drop-shadow(0 0 28px #ffb52e)}}@media(prefers-reduced-motion:reduce){html body .coach-lit{animation:none;filter:brightness(1.4) drop-shadow(0 0 16px #ffd873)}}
 @keyframes coachPulse{50%{transform:scale(1.08);box-shadow:0 0 0 9999px rgba(8,6,16,.42),0 0 34px 10px #ffd873}}
 @media (prefers-reduced-motion:reduce){#coachRing{animation:none}}
 </style>
@@ -6928,7 +6929,7 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
       when: () => el("nbBtn").classList.contains("show"), did: () => !el("meetingModal").classList.contains("hidden") }
   ];
   let cur = null, start = null, shownAt = 0, firstVisit = null;
-  const hide = () => { el("nbBtn").classList.remove("coach-glow"); cur = null; el("coachRing").hidden = el("coachCard").hidden = true; };
+  const hide = () => { document.querySelectorAll(".coach-lit").forEach(e => e.classList.remove("coach-lit")); el("nbBtn").classList.remove("coach-glow"); cur = null; el("coachRing").hidden = el("coachCard").hidden = true; };
   const finish = () => { done[cur.id] = 1; save(); hide(); };
   const used = () => { if (cur && cur.id === "use") finish(); };
   addEventListener("keydown", e => { if (e.code === "KeyF") used(); }, true);
@@ -6945,7 +6946,9 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
     const t = touch && cur.id !== "notes" && el(cur.btn);
     const r = t && t.getBoundingClientRect();
     const vis = r && r.width > 0;
-    ring.hidden = !vis; card.hidden = false;
+    ring.hidden = true; card.hidden = false;
+    document.querySelectorAll(".coach-lit").forEach(e => e.classList.remove("coach-lit"));
+    if (vis) t.classList.add("coach-lit");
     const w = card.offsetWidth, h = card.offsetHeight;
     let x = (innerWidth - w) / 2, y = innerHeight - h - (touch ? 24 : 40);
     if (vis) {
@@ -6991,7 +6994,7 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
   let done = {}; try { done = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) {}
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
   const css = document.createElement("style");
-  css.textContent = "#cRing{position:fixed;z-index:9000;pointer-events:none;border:3px solid #ffd873;border-radius:12px;box-shadow:0 0 20px 5px #ffd873;animation:cP 1s ease-in-out infinite}#cCard{position:fixed;z-index:9001;left:50%;top:24%;transform:translateX(-50%);width:max-content;max-width:80vw;background:#211e2d;border:2px solid #ffd873;border-radius:10px;padding:10px 14px;color:#fff4d6;font:600 15px/1.45 Kanit,sans-serif;text-align:center;pointer-events:none}#cCard button{display:block;margin:4px auto 0;background:none;border:0;color:#b9aecb;font:13px sans-serif;text-decoration:underline;pointer-events:auto}#cCard{display:flex;align-items:center;gap:12px;width:max-content;max-width:96vw;white-space:nowrap;font-size:clamp(12px,2.2vw,16px);animation:coachGlow 1.2s ease-in-out infinite}#cCard button{display:inline-block;margin:0;padding:2px 4px}@keyframes coachGlow{0%,100%{box-shadow:0 0 8px 1px rgba(255,216,115,.6)}50%{box-shadow:0 0 24px 8px #ffd873}}@media(prefers-reduced-motion:reduce){#cCard{animation:none;box-shadow:0 0 18px 4px #ffd873}}#cCard{background:none;border:0;box-shadow:none;animation:coachWord 1.2s ease-in-out infinite}@keyframes coachWord{0%,100%{text-shadow:0 2px 2px #000,0 0 6px rgba(255,216,115,.7)}50%{text-shadow:0 2px 2px #000,0 0 16px #ffd873,0 0 30px #ffb52e}}@media(prefers-reduced-motion:reduce){#cCard{animation:none;box-shadow:none;text-shadow:0 2px 2px #000,0 0 14px #ffd873}}#cRing[hidden],#cCard[hidden]{display:none}@keyframes cP{50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){#cRing{animation:none}}";
+  css.textContent = "#cRing{position:fixed;z-index:9000;pointer-events:none;border:3px solid #ffd873;border-radius:12px;box-shadow:0 0 20px 5px #ffd873;animation:cP 1s ease-in-out infinite}#cCard{position:fixed;z-index:9001;left:50%;top:24%;transform:translateX(-50%);width:max-content;max-width:80vw;background:#211e2d;border:2px solid #ffd873;border-radius:10px;padding:10px 14px;color:#fff4d6;font:600 15px/1.45 Kanit,sans-serif;text-align:center;pointer-events:none}#cCard button{display:block;margin:4px auto 0;background:none;border:0;color:#b9aecb;font:13px sans-serif;text-decoration:underline;pointer-events:auto}#cCard{display:flex;align-items:center;gap:12px;width:max-content;max-width:96vw;white-space:nowrap;font-size:clamp(12px,2.2vw,16px);animation:coachGlow 1.2s ease-in-out infinite}#cCard button{display:inline-block;margin:0;padding:2px 4px}@keyframes coachGlow{0%,100%{box-shadow:0 0 8px 1px rgba(255,216,115,.6)}50%{box-shadow:0 0 24px 8px #ffd873}}@media(prefers-reduced-motion:reduce){#cCard{animation:none;box-shadow:0 0 18px 4px #ffd873}}#cCard{background:none;border:0;box-shadow:none;animation:coachWord 1.2s ease-in-out infinite}@keyframes coachWord{0%,100%{text-shadow:0 2px 2px #000,0 0 6px rgba(255,216,115,.7)}50%{text-shadow:0 2px 2px #000,0 0 16px #ffd873,0 0 30px #ffb52e}}@media(prefers-reduced-motion:reduce){#cCard{animation:none;box-shadow:none;text-shadow:0 2px 2px #000,0 0 14px #ffd873}}html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infinite}@keyframes coachLit{0%,100%{filter:brightness(1.2) drop-shadow(0 0 6px #ffd873)}50%{filter:brightness(1.6) drop-shadow(0 0 16px #ffd873) drop-shadow(0 0 28px #ffb52e)}}@media(prefers-reduced-motion:reduce){html body .coach-lit{animation:none;filter:brightness(1.4) drop-shadow(0 0 16px #ffd873)}}#cRing[hidden],#cCard[hidden]{display:none}@keyframes cP{50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){#cRing{animation:none}}";
   document.head.appendChild(css);
   const ring = document.createElement("div"), card = document.createElement("div");
   ring.id = "cRing"; card.id = "cCard"; ring.hidden = card.hidden = true;
@@ -7005,7 +7008,7 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
     { id: "map", when: () => true, el: "map", pc: "Press M or click the map to enlarge it", m: "Tap the map to enlarge it", did: () => id("map").classList.contains("big") }
   ];
   let cur = null, s = null;
-  const hide = () => { ring.hidden = card.hidden = true; };
+  const hide = () => { document.querySelectorAll(".coach-lit").forEach(e => e.classList.remove("coach-lit")); ring.hidden = card.hidden = true; };
   const used = () => { if (s) s.used = true; };
   addEventListener("keydown", e => { if (e.code === "KeyE") used(); }, true);
   addEventListener("pointerup", e => { if (e.target.id === "c" || e.target.id === "pr") used(); }, true);
@@ -7028,8 +7031,8 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
     if (!cur) return hide();
     card.hidden = false;
     const t = cur.el && id(cur.el), r = t && t.getBoundingClientRect();
-    ring.hidden = !(r && r.width);
-    if (!ring.hidden) Object.assign(ring.style, { left: r.left - 7 + "px", top: r.top - 7 + "px", width: r.width + 8 + "px", height: r.height + 8 + "px" });
+    document.querySelectorAll(".coach-lit").forEach(e => e.classList.remove("coach-lit"));
+    if (r && r.width) t.classList.add("coach-lit");
   })();
 })();
 </script>
