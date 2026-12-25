@@ -1040,7 +1040,7 @@ html.ios-web #rotOverlay .rot-ios, html.ios-web #rotOverlay .rot-small { width: 
   <div class="sk-row"><div class="sk-pips" id="skHearts"></div><span class="sk-num" id="skHpNum">4/4</span></div>
   <div class="sk-row"><div class="sk-pips" id="skShields"></div><span class="sk-num" id="skShNum" style="color:#8ce4f8">3/3</span></div>
   <div class="sk-bar"><i id="skComboFill"></i></div>
-  <div class="sk-meta"><span id="skComboTxt" class="sk-combo">COMBO 0</span><span id="skGoldTxt" style="color:#ffd873">0G</span></div>
+  <div class="sk-meta"><span id="skComboTxt" class="sk-combo">COMBO 0</span><span id="skGoldTxt" style="color:#ffd873">0</span></div>
 </div>
 <div id="clueToast" onclick="openNotebook()"></div>
 <div id="retryBanner" class="hidden"></div>
@@ -1704,7 +1704,7 @@ function setStage(n) {
     mt = "Boss Floor! Defeat the Pink Cat-Eared Phantom & clear rooms for clues!";
   } else if (n === 1) {
     const fc = found ? found.filter(Boolean).length : 0;
-    mt = `Fight or search rooms for clues (${fc}/4) · You need at least 3 to answer · 30G buys a Buff at the South Shrine`;
+    mt = `Search rooms for clue letters (${fc}/4)`;
   } else if (n === 2) {
     mt = "All 4 clues unlocked! Open NOTES to solve the word!";
   } else if (n === 3 && queue.length) {
@@ -1764,7 +1764,7 @@ function saveRun() {
   if (!done) words.unshift(cur.word);
   run1 = words.length ? {
     mode: l1Mode, words, caseNo: caseNo + (done ? 1 : 0), total: runTotal, score, gp: ghostPlan,
-    res: runRes, buffs: { ...SK.buffs }, streak: SK.streak, killerFloor: SK.killerFloor,
+    res: runRes, coins: SK.coins, buffs: { ...SK.buffs }, streak: SK.streak, killerFloor: SK.killerFloor,
     step: SK.step, low: SK.low, rm: runMistakes, nm: SK.nightmare,
     deaths: done ? 0 : floorDeaths, died: !done && floorDied, paid: !done && floorPaid, wrong: !done && caseWrong
   } : null;
@@ -1778,6 +1778,27 @@ function coinSvg(face, edge, shine, name) {
     + r(4,1,4,10,face) + r(2,2,8,8,face) + r(1,4,10,4,face)
     + r(5,3,2,6,edge) + r(3,5,6,2,edge) + r(3,2,2,1,shine) + r(2,3,1,2,shine) + `</svg>`;
 }
+// small pixel gold coin, used in place of the letter G
+const goldIcon = () => coinSvg("#ffd34d", "#a86a12", "#fff6c2", "gold").replace('width="34" height="34"', 'width="14" height="14"');
+// canvas text where every "30G" style amount is drawn as number + pixel coin (centred on x)
+function fillGoldText(txt, x, y) {
+  const parts = txt.split(/(?<=\d)G\b/), S = 9, gap = 2;
+  const widths = parts.map(t => ctx.measureText(t).width);
+  let px = x - (widths.reduce((a, b) => a + b, 0) + (parts.length - 1) * (S + gap)) / 2;
+  const col = ctx.fillStyle;
+  ctx.save(); ctx.textAlign = "left";
+  parts.forEach((t, i) => {
+    ctx.fillStyle = col; ctx.fillText(t, px, y); px += widths[i];
+    if (i === parts.length - 1) return;
+    const cx = Math.round(px + gap), cy = Math.round(y - S + 1);
+    ctx.fillStyle = "#a86a12"; ctx.fillRect(cx + 2, cy, 5, 9); ctx.fillRect(cx, cy + 2, 9, 5); ctx.fillRect(cx + 1, cy + 1, 7, 7);
+    ctx.fillStyle = "#ffd34d"; ctx.fillRect(cx + 2, cy + 2, 5, 5);
+    ctx.fillStyle = "#fff6c2"; ctx.fillRect(cx + 3, cy + 2, 2, 2);
+    px += S + gap;
+  });
+  ctx.restore();
+}
+function saveGold() { if (run1) { run1.coins = SK.coins; writeSave(); } }
 function floorCleared() { if (!floorDied && !SK.nightmare) SK.step = Math.min(5, SK.step + 1); }
 /* Door locking is now dynamic during room ghost waves (no brass-key backtracking) */
 function setupRoomSpots() {
@@ -1850,7 +1871,7 @@ function updateHud() {
     const cf = $("skComboFill"), ct = $("skComboTxt"), gt = $("skGoldTxt");
     if (cf) cf.style.width = SK.combo > 0 ? Math.min(100, (SK.comboT / 5.5) * 100).toFixed(0) + "%" : "0%";
     if (ct) { ct.textContent = SK.fever ? `FEVER x${SK.combo}!` : (SK.combo > 0 ? `COMBO x${SK.combo}` : "COMBO 0"); ct.classList.toggle("fever", SK.fever); }
-    if (gt) gt.textContent = `${SK.coins}G`;
+    if (gt && gt.dataset.v !== String(SK.coins)) { gt.dataset.v = SK.coins; gt.innerHTML = `${goldIcon()} ${SK.coins}`; }
     const dp = $("skDashPill"), np = $("skNovaPill");
     if (dp) { dp.classList.toggle("cd", SK.dashCd > 0); dp.textContent = SK.dashCd > 0 ? `DASH ${SK.dashCd.toFixed(1)}s` : (document.documentElement.classList.contains("touch") ? "DASH" : "SHIFT DASH"); }
     if (np) { np.classList.toggle("cd", SK.novaCd > 0); np.textContent = SK.novaCd > 0 ? `NOVA ${Math.ceil(SK.novaCd)}s` : (document.documentElement.classList.contains("touch") ? "NOVA" : "Q NOVA"); }
@@ -1926,6 +1947,11 @@ function beginLobby() {
     {who:"staff", text:"Hmm... I cannot tell you the answer myself."},
     {who:"staff", text:"The tower has ten floors. Every floor holds one case."},
     {who:"staff", text:"Go and inspect Rooms 1, 2, 3 and 4. Each room holds one letter, and ghosts guard it!"},
+    {who:"staff", text:"You need at least 3 of the 4 letters to answer."},
+    {who:"staff", text:"Beat a ghost or break a crate, then grab the coin. Each coin is worth 10 gold."},
+    {who:"staff", text:"With 30 gold and no ghosts around, step on the South Shrine. It costs 30 gold."},
+    {who:"staff", text:"Then pick 1 of 3 magic charms. You also heal 1 heart."},
+    {who:"staff", text:"You only lose gold when you buy magic at the shrine."},
     {who:"detective", side:"left", text:"Understood! I will search every room carefully."}
   ], () => setStage(1)));
 }
@@ -2176,6 +2202,7 @@ function loadSave() {
         caseNo: Math.max(1, r.caseNo | 0),
         total: Math.max(r.words.length, r.total | 0),
         score: r.score | 0,
+        coins: Math.max(0, r.coins | 0),
         gp: (r.gp && typeof r.gp === "object") ? r.gp : null,
         buffs: bf,
         res: r.res,
@@ -2557,12 +2584,13 @@ function startLevel1(mode, resume) {
     queue = run1.words.map(w => CASES.findIndex(c => c.word === w)); runTotal = run1.total; caseNo = run1.caseNo - 1; score = run1.score;
     ghostPlan = run1.gp || makeGhostPlan();
     SK.buffs = Object.assign({}, run1.buffs || {});
+    SK.coins = run1.coins | 0;
     runRes = {all: Object.assign({}, run1.res && run1.res.all), gap: Object.assign({}, run1.res && run1.res.gap)};
     SK.step = run1.step || 3; SK.low = !!run1.low; resumeRun = run1;
     SK.streak = run1.streak | 0;
     SK.killerFloor = run1.killerFloor | 0;
   } else {
-    resumeRun = null; resetCombatStats(true);
+    resumeRun = null; resetCombatStats(true); SK.coins = 0; updateHud();
   }
   SK.nightmare = resumeRun ? !!resumeRun.nm : !!SK.wantNight;
   SK.wantNight = false;
@@ -2580,7 +2608,7 @@ function askMode(lv) {
   SFX.click();
   const n = lv === 1 ? CASES.filter(c => missed1.includes(c.word)).length : missed2.length;
   const due = rvDue(lv).length, played = lv === 1 ? learned.length > 0 : cleared2;
-  if (!n && !rvActive(lv) && !played && !(lv === 1 && cleared1) && !(lv === 2 && run2)) { if (lv === 1) startLevel1("all"); else startLevel2("all"); return; }       // brand-new level: no need to ask
+  if (!n && !rvActive(lv) && !played && !(lv === 1 && cleared1) && !(lv === 2 && run2) && !(lv === 1 && run1)) { if (lv === 1) startLevel1("all"); else startLevel2("all"); return; }       // brand-new level: no need to ask
   $("modeTitle").textContent = "LEVEL " + lv;
   const wd = k => k + (k === 1 ? " word" : " words");
   const rem2 = run2 ? run2.target.length - run2.solved.length : 0;
@@ -3797,7 +3825,7 @@ function clearRoomWave(ri) {
     spawnFloat(player.x, player.y - 28, "CLEAR! +SHIELD", "#9fd4ad");
   } else {
     SK.drops.push({ kind: SK.hp < SK.maxHp ? "heart" : "orb", room: ri, x: lx, y: ly, bob: 0 });
-    SK.coins += 10; score += 50;
+    SK.coins += 10; score += 50; saveGold();
     updateHud();
     spawnFloat(lx, ly - 12, "BONUS +50 & +10G!", "#ffe388");
   }
@@ -4251,10 +4279,10 @@ function updateCombat(dt) {
   if (SK.shrineCd > 0) SK.shrineCd = Math.max(0, SK.shrineCd - dt);
   const shX = ROOM_GEO.cx, shY = ROOM_GEO.botY - 56;
   if (SK.shrineCd <= 0 && SK.coins >= 30 && buffCount() < MAX_BUFFS && SK.enemies.length === 0 && Math.hypot(player.x - shX, player.y - shY) < 30) {
-    SK.coins -= 30;
+    SK.coins -= 30; saveGold();
     SK.shrineCd = 2.5;
     updateHud();
-    openBuffChoice("LANTERN SHRINE · 30G", () => {
+    openBuffChoice(`LANTERN SHRINE · 30 ${goldIcon()}`, () => {
       if (SK.hp < SK.maxHp) SK.hp = Math.min(SK.maxHp, SK.hp + 1);
       updateHud();
     });
@@ -4282,7 +4310,7 @@ function updateCombat(dt) {
         setStage(stage);
         if (r) openLetter(dr.room);
       } else if (dr.kind === "coin") {
-        SK.coins += 10; score += 15;
+        SK.coins += 10; score += 15; saveGold();
         SFX.key();
         spawnFloat(dr.x, dr.y - 10, "+10G", "#ffd873");
         updateHud();
@@ -5783,7 +5811,7 @@ function drawRoomsScene() {
     ctx.fillStyle = canBuy ? "#ffe36e" : "#7b8ba8"; ctx.fillRect(shX - 4, shY - 9, 8, 7);
     ctx.font = '7px "Press Start 2P"'; ctx.textAlign = "center";
     ctx.fillStyle = canBuy ? "#ffe9a0" : "#9aa0b4";
-    ctx.fillText(canBuy ? "BUFF 30G" : "30G", shX, shY - 17);
+    fillGoldText(canBuy ? "BUFF 30G" : "30G", shX, shY - 17);
     ctx.restore();
   }
   // Fever golden aura ring around player
@@ -5948,8 +5976,8 @@ function drawRoomsScene() {
     ctx.save();
     ctx.globalAlpha = Math.min(1, fl.life * 2);
     ctx.font = '8px "Press Start 2P"'; ctx.textAlign = "center";
-    ctx.fillStyle = "#1a1424"; ctx.fillText(fl.txt, fl.x + 1, fl.y + 1);
-    ctx.fillStyle = fl.col; ctx.fillText(fl.txt, fl.x, fl.y);
+    ctx.fillStyle = "#1a1424"; fillGoldText(fl.txt, fl.x + 1, fl.y + 1);
+    ctx.fillStyle = fl.col; fillGoldText(fl.txt, fl.x, fl.y);
     ctx.restore();
   });
 
