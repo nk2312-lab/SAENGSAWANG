@@ -921,6 +921,11 @@ html body #endLine { font-size: 11px !important; line-height: 2 !important; colo
 #letterModal #letterBody p { font-size: 19px !important; line-height: 1.6 !important; margin: 14px 0 0; color: #f5eadb; }
 /* bold headings in the notebook (the pixel font has one weight, so thicken the strokes) */
 #meetingModal .nb-head span, #meetingModal .nb-title, #meetingModal .nb-q, #meetingModal .nb-q span { -webkit-text-stroke: 0.35px currentColor !important; }
+/* answers: text starts beside the letter, long ones wrap underneath the text */
+#meetingModal .nb-card .choice:not(.hidden) { display: flex !important; align-items: baseline; gap: 8px; }
+#meetingModal .nb-card .choice br { display: none !important; }
+#meetingModal .nb-card .choice .pixel { flex: none; margin: 0 !important; }
+#meetingModal .nb-card .choice span[id^="opt"] { display: block !important; flex: 1; min-width: 0; }
 /* any page, upright phone or tablet: plain black "rotate" screen */
 @media (orientation: portrait) {
   html.touch:not(.ios-web) #rotOverlay,
