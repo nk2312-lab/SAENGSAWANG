@@ -7053,9 +7053,11 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
 })();
 </script>
 <style>
-#hunterWarn{position:fixed;left:0;right:0;top:45%;transform:translateY(-50%);z-index:8000;pointer-events:none;white-space:nowrap;text-align:center;padding:clamp(28px,9vh,100px) 0;color:#fff;font:clamp(16px,3vw,38px) 'Press Start 2P',monospace;text-shadow:0 3px 3px #000,0 0 10px #000;
+#hunterWarn{position:fixed;inset:0;z-index:8000;pointer-events:none;display:flex;align-items:center;justify-content:center;white-space:nowrap;background:rgba(0,0,0,.82);color:#fff;font:clamp(16px,3vw,38px) 'Press Start 2P',monospace;text-shadow:0 3px 3px #000,0 0 10px #000;animation:hunterFade 2.5s ease-in-out both}
+#hunterWarn::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:clamp(90px,26vh,260px);z-index:-1;
 background:linear-gradient(to bottom,transparent,rgba(235,45,60,.7) 19%,transparent 38%,transparent 62%,rgba(235,45,60,.7) 81%,transparent);
 -webkit-mask-image:linear-gradient(to right,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(to right,transparent,#000 28%,#000 72%,transparent)}
+@keyframes hunterFade{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
 #hunterWarn[hidden]{display:none}
 </style>
 <div id="hunterWarn" hidden role="alert"></div>
