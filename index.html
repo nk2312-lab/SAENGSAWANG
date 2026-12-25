@@ -812,6 +812,7 @@ html.touch #actBtn.ctx-small {
   font-size: 8px !important; opacity: 0.88 !important; background: #4a6b52 !important; border-color: #9fd4ad !important;
 }
 body.on-title #touchPad, body.on-level2 #touchPad { display: none !important; }
+body.on-intro #touchPad, body.on-intro #touchPad * { visibility: hidden !important; }
 body.on-lobby #shootBtn, body.on-lobby #dashBtn, body.on-lobby #novaBtn { display: none !important; }
 html.touch body.on-lobby #actBtn.ctx-small { right: 18px !important; bottom: 18px !important; width: 72px !important; height: 72px !important; border-radius: 50% !important; }
 /* ===== Bold, unmistakable Soul Knight HP / Shield / Combo HUD ===== */
@@ -5959,6 +5960,7 @@ function draw() {
   ctx.clearRect(0,0,canvas.width,canvas.height);
   if (scene === "level2") return;
   if (scene === "title") { drawTitle(); return; }
+  document.body.classList.toggle("on-intro", scene === "intro"); // hide touch controls under the captions
   if (scene === "intro") { drawIntro(); return; }
   if (scene === "rooms") {
     const ci = caseBarInset();
