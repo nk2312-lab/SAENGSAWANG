@@ -1686,7 +1686,7 @@ function openMission(on) {
 }
 const caseLabel = () => {
   const b = SK.bossFloor && !SK.bossDefeated ? " · BOSS" : "";
-  const k = SK.killerFloor > 0 && SK.killerFloor === caseNo ? " · HUNTER!" : (SK.killerFloor > 0 ? ` · HUNTER AT ${SK.killerFloor}` : "");
+   const k = ""; // hunter warning now appears mid-screen
   return `${caseNo}/${runTotal} ${cur ? cur.word.toUpperCase() + "(" + cur.pos + ")" : ""}${b}${k}`;
 };
 function setStage(n) {
@@ -4079,7 +4079,7 @@ function updateCombat(dt) {
       SK.killerFloor++;
       SFX.killerThud();
       if (SK.killerFloor === caseNo) spawnShadowHunter();
-      else hintMsg = { text: `Distant thud... Hunter reached Floor ${SK.killerFloor}!`, until: Date.now() + 2600 };
+      // the mid-screen warning announces the new floor
       setStage(stage);
     }
   }
@@ -6111,7 +6111,7 @@ function drawMiniMap() {
     ctx.beginPath(); ctx.arc(x0 + SK.killer.x * m, y0 + SK.killer.y * m, 3.2, 0, 6.283); ctx.fill();
   } else if (SK.killerFloor > 0) {
     ctx.fillStyle = "#e05060";
-    ctx.font = '7px "Press Start 2P"'; ctx.fillText("H:F" + SK.killerFloor, x0, y0 + mh + 13);
+    ctx.font = '7px "Press Start 2P"'; /* floor label removed */
   }
   const vx = Math.max(0, CAM.x), vy = Math.max(0, CAM.y), vw = Math.min(W, CAM.x + CAM.vw) - vx, vh = Math.min(H, CAM.y + CAM.vh) - vy;
   if (vw > 0 && vh > 0) {
@@ -7017,6 +7017,29 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
     const t = cur.el && id(cur.el), r = t && t.getBoundingClientRect();
     ring.hidden = !(r && r.width);
     if (!ring.hidden) Object.assign(ring.style, { left: r.left - 7 + "px", top: r.top - 7 + "px", width: r.width + 8 + "px", height: r.height + 8 + "px" });
+  })();
+})();
+</script>
+<style>
+#hunterWarn{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:8000;pointer-events:none;white-space:nowrap;color:#ff6b7a;font:clamp(16px,3.4vw,40px) 'Press Start 2P',monospace;text-shadow:0 3px 3px #000,0 0 18px #e0203c,0 0 36px #e0203c}
+#hunterWarn[hidden]{display:none}
+</style>
+<div id="hunterWarn" hidden role="alert"></div>
+<script>
+/* show the hunter warning in the middle of the screen for 2.5s each time it moves or the floor changes */
+(function () {
+  const box = document.getElementById("hunterWarn");
+  let last = "", until = 0;
+  (function tick() {
+    requestAnimationFrame(tick);
+    const free = scene === "rooms" && !dialogue && !anyModal() && !ghostCutscene;
+    const f = SK.killerFloor, key = f + "/" + caseNo;
+    if (free && f > 0 && key !== last) {
+      last = key; until = performance.now() + 2500;
+      box.textContent = f === caseNo ? "HUNTER!" : "HUNTER AT " + f;
+    }
+    if (f <= 0) last = "";
+    box.hidden = !(free && f > 0 && performance.now() < until);
   })();
 })();
 </script>
