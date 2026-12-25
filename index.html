@@ -1950,7 +1950,7 @@ function enterFloor() {
     SFX.spawnSting();
     hintMsg = { text: SK.bossKind === "final" ? "FINAL BOSS: Pink Cat-Eared Phantom guards the elevator!" : "MID-BOSS: Defeat the Phantom in the center hall!", until: Date.now() + 3800 };
   } else {
-    hintMsg = { text: "Ghosts guard every letter. Get past them! Find 3 clues to answer.", until: Date.now() + 4200 };
+    // no intro hint: the mission bar already explains the clues
   }
 }
 // A haunted floor IS the floor of one of the words (no extra floor): the 4 real letters are found while the phantom prowls
