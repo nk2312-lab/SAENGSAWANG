@@ -1677,7 +1677,7 @@ function resetCombatStats(fullNewRun) {
   SK.maxShield = effMaxShield(); SK.shield = SK.maxShield;
   SK.regenDelay = 0; SK.regenTick = 0; SK.iFrame = 0.8;
   SK.fireCd = 0; SK.dashCd = 0; SK.dashT = 0; SK.novaCd = 0; SK.novaFlash = 0; SK.novaRing = null;
-  SK.afterimages = []; SK.bullets = []; SK.eBullets = []; SK.enemies = []; SK.particles = []; SK.drops = []; SK.floats = [];
+  SK.afterimages = []; SK.bullets = []; SK.eBullets = []; SK.enemies = []; SK.particles = []; SK.drops = []; SK.floats = []; SK.lastClue = null;
   SK.crates = []; SK.hitStop = 0; SK.combo = 0; SK.comboT = 0; SK.fever = false; SK.muzzleT = 0;
   SK.roomState = ["open", "open", "open", "open"];
   SK.notesLock = false; SK.ambush = false; SK.lifeKills = 0;
@@ -4319,6 +4319,7 @@ function updateCombat(dt) {
     if (distD < (dr.placed ? 40 : 28)) {
       if (dr.kind === "starter" || dr.kind === "clue") {
         SFX.cluePickup();
+        SK.lastClue = { x: dr.x, y: dr.y };
         const r = rooms[dr.room];
         if (!found[dr.room]) { found[dr.room] = true; score += 25; }
         updateHud();
@@ -7026,6 +7027,13 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
           .filter(b => b.width > 0).map(b => b.left);
         x = Math.min(...lefts) - w - 16;
       }
+    }
+    if (cur.id === "notes" && SK.lastClue) {
+      const cr = canvas.getBoundingClientRect(), z = CAM.z * cr.width / canvas.width;
+      const px = cr.left + (SK.lastClue.x - CAM.x) * z, py = cr.top + (SK.lastClue.y - CAM.y) * CAM.z * cr.height / canvas.height;
+      const gap = 24 * z;
+      x = px + gap + w <= innerWidth - 8 ? px + gap : px - gap - w; // flip to the left near the screen edge
+      y = py - h / 2;
     }
     card.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px";
     card.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + "px";
