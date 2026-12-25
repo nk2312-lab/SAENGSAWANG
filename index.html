@@ -6962,6 +6962,12 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
         borderRadius: Math.abs(r.width - r.height) < 8 ? "50%" : "12px" });
       x = r.left + r.width / 2 - w / 2;
       y = r.top - h - 20 > 8 ? r.top - h - 20 : r.bottom + 20;
+      // tips for the fire cluster sit to the LEFT of all three buttons so none are covered
+      if (["shootBtn", "dashBtn", "novaBtn"].includes(cur.btn)) {
+        const lefts = ["shootBtn", "dashBtn", "novaBtn"].map(i => el(i).getBoundingClientRect())
+          .filter(b => b.width > 0).map(b => b.left);
+        x = Math.min(...lefts) - w - 16;
+      }
     }
     card.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px";
     card.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + "px";
