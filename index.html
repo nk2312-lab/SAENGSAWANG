@@ -994,15 +994,6 @@ html.ios-web #rotOverlay .rot-ios, html.ios-web #rotOverlay .rot-small { width: 
 <canvas id="gameCanvas" width="1000" height="680"></canvas>
 </section>
 
-<div id="ctrlBar" class="bg-[#211e2d] border-2 border-[#50465c] rounded-lg p-2 text-center text-[11px] text-[#d6cde0]">
-<span class="pixel text-[8px] text-[#e7c76a]">CONTROLS</span>
-<span class="ml-2">WASD / Arrows Move</span> •
-<span>Space / Hold Click Shoot</span> •
-<span>Shift Dash</span> •
-<span>Q/E Nova</span> •
-<span>N/Tab Notebook</span> •
-<span>F Use</span>
-</div>
 
 
 
@@ -1048,7 +1039,6 @@ html.ios-web #rotOverlay .rot-ios, html.ios-web #rotOverlay .rot-small { width: 
   <div class="sk-row"><div class="sk-pips" id="skShields"></div><span class="sk-num" id="skShNum" style="color:#8ce4f8">3/3</span></div>
   <div class="sk-bar"><i id="skComboFill"></i></div>
   <div class="sk-meta"><span id="skComboTxt" class="sk-combo">COMBO 0</span><span id="skGoldTxt" style="color:#ffd873">0G</span></div>
-  <div class="sk-cd-row"><span id="skDashPill" class="sk-pill">SHIFT DASH</span><span id="skNovaPill" class="sk-pill">Q NOVA</span></div>
 </div>
 <div id="clueToast" onclick="openNotebook()"></div>
 <div id="retryBanner" class="hidden"></div>
@@ -2623,6 +2613,8 @@ function stage2Html() {
   if (css) html = html.replace("</head>", () => "<style>" + css + "</style></head>");
   const play = JSON.stringify({gap: REVIEW_SENTENCES[2], mode: l2Mode, missed: s2Missed, resume: s2Resume ? {solved: s2Resume.solved, tries: s2Resume.tries, score: s2Resume.score, lives: s2Resume.lives, bodies: s2Resume.bodies} : null}).replace(/</g, "\u003c");
   html = html.replace("</head>", () => "<script>window.L2PLAY=" + play + "<\/script></head>");
+  const coach = document.getElementById("l2coach").textContent, at = html.lastIndexOf("</body>");
+  html = html.slice(0, at) + "<script>" + coach + "<\/script>" + html.slice(at);
   return html;
 }
 let s2Frame = null, s2Armed = 0, l2Mode = "all", s2Resume = null, s2Missed = [];
@@ -3151,7 +3143,7 @@ function keyDown(e) {
   if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
     e.preventDefault(); if (!e.repeat && scene === "rooms") triggerDash(); return;
   }
-  if (e.code === "KeyQ" || e.code === "KeyE") {
+  if (e.code === "KeyQ") {
     e.preventDefault(); if (!e.repeat && scene === "rooms") triggerNova(); return;
   }
   if (e.code === "KeyN" || e.code === "Tab") {
@@ -6892,5 +6884,136 @@ const de=damageEnemy;damageEnemy=(en,...a)=>{const had=SK.enemies.includes(en);d
  if(had&&en.kind==="boss"&&!SK.enemies.includes(en))play("PHANTOM BANISHED","The tower grows a little brighter.",true)};
 setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("THE GHOST IS FREE",`"${cur.word}" lit the way.`,ghostRound>=3)}}else done=""},200);
 })();
-</script></body>
+</script><style>
+#coachRing{position:fixed;z-index:9000;pointer-events:none;border:3px solid #ffd873;border-radius:50%;box-shadow:0 0 0 9999px rgba(8,6,16,.42),0 0 18px #ffd873;animation:coachPulse 1s ease-in-out infinite}
+#coachCard{position:fixed;z-index:9001;max-width:min(300px,80vw);background:#211e2d;border:2px solid #ffd873;border-radius:10px;padding:10px 14px;color:#fff4d6;font:600 15px/1.45 Kanit,sans-serif;text-align:center;pointer-events:none}
+#coachCard kbd{display:inline-block;min-width:28px;padding:0 7px;margin:0 2px;border:1px solid #e7c76a;border-bottom-width:4px;border-radius:6px;font:inherit}
+#coachSkip{display:block;margin:6px auto 0;padding:4px 12px;background:none;border:0;color:#b9aecb;font:13px Kanit,sans-serif;text-decoration:underline;pointer-events:auto;cursor:pointer}
+#coachRing[hidden],#coachCard[hidden]{display:none}
+@keyframes coachPulse{50%{transform:scale(1.08);box-shadow:0 0 0 9999px rgba(8,6,16,.42),0 0 34px 10px #ffd873}}
+@media (prefers-reduced-motion:reduce){#coachRing{animation:none}}
+</style>
+<div id="coachRing" hidden></div>
+<div id="coachCard" hidden role="status"><div id="coachText"></div><button id="coachSkip" type="button">Skip tutorial</button></div>
+<script>
+/* First-play coach: one tip at a time, only when the situation calls for it */
+(function () {
+  const KEY = "ss_coach_v1", el = id => document.getElementById(id);
+  let done = {};
+  try { if (location.hash === "#tutorial") { localStorage.removeItem(KEY); localStorage.removeItem("ss_coach_l2_v1"); } done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
+  const near = r => (SK.enemies || []).filter(e => Math.hypot(e.x - player.x, e.y - player.y) < r).length;
+  const K = k => "<kbd>" + k + "</kbd>";
+  // order = priority
+  const STEPS = [
+    { id: "dash", slow: true, btn: "dashBtn", pc: "Ghost is close! Press " + K("Shift") + " to dash", m: "Ghost is close! Tap DASH to escape",
+      when: () => SK.dashCd <= 0 && near(95) > 0, did: () => SK.dashCd > 0 },
+    { id: "nova", slow: true, btn: "novaBtn", pc: "Surrounded! Press " + K("Q") + " for Nova", m: "Surrounded! Tap NOVA to blast them",
+      when: () => SK.novaCd <= 0 && (near(140) > 1 || (done.dash && near(110) > 0)), did: () => SK.novaCd > 0 },
+    { id: "shoot", slow: true, btn: "shootBtn", pc: "Hold " + K("Space") + " or click to shoot", m: "Hold FIRE to shoot",
+      when: () => near(280) > 0, did: () => SK.fireCd > 0 },
+    { id: "move", btn: "joy", pc: "Move with " + K("W") + K("A") + K("S") + K("D") + " or the arrow keys", m: "Drag the joystick to move",
+      when: () => true, did: s => Math.hypot(player.x - s.x, player.y - s.y) > 60 },
+    { id: "use", btn: "actBtn", pc: "Press " + K("F") + " to use this", m: "Tap the glowing button to use this",
+      when: () => !!active, did: () => false },
+    { id: "notes", btn: "nbBtn", pc: "Clue found! Click NOTES to read it", m: "Clue found! Tap NOTES to read it",
+      when: () => !!(found && found.some(Boolean)), did: () => anyModal() }
+  ];
+  let cur = null, start = null, shownAt = 0;
+  const hide = () => { cur = null; el("coachRing").hidden = el("coachCard").hidden = true; };
+  const finish = () => { done[cur.id] = 1; save(); hide(); };
+  const used = () => { if (cur && cur.id === "use") finish(); };
+  addEventListener("keydown", e => { if (e.code === "KeyF") used(); }, true);
+  addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("#actBtn")) used(); }, true);
+  el("coachSkip").onclick = () => { STEPS.forEach(s => done[s.id] = 1); save(); hide(); };
+
+  // slow the world while a combat tip is up, so there is time to read and react
+  const baseUpdate = update;
+  update = k => baseUpdate(cur && cur.slow && performance.now() - shownAt < 6000 ? k * 0.2 : k);
+
+  function place() {
+    const touch = document.documentElement.classList.contains("touch");
+    const ring = el("coachRing"), card = el("coachCard");
+    const t = (touch || cur.id === "notes") && el(cur.btn);
+    const r = t && t.getBoundingClientRect();
+    const vis = r && r.width > 0;
+    ring.hidden = !vis; card.hidden = false;
+    const w = card.offsetWidth, h = card.offsetHeight;
+    let x = (innerWidth - w) / 2, y = innerHeight - h - (touch ? 24 : 40);
+    if (vis) {
+      // frame follows the button's shape: round stays round, NOTES gets a rounded box
+      const rw = r.width + 12, rh = r.height + 12;
+      Object.assign(ring.style, { width: rw + "px", height: rh + "px", left: r.left - 9 + "px", top: r.top - 9 + "px",
+        borderRadius: Math.abs(r.width - r.height) < 8 ? "50%" : "12px" });
+      x = r.left + r.width / 2 - w / 2;
+      y = r.top - h - 20 > 8 ? r.top - h - 20 : r.bottom + 20;
+    }
+    card.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px";
+    card.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + "px";
+  }
+  function tick() {
+    requestAnimationFrame(tick);
+    if (scene !== "rooms" || isPortrait()) return hide();
+    if (cur && cur.did(start)) return finish();
+    if (dialogue || anyModal() || ghostCutscene) return hide();
+    const touch = document.documentElement.classList.contains("touch");
+    const next = STEPS.find(s => !done[s.id] && s.when());
+    // keep the current tip unless a more urgent one appears
+    if (next && (!cur || (next.slow && !cur.slow))) {
+      cur = next; start = { x: player.x, y: player.y }; shownAt = performance.now();
+      el("coachText").innerHTML = touch ? cur.m : cur.pc;
+    }
+    if (!cur) return;
+    if (cur.id !== "notes" && performance.now() - shownAt > 10000) return finish(); // NOTES glows until clicked
+    place();
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+<script type="text/plain" id="l2coach">
+/* First-play coach for Level 2: one tip at a time, shown once per device */
+(function () {
+  const KEY = "ss_coach_l2_v1", id = x => document.getElementById(x);
+  let done = {}; try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
+  const css = document.createElement("style");
+  css.textContent = "#cRing{position:fixed;z-index:9000;pointer-events:none;border:3px solid #ffd873;border-radius:12px;box-shadow:0 0 20px 5px #ffd873;animation:cP 1s ease-in-out infinite}#cCard{position:fixed;z-index:9001;left:50%;top:24%;transform:translateX(-50%);width:max-content;max-width:80vw;background:#211e2d;border:2px solid #ffd873;border-radius:10px;padding:10px 14px;color:#fff4d6;font:600 15px/1.45 Kanit,sans-serif;text-align:center;pointer-events:none}#cCard button{display:block;margin:4px auto 0;background:none;border:0;color:#b9aecb;font:13px sans-serif;text-decoration:underline;pointer-events:auto}#cRing[hidden],#cCard[hidden]{display:none}@keyframes cP{50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){#cRing{animation:none}}";
+  document.head.appendChild(css);
+  const ring = document.createElement("div"), card = document.createElement("div");
+  ring.id = "cRing"; card.id = "cCard"; ring.hidden = card.hidden = true;
+  card.innerHTML = "<div></div><button type='button'>Skip tutorial</button>";
+  document.body.append(ring, card);
+  const STEPS = [
+    { id: "item", when: () => nearItem(), el: "pr", pc: "Click the letter or press E to open it", m: "Tap the letter to open it", did: () => !!modal },
+    { id: "door", when: () => nearDoor(), el: "pr", pc: "Click the door or press E to open it", m: "Tap the door to open it", did: s => s.used },
+    { id: "walk", when: () => true, pc: "Use W A S D to walk", m: "Press and hold the screen to walk", did: s => Math.hypot(P.x - s.x, P.z - s.z) > 1.5 },
+    { id: "look", when: () => true, pc: "Click the screen, then move the mouse to look around", m: "Drag the screen to turn", did: s => Math.abs(yaw - s.yaw) > 0.5 },
+    { id: "map", when: () => true, el: "map", pc: "Press M or click the map to enlarge it", m: "Tap the map to enlarge it", did: () => id("map").classList.contains("big") }
+  ];
+  let cur = null, s = null;
+  const hide = () => { ring.hidden = card.hidden = true; };
+  const used = () => { if (s) s.used = true; };
+  addEventListener("keydown", e => { if (e.code === "KeyE") used(); }, true);
+  addEventListener("pointerup", e => { if (e.target.id === "c" || e.target.id === "pr") used(); }, true);
+  card.querySelector("button").onclick = () => { STEPS.forEach(t => done[t.id] = 1); save(); cur = null; hide(); };
+  (function tick() {
+    requestAnimationFrame(tick);
+    if (cur && cur.did(s)) { done[cur.id] = 1; save(); cur = null; }
+    if (!go || modal || over || matchMedia("(orientation: portrait) and (pointer: coarse)").matches) return hide();
+    const next = STEPS.find(t => !done[t.id] && t.when());
+    // door and letter tips interrupt the general ones, and leave when you walk away
+    if (cur && cur.el === "pr" && !cur.when()) cur = null;
+    if (next && (!cur || (next.el === "pr" && cur.el !== "pr"))) {
+      cur = next; s = { x: P.x, z: P.z, yaw: yaw, used: false };
+      card.firstChild.textContent = touch ? cur.m : cur.pc;
+    }
+    if (!cur) return hide();
+    card.hidden = false;
+    const t = cur.el && id(cur.el), r = t && t.getBoundingClientRect();
+    ring.hidden = !(r && r.width);
+    if (!ring.hidden) Object.assign(ring.style, { left: r.left - 7 + "px", top: r.top - 7 + "px", width: r.width + 8 + "px", height: r.height + 8 + "px" });
+  })();
+})();
+</script>
+</body>
 </html>
