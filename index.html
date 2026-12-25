@@ -926,6 +926,8 @@ html body #endLine { font-size: 11px !important; line-height: 2 !important; colo
 #meetingModal .nb-card .choice br { display: none !important; }
 #meetingModal .nb-card .choice .pixel { flex: none; margin: 0 !important; }
 #meetingModal .nb-card .choice span[id^="opt"] { display: block !important; flex: 1; min-width: 0; }
+#meetingModal .nb-card .choice.wrong { background: #ffd2cc !important; border-color: #c62828 !important; opacity: 1 !important; }
+#meetingModal .nb-card .choice.wrong span { color: #b3261e !important; }
 /* any page, upright phone or tablet: plain black "rotate" screen */
 @media (orientation: portrait) {
   html.touch:not(.ios-web) #rotOverlay,
@@ -4574,6 +4576,7 @@ function openNotebook() {
   const have = found.filter(Boolean).length;
   $("answerMsg").textContent = have < 3 ? `You need 3 clues to answer (${have}/3).` : "";
   document.querySelectorAll("#meetingModal .choice").forEach(b => { b.disabled = have < 3; b.style.opacity = have < 3 ? ".4" : ""; b.style.textDecoration = ""; });
+  paintWrong();
   show("meetingModal");
   fitNotebook();
 }
@@ -4640,6 +4643,11 @@ function showIntermission() {
   show("intermModal");
 }
 
+function paintWrong() {
+  let any = false;
+  (opts || []).forEach((o, i) => { $("opt" + i).closest("button").classList.toggle("wrong", !!o.wrong); any = any || !!o.wrong; });
+  if (any && found.filter(Boolean).length >= 3) $("answerMsg").textContent = "Wrong answer. Try again!";
+}
 function chooseAnswer(i) {
   if (caseSolved || SK.notesLock || found.filter(Boolean).length < 3) return;
   if (!opts[i].ok) {
@@ -4651,14 +4659,21 @@ function chooseAnswer(i) {
     SK.streak = 0;
     rvMiss(1, cur.word);
     if (!missed1.includes(cur.word)) missed1.push(cur.word);
-    hide("meetingModal");
+    opts[i].wrong = true;
+    paintWrong();
     SK.hp = Math.max(0, SK.hp - 1); flashRed = 0.24; shakeT = 0.14;
     updateHud();
-    if (SK.hp <= 0) { triggerSoftFloorRetry(); return; }
     SK.notesLock = true;
-    hintMsg = { text: "Wrong! -1 heart. Finish another room to reopen NOTES.", until: Date.now() + 3600 };
-    if (SK.roomState.every(x => x === "cleared")) spawnAmbush();
-    saveRun();
+    if (SK.hp > 0) saveRun();
+    const word = cur;
+    // keep the red answer on screen for a moment before the notebook closes
+    setTimeout(() => {
+      if (cur !== word || scene !== "rooms") return;
+      hide("meetingModal");
+      if (SK.hp <= 0) { triggerSoftFloorRetry(); return; }
+      hintMsg = { text: "Wrong! -1 heart. Finish another room, then try again.", until: Date.now() + 3600 };
+      if (SK.roomState.every(x => x === "cleared")) spawnAmbush();
+    }, 1800);
     return;
   }
 
