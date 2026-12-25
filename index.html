@@ -2648,6 +2648,14 @@ function stage2Html() {
   let html = new TextDecoder("utf-8").decode(Uint8Array.from(bin, ch => ch.charCodeAt(0)));
   const css = L2_CSS[DEV];
   if (css) html = html.replace("</head>", () => "<style>" + css + "</style></head>");
+  // Lv.2 guidance uses the same fonts as Lv.1: Kanit for sentences, Press Start 2P for headings
+  const fonts = '<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet"><style>'
+    + "#stat,#stat div,#sub,#subt,#hbt{font-family:Kanit,sans-serif!important;letter-spacing:0!important}"
+    + "#stat,#sub,#hbt{font-size:clamp(13px,1.6vw,17px)!important;line-height:1.4!important}"
+    + "#stat div{line-height:1.4!important}"
+    + "#stat>b,#subt b,#hb>b{font-family:'Press Start 2P',monospace!important;font-size:clamp(9px,1.1vw,12px)!important}"
+    + "</style></head>";
+  html = html.replace("</head>", () => fonts);
   const play = JSON.stringify({gap: REVIEW_SENTENCES[2], mode: l2Mode, missed: s2Missed, resume: s2Resume ? {solved: s2Resume.solved, tries: s2Resume.tries, score: s2Resume.score, lives: s2Resume.lives, bodies: s2Resume.bodies} : null}).replace(/</g, "\u003c");
   html = html.replace("</head>", () => "<script>window.L2PLAY=" + play + "<\/script></head>");
   const coach = document.getElementById("l2coach").textContent, at = html.lastIndexOf("</body>");
