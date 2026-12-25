@@ -6894,7 +6894,10 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
 #coachCard kbd{display:inline-block;min-width:28px;padding:0 7px;margin:0 2px;border:1px solid #e7c76a;border-bottom-width:4px;border-radius:6px;font:inherit}
 #coachSkip{display:block;margin:6px auto 0;padding:4px 12px;background:none;border:0;color:#b9aecb;font:13px Kanit,sans-serif;text-decoration:underline;pointer-events:auto;cursor:pointer}
 #coachCard{display:flex;align-items:center;gap:12px;width:max-content;max-width:96vw;white-space:nowrap;font-size:clamp(12px,2.2vw,16px);animation:coachGlow 1.2s ease-in-out infinite}#coachCard button{display:inline-block;margin:0;padding:2px 4px}@keyframes coachGlow{0%,100%{box-shadow:0 0 8px 1px rgba(255,216,115,.6)}50%{box-shadow:0 0 24px 8px #ffd873}}@media(prefers-reduced-motion:reduce){#coachCard{animation:none;box-shadow:0 0 18px 4px #ffd873}}
-#coachCard{background:none;border:0;box-shadow:none;animation:coachWord 1.2s ease-in-out infinite}@keyframes coachWord{0%,100%{text-shadow:0 2px 2px #000,0 0 6px rgba(255,216,115,.7)}50%{text-shadow:0 2px 2px #000,0 0 16px #ffd873,0 0 30px #ffb52e}}@media(prefers-reduced-motion:reduce){#coachCard{animation:none;box-shadow:none;text-shadow:0 2px 2px #000,0 0 14px #ffd873}}#coachRing[hidden],#coachCard[hidden]{display:none}
+#coachCard{background:none;border:0;box-shadow:none;animation:coachWord 1.2s ease-in-out infinite}@keyframes coachWord{0%,100%{text-shadow:0 2px 2px #000,0 0 6px rgba(255,216,115,.7)}50%{text-shadow:0 2px 2px #000,0 0 16px #ffd873,0 0 30px #ffb52e}}@media(prefers-reduced-motion:reduce){#coachCard{animation:none;box-shadow:none;text-shadow:0 2px 2px #000,0 0 14px #ffd873}}html body #nbBtn.coach-glow{opacity:1;animation:coachBtn 1.2s ease-in-out infinite}
+@keyframes coachBtn{0%,100%{box-shadow:0 0 8px 2px rgba(255,216,115,.7);text-shadow:0 0 6px rgba(255,216,115,.7)}50%{box-shadow:0 0 28px 10px #ffd873,0 0 56px 16px rgba(255,181,46,.6);text-shadow:0 0 16px #ffd873,0 0 30px #ffb52e}}
+@media(prefers-reduced-motion:reduce){html body #nbBtn.coach-glow{animation:none;box-shadow:0 0 24px 8px #ffd873}}
+#coachRing[hidden],#coachCard[hidden]{display:none}
 @keyframes coachPulse{50%{transform:scale(1.08);box-shadow:0 0 0 9999px rgba(8,6,16,.42),0 0 34px 10px #ffd873}}
 @media (prefers-reduced-motion:reduce){#coachRing{animation:none}}
 </style>
@@ -6922,10 +6925,10 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
     { id: "use", btn: "actBtn", pc: "Press " + K("F") + " to use this", m: "Tap the glowing button to use this",
       when: () => !!active, did: () => false },
     { id: "notes", btn: "nbBtn", pc: "Clue found! Click NOTES to read it", m: "Clue found! Tap NOTES to read it",
-      when: () => !!(found && found.some(Boolean)), did: () => anyModal() }
+      when: () => el("nbBtn").classList.contains("show"), did: () => !el("meetingModal").classList.contains("hidden") }
   ];
   let cur = null, start = null, shownAt = 0;
-  const hide = () => { cur = null; el("coachRing").hidden = el("coachCard").hidden = true; };
+  const hide = () => { el("nbBtn").classList.remove("coach-glow"); cur = null; el("coachRing").hidden = el("coachCard").hidden = true; };
   const finish = () => { done[cur.id] = 1; save(); hide(); };
   const used = () => { if (cur && cur.id === "use") finish(); };
   addEventListener("keydown", e => { if (e.code === "KeyF") used(); }, true);
@@ -6939,7 +6942,7 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
   function place() {
     const touch = document.documentElement.classList.contains("touch");
     const ring = el("coachRing"), card = el("coachCard");
-    const t = (touch || cur.id === "notes") && el(cur.btn);
+    const t = touch && cur.id !== "notes" && el(cur.btn);
     const r = t && t.getBoundingClientRect();
     const vis = r && r.width > 0;
     ring.hidden = !vis; card.hidden = false;
@@ -6964,10 +6967,12 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
     const touch = document.documentElement.classList.contains("touch");
     const next = STEPS.find(s => !done[s.id] && s.when());
     // keep the current tip unless a more urgent one appears
-    if (next && (!cur || (next.slow && !cur.slow))) {
+    if (next && (!cur || (!cur.slow && (next.slow || next.id === "notes")))) {
       cur = next; start = { x: player.x, y: player.y }; shownAt = performance.now();
       el("coachText").innerHTML = touch ? cur.m : cur.pc;
     }
+    if (cur && cur.id === "notes" && !cur.when()) return hide(); // no clue on this floor any more
+    el("nbBtn").classList.toggle("coach-glow", !!cur && cur.id === "notes");
     if (!cur) return;
     if (cur.id !== "notes" && performance.now() - shownAt > 10000) return finish(); // NOTES glows until clicked
     place();
@@ -7021,7 +7026,9 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
 })();
 </script>
 <style>
-#hunterWarn{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:8000;pointer-events:none;white-space:nowrap;color:#ff6b7a;font:clamp(16px,3.4vw,40px) 'Press Start 2P',monospace;text-shadow:0 3px 3px #000,0 0 18px #e0203c,0 0 36px #e0203c}
+#hunterWarn{position:fixed;left:0;right:0;top:45%;transform:translateY(-50%);z-index:8000;pointer-events:none;white-space:nowrap;text-align:center;padding:clamp(28px,9vh,100px) 0;color:#fff;font:clamp(16px,3vw,38px) 'Press Start 2P',monospace;text-shadow:0 3px 3px #000,0 0 10px #000;
+background:linear-gradient(to bottom,transparent,rgba(245,238,130,.6) 19%,transparent 38%,transparent 62%,rgba(245,238,130,.6) 81%,transparent);
+-webkit-mask-image:linear-gradient(to right,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(to right,transparent,#000 28%,#000 72%,transparent)}
 #hunterWarn[hidden]{display:none}
 </style>
 <div id="hunterWarn" hidden role="alert"></div>
@@ -7036,7 +7043,7 @@ setInterval(()=>{if(ghostMode&&caseSolved){if(done!==caseNo){done=caseNo;play("T
     const f = SK.killerFloor, key = f + "/" + caseNo;
     if (free && f > 0 && key !== last) {
       last = key; until = performance.now() + 2500;
-      box.textContent = f === caseNo ? "HUNTER!" : "HUNTER AT " + f;
+      box.textContent = f === caseNo ? "Hunter is here!" : "Hunter at Floor " + f;
     }
     if (f <= 0) last = "";
     box.hidden = !(free && f > 0 && performance.now() < until);
