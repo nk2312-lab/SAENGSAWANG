@@ -3859,7 +3859,6 @@ function spawnShadowHunter() {
   if (SK.killer) return;
   SK.killer = { x: ROOM_GEO.cx, y: ROOM_GEO.botY - 24, dir: "u", stun: 0, flash: 0 };
   SFX.killerThud();
-  hintMsg = { text: document.documentElement.classList.contains("touch") ? "Shadow Hunter! It can't die. Tap NOVA to stop Shadow Hunter for 3 seconds, or DASH to escape!" : "Shadow Hunter! It can't die. Press Q (Nova) to stop Shadow Hunter for 3 seconds, or SHIFT to dash away!", until: Date.now() + 6000 };
 }
 function clearRoomWave(ri) {
   SK.roomState[ri] = "cleared";
@@ -5903,10 +5902,11 @@ function drawRoomsScene() {
     ctx.fillStyle = g; ctx.fillRect(k.x - rad, k.y - 14 - rad, rad * 2, rad * 2); ctx.restore();
     drawShadowHunter();
     ctx.save(); ctx.font = "8px 'Press Start 2P', monospace"; ctx.textAlign = "center";
-    const tip = SK.killer.stun > 0 ? "STUNNED!" : (document.documentElement.classList.contains("touch") ? "TAP NOVA TO STOP SHADOW HUNTER" : "PRESS Q TO STOP SHADOW HUNTER");
-    ctx.lineWidth = 3; ctx.strokeStyle = "#14101c"; ctx.strokeText(tip, SK.killer.x, SK.killer.y - 44);
-    ctx.fillStyle = "#ffe388"; ctx.fillText(tip, SK.killer.x, SK.killer.y - 44);
-    if (!(SK.killer.stun > 0)) { ctx.strokeText("FOR 3 SECONDS", SK.killer.x, SK.killer.y - 33); ctx.fillText("FOR 3 SECONDS", SK.killer.x, SK.killer.y - 33); }
+    // only the stun status is drawn here; the NOVA instruction is the glowing guide label
+    if (SK.killer.stun > 0) {
+      ctx.lineWidth = 3; ctx.strokeStyle = "#14101c"; ctx.strokeText("STUNNED!", SK.killer.x, SK.killer.y - 44);
+      ctx.fillStyle = "#ffe388"; ctx.fillText("STUNNED!", SK.killer.x, SK.killer.y - 44);
+    }
     ctx.restore();
   } });
 
