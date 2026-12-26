@@ -1547,7 +1547,7 @@ const SFX = (() => {
     } else {
       tone(784, 0.16, "sine", 0.08, 784, 0.42);
       tone(659, 0.28, "sine", 0.075, 659, 0.62);
-      tone(1568, 0.7, "sine", 0.13, null, 2.5); tone(3136, 0.35, "sine", 0.035, null, 2.5);   // "ding" as the doors open
+      tone(1568, 1.0, "sine", 0.36, null, 2.5); tone(3136, 0.5, "sine", 0.11, null, 2.5);   // "ding" as the doors open
     }
   };
   const correct = () => { tone(523, 0.09, "triangle", 0.08); tone(659, 0.09, "triangle", 0.08, null, 0.08); tone(784, 0.16, "triangle", 0.09, null, 0.16); };
@@ -2064,12 +2064,12 @@ function useElevator() {
   }
   if (pendingPoliceReport) {
     // Jump smoothly to celebratory Police Officer finale in Lobby (no slow forced walk-back)
-    elevatorAnim(caseNo, "L", () => {
+    elevatorAnim(caseNo, "G", () => {
       SFX.stopAmbience();
       goScene("lobby");
-      player.x = LB.px - 44; player.y = LB.py + 4; player.dir = "r";
       snapCam(); setStage(3);
-      talkPolice();
+      // walk to the officer, then the first bubble starts by itself (after the doors have opened)
+      setTimeout(() => walkTo(LB.px + 44, LB.py + 4, () => { player.dir = "l"; if (pendingPoliceReport) talkPolice(); }), 900);
     }, false);
     return;
   }
@@ -2091,7 +2091,8 @@ function elevatorAnim(from, to, mid, glitch = false) {
   const ov = $("elevOverlay"), fl = $("evFloor"), lbl = ov.querySelector(".ev-lbl");
   ov.classList.toggle("glitch", !!glitch);
   fl.textContent = from;
-  if (lbl) lbl.textContent = glitch ? "SIGNAL LOST..." : "GOING UP...";
+  if (lbl) lbl.textContent = glitch ? "SIGNAL LOST..." : to === "G" ? "GOING DOWN..." : "GOING UP...";
+  ov.querySelector(".ev-arrow").style.transform = to === "G" ? "rotate(180deg)" : "";
   ov.classList.remove("closed"); show("elevOverlay");
   SFX.stopAmbience();
   SFX.elevator(glitch);
@@ -2106,6 +2107,7 @@ function elevatorAnim(from, to, mid, glitch = false) {
     if (glTimer) { clearInterval(glTimer); glTimer = null; }
     fl.textContent = to;
     if (lbl && glitch) lbl.textContent = "FLOOR ??";
+    else if (lbl && to === "G") lbl.textContent = "G FLOOR";
   }, 1500);
   setTimeout(mid, 2300);
   setTimeout(() => ov.classList.remove("closed"), 2500);
@@ -5955,7 +5957,7 @@ function drawRoomsScene() {
       const b = SK.enemies.find(e => e.kind === "boss");
       if (b) { gx = b.x; gy = b.y; gCol = "#ff85bd"; }
     } else if (caseSolved) {
-      gx = ROOM_GEO.ex; gy = ROOM_GEO.ey + 12; gCol = "#9fd4ad";
+      gx = ROOM_GEO.ex; gy = ROOM_GEO.ey + 12; gCol = pendingPoliceReport ? "#ffd83d" : "#9fd4ad";
     } else {
       const openRooms = [0, 1, 2, 3].filter(ri => SK.roomState[ri] === "open" && !found[ri]);
       if (openRooms.length) {
@@ -5964,7 +5966,7 @@ function drawRoomsScene() {
         gx = r.x + r.w / 2; gy = r.y + r.wh + (r.h - r.wh) / 2;
       }
     }
-    if (gx !== null && Math.hypot(gx - player.x, gy - player.y) > 95 && SK.enemies.length === 0) {
+    if (gx !== null && Math.hypot(gx - player.x, gy - player.y) > 95 && (SK.enemies.length === 0 || (pendingPoliceReport && gCol === "#ffd83d"))) {
       const a = Math.atan2(gy - player.y, gx - player.x);
       const ax = player.x + Math.cos(a) * 32, ay = player.y - 6 + Math.sin(a) * 32;
       ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
