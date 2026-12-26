@@ -814,8 +814,8 @@ html.touch #actBtn.ctx-small {
 body.on-title #touchPad, body.on-level2 #touchPad { display: none !important; }
 body.on-intro #touchPad, body.on-intro #touchPad * { visibility: hidden !important; }
 body.on-lobby #shootBtn, body.on-lobby #dashBtn, body.on-lobby #novaBtn { display: none !important; }
-html.touch body.on-lobby #actBtn.ctx-small { right: 18px !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 26px) !important; width: var(--ctl) !important; height: var(--ctl) !important; border-radius: 50% !important; font-size: 12px !important; }   /* same size as the joystick */
-html.dev-tablet.touch body.on-lobby #actBtn.ctx-small { bottom: calc(env(safe-area-inset-bottom, 0px) + 34px) !important; }
+html.touch body.on-lobby #actBtn.ctx-small { right: 18px !important; bottom: 0 !important; width: var(--ctl) !important; height: var(--ctl) !important; border-radius: 50% !important; font-size: 12px !important; }   /* same size as the joystick */
+html.dev-tablet.touch body.on-lobby #actBtn.ctx-small { bottom: 0 !important; }
 /* ===== Bold, unmistakable Soul Knight HP / Shield / Combo HUD ===== */
 #skHud {
   position: fixed; z-index: 112; left: calc(env(safe-area-inset-left, 0px) + 10px);
@@ -964,7 +964,10 @@ html.ios-web #rotOverlay .rot-ios, html.ios-web #rotOverlay .rot-small { width: 
 </style>
 </head>
 
-<body>
+<body class="on-title">
+<!-- covers the page while it loads, so game HUD never flashes before the title -->
+<div id="bootCover" style="position:fixed;inset:0;z-index:2147483647;background:#070a18;display:flex;align-items:center;justify-content:center;color:#ffd873;font:14px monospace;letter-spacing:3px">LOADING...</div>
+<script>setTimeout(function(){var c=document.getElementById("bootCover");if(c)c.remove()},10000)</script>
 <div id="portraitLock" role="alert">PLEASE ROTATE YOUR DEVICE<br>TO LANDSCAPE</div>
 <div id="rotOverlay" role="alert"><div class="rot-in">
 <div class="rot-ios"><div>ADD TO <span style="white-space:nowrap">HOME SCREEN</span></div><div class="rot-small"><div class="rot-row">1. Tap <span class="rot-share"><i class="pxi pxi-arrow"></i></span> <b class="rot-key">Share</b></div><div class="rot-row" style="margin-top:12px">2. Add to <b class="rot-key">Home Screen</b></div></div></div>
@@ -1051,6 +1054,7 @@ html.ios-web #rotOverlay .rot-ios, html.ios-web #rotOverlay .rot-small { width: 
   <div class="sk-meta"><span id="skComboTxt" class="sk-combo">COMBO 0</span><span id="skGoldTxt" style="color:#ffd873">0</span></div>
 </div>
 <div id="clueToast" onclick="openNotebook()"></div>
+<style>#retryBanner{font-family:"Press Start 2P",monospace!important;font-weight:400!important;letter-spacing:0!important;-webkit-font-smoothing:none}</style>
 <div id="retryBanner" class="hidden"></div>
 
 <!-- Soul-Knight style Buff Pick Modal -->
@@ -3917,7 +3921,7 @@ function triggerSoftFloorRetry() {
   snapCam(); updateHud(); saveRun();
   const rb = $("retryBanner");
   if (rb) {
-    rb.innerHTML = "SECOND WIND!<br><span style='font-family:Kanit,sans-serif;font-size:14px;color:#9fd4ad'>Floor restarts. Find the clues again.</span>";
+    rb.innerHTML = "SECOND WIND!";
     rb.classList.remove("hidden");
     setTimeout(() => rb.classList.add("hidden"), 2200);
   }
@@ -4355,7 +4359,7 @@ function updateCombat(dt) {
     if (distD < (dr.placed ? 40 : 28)) {
       if (dr.kind === "starter" || dr.kind === "clue") {
         SFX.cluePickup();
-        SK.lastClue = { x: dr.x, y: dr.y };
+        SK.lastClue = { x: dr.x, y: dr.y, t: performance.now() };
         const r = rooms[dr.room];
         if (!found[dr.room]) { found[dr.room] = true; score += 25; }
         updateHud();
@@ -4418,8 +4422,12 @@ function updateCombat(dt) {
 // ===== First-encounter guides: anything new on screen gets a tip, twice per kind, on any floor =====
 let guideCount = {}, guideSeen = new WeakSet(), guideNow = null;
 const guideRing = document.createElement("div");
-guideRing.style.cssText = "position:fixed;z-index:30;border-radius:50%;border:3px solid #ffd873;box-shadow:0 0 16px 5px #ffd873;pointer-events:none;display:none";
+guideRing.style.cssText = "position:fixed;z-index:30;border-radius:50%;background:radial-gradient(circle,rgba(255,216,115,.45),rgba(255,216,115,.18) 45%,transparent 70%);box-shadow:0 0 24px 8px rgba(255,216,115,.3);pointer-events:none;display:none";
 document.body.appendChild(guideRing);
+// same floating glow as the "Clue found!" tip
+const guideLabel = document.createElement("div");
+guideLabel.style.cssText = "position:fixed;z-index:9001;width:max-content;max-width:96vw;white-space:nowrap;color:#fff4d6;font:9px/1.6 'Press Start 2P',Kanit,monospace;pointer-events:none;display:none;animation:coachWord 1.2s ease-in-out infinite";
+document.body.appendChild(guideLabel);
 function guideTargets() {
   const touch = document.documentElement.classList.contains("touch");
   const fire = touch ? "Hold FIRE" : "Hold SPACE", nova = touch ? "Tap NOVA" : "Press Q", dash = touch ? "DASH" : "SHIFT";
@@ -4428,30 +4436,36 @@ function guideTargets() {
     ["phantom", (SK.enemies || []).filter(e => e.kind === "boss"), fire + " to defeat " + (SK.bossKind === "final" ? "Pink Cat-Eared Phantom!" : "Phantom!")],
     ["hunter", SK.killer ? [SK.killer] : [], nova + " to stop Shadow Hunter for 3 seconds!"],
     ["darkghost", ghostMode && ghost && !ghostBanished ? [ghost] : [], "This ghost can't be shot. Keep away, " + dash + " to escape!"],
-    ["chaser", (SK.enemies || []).filter(e => e.kind === "chaser"), "This ghost chases you! " + fire + " to shoot it!"],
-    ["spitter", (SK.enemies || []).filter(e => e.kind === "spitter"), "This ghost spits at you! Dodge and " + fire + "!"],
+    ["shootable", (SK.enemies || []).filter(e => e.kind !== "boss"), (touch ? "Press Fire to shoot" : "Press SPACE to shoot")],
     ["clue", drops("clue"), "Walk to the letter to get a clue!"],
     ["heart", drops("heart"), "Walk to the heart to heal!"],
     ["coin", drops("coin"), "Walk to the coin to collect gold!"],
     ["crate", SK.crates || [], "Shoot the crate to find items!"]
   ];
 }
+function guideButton(id) {
+  ["shootBtn", "novaBtn", "dashBtn"].forEach(b => { const el = document.getElementById(b); if (el) el.style.boxShadow = b === id ? "0 0 24px 10px rgba(255,216,115,.75)" : ""; });
+}
 function guideTick() {
   requestAnimationFrame(guideTick);
-  if (scene !== "rooms" || anyModal() || dialogue) { guideRing.style.display = "none"; return; }
+  // update() pauses during dialogue, so keep the lobby flag current here (it hides FIRE / DASH / NOVA)
+  const boot = document.getElementById("bootCover"); if (boot) boot.remove(); // the title has been drawn by now
+  document.body.classList.toggle("on-lobby", scene === "lobby");
+  if (scene !== "rooms" || anyModal() || dialogue) { guideRing.style.display = guideLabel.style.display = "none"; return; }
   const cr = canvas.getBoundingClientRect(), zx = CAM.z * cr.width / canvas.width, zy = CAM.z * cr.height / canvas.height;
   const at = o => ({ x: (o.x - CAM.x) * zx, y: (o.y - 10 - CAM.y) * zy });
   const visible = o => { const q = at(o); return q.x > 20 && q.y > 20 && q.x < cr.width - 20 && q.y < cr.height - 20; };
   const now = Date.now();
+  guideButton(guideNow && now <= guideNow.until ? guideNow.btn : null);
   if (!guideNow || now > guideNow.until) {
-    guideNow = null; guideRing.style.display = "none";
+    guideNow = null; guideRing.style.display = guideLabel.style.display = "none";
     if (hintMsg && now < hintMsg.until) return; // let the current message finish
     for (const [type, list, text] of guideTargets()) {
       if ((guideCount[type] || 0) >= 2) continue;
       const o = list.find(x => !guideSeen.has(x) && visible(x));
       if (!o) continue;
       guideSeen.add(o); guideCount[type] = (guideCount[type] || 0) + 1;
-      guideNow = { o, until: now + 4500 }; hintMsg = { text, until: now + 4500 };
+      guideNow = { o, until: now + 4500, btn: { shootable: "shootBtn", phantom: "shootBtn", hunter: "novaBtn", darkghost: "dashBtn" }[type] }; guideLabel.textContent = text;
       break;
     }
     return;
@@ -4459,6 +4473,11 @@ function guideTick() {
   const q = at(guideNow.o), d = 48 * zx;
   Object.assign(guideRing.style, { display: visible(guideNow.o) ? "block" : "none", width: d + "px", height: d + "px",
     left: cr.left + q.x - d / 2 - 3 + "px", top: cr.top + q.y - d / 2 - 3 + "px" });
+  // beside the target (flips left near the edge) and always kept on screen
+  guideLabel.style.display = "block";
+  const w = guideLabel.offsetWidth, x = q.x + d / 2 + 8 + w <= cr.width - 8 ? q.x + d / 2 + 8 : q.x - d / 2 - 8 - w;
+  guideLabel.style.left = cr.left + Math.max(8, Math.min(cr.width - w - 8, x)) + "px";
+  guideLabel.style.top = cr.top + Math.max(8, Math.min(cr.height - 24, q.y - 7)) + "px";
 }
 setTimeout(guideTick, 0);
 
@@ -4587,7 +4606,7 @@ function update(k) {
   const actEl = $("actBtn");
   if (actEl) {
     // no on-screen ELEVATOR button: tap or click the elevator door itself
-    const isLift = !!active && active.label === "ELEVATOR";
+    const isLift = !!active && (active.label === "ELEVATOR" || active.label === "TALK"); // tap the door / the person instead
     actEl.classList.toggle("no-lift", isLift);
     const showCtx = !!active && !isLift && (scene === "lobby" || scene === "rooms");
     actEl.classList.toggle("ctx-hide", !showCtx);
@@ -4627,6 +4646,7 @@ function openLetter(i) {
 }
 function closeLetter() {
   SFX.click();
+  if (SK.lastClue) SK.lastClue.read = performance.now();
   hide("letterModal");
   if (found.every(Boolean) && !allDone && !caseSolved) {
     allDone = true;
@@ -5071,8 +5091,6 @@ function drawIntro() {
   const tree = (x, by, s, sw) => { ctx.save(); ctx.translate(Math.round(x + sw), Math.round(by)); ctx.scale(5 * s, 5 * s); pixPine(ctx, 0, 0, 38, "#0f3326"); ctx.restore(); };
   tree(cx - HW(0) * 1.25 - W * 0.14, hz + H * 0.17, 1.2 * u, Math.sin(t * 0.8) * 2 * u);
   tree(cx + HW(0) * 1.25 + W * 0.13, hz + H * 0.21, 1.05 * u, Math.sin(t * 0.9 + 1) * 2 * u);
-  // drifting fog
-  for (let n = 0; n < 3; n++) { const fx = ((t * (8 + n * 5) * u + n * W * 0.4) % (W * 1.4)) - W * 0.3; ctx.fillStyle = "rgba(160,190,210,.05)"; ctx.fillRect(fx, hz - H * 0.02 + n * H * 0.035, W * 0.6, H * 0.05); }
   // the detective, seen from behind, walks up the road to the door
   const q = c01((t - 3.6) / 3.6);
   if (q < 0.97) {
@@ -7071,18 +7089,18 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
   const K = k => "<kbd>" + k + "</kbd>";
   // order = priority
   const STEPS = [
-    { id: "dash", slow: true, btn: "dashBtn", pc: "Ghost is close! Press " + K("Shift") + " to dash", m: "Ghost is close! Tap DASH to escape",
-      when: () => SK.dashCd <= 0 && near(95) > 0, did: () => SK.dashCd > 0 },
-    { id: "nova", slow: true, btn: "novaBtn", pc: "Surrounded! Press " + K("Q") + " for Nova", m: "Surrounded! Tap NOVA to blast them",
-      when: () => SK.novaCd <= 0 && (near(140) > 1 || (done.dash && near(110) > 0)), did: () => SK.novaCd > 0 },
-    { id: "shoot", slow: true, btn: "shootBtn", pc: "Hold " + K("Space") + " or click to shoot", m: "Hold FIRE to shoot",
-      when: () => near(280) > 0, did: () => SK.fireCd > 0 },
+    { id: "dash", slow: true, btn: "dashBtn", pc: "Press " + K("Shift") + " to escape {one}", m: "Tap DASH to escape {one}",
+      when: () => false && SK.dashCd <= 0 && near(95) > 0, did: () => SK.dashCd > 0 },
+    { id: "nova", slow: true, btn: "novaBtn", pc: "Press " + K("Q") + " to blast {many}", m: "Tap NOVA to blast {many}",
+      when: () => false && SK.novaCd <= 0 && (near(140) > 1 || (done.dash && near(110) > 0)), did: () => SK.novaCd > 0 },
+    { id: "shoot", slow: true, btn: "shootBtn", pc: "Hold " + K("Space") + " or click to shoot {one}", m: "Hold FIRE to shoot {one}",
+      when: () => false && near(280) > 0, did: () => SK.fireCd > 0 },
     { id: "move", btn: "joy", pc: "Move with " + K("W") + K("A") + K("S") + K("D") + " or the arrow keys", m: "Drag the joystick to move",
       when: () => true, did: s => Math.hypot(player.x - s.x, player.y - s.y) > 60 },
     { id: "use", btn: "actBtn", pc: "Press " + K("F") + " to use this", m: "Tap the glowing button to use this",
       when: () => !!active && active.label !== "ELEVATOR", did: () => false },
     { id: "notes", btn: "nbBtn", pc: "Clue found! Click NOTES to read it", m: "Clue found! Tap NOTES to read it",
-      when: () => el("nbBtn").classList.contains("show"), did: () => !el("meetingModal").classList.contains("hidden") }
+      when: () => caseNo === 1 && found.filter(Boolean).length <= 2 && el("nbBtn").classList.contains("show") && !!SK.lastClue && performance.now() - SK.lastClue.read < 4000, did: () => !el("meetingModal").classList.contains("hidden") }
   ];
   let cur = null, start = null, shownAt = 0, endAt = 0, word = null, skipped = false;
   const hide = () => { document.querySelectorAll(".coach-lit").forEach(e => e.classList.remove("coach-lit")); el("nbBtn").classList.remove("coach-glow"); cur = null; endAt = 0; el("coachRing").hidden = el("coachCard").hidden = true; };
@@ -7097,7 +7115,7 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
   update = k => baseUpdate(cur && cur.slow && !endAt && performance.now() - shownAt < 6000 ? k * 0.2 : k);
 
   const foe = document.createElement("div");
-  foe.style.cssText = "position:fixed;z-index:30;border-radius:50%;border:3px solid #ffd873;box-shadow:0 0 22px 8px #ffd873,inset 0 0 16px #ffd873;pointer-events:none;display:none";
+  foe.style.cssText = "position:fixed;z-index:30;border-radius:50%;background:radial-gradient(circle,rgba(255,216,115,.45),rgba(255,216,115,.18) 45%,transparent 70%);box-shadow:0 0 24px 8px rgba(255,216,115,.3);pointer-events:none;display:none";
   document.body.appendChild(foe);
   function markFoe() {
     const e = cur && ["dash", "shoot", "nova"].includes(cur.id) && !el("coachCard").hidden &&
@@ -7133,6 +7151,7 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
         x = Math.min(...lefts) - w - 16;
       }
     }
+    if (vis && cur.id === "move") { x = r.right + 18; y = r.top + r.height / 2 - h / 2; } // beside the joystick
     if (cur.id === "notes" && SK.lastClue) {
       const cr = canvas.getBoundingClientRect(), z = CAM.z * cr.width / canvas.width;
       const px = cr.left + (SK.lastClue.x - CAM.x) * z, py = cr.top + (SK.lastClue.y - CAM.y) * CAM.z * cr.height / canvas.height;
@@ -7151,7 +7170,7 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
     if (word !== caseNo) { word = caseNo; done = {}; cur = null; endAt = 0; } // show them again on word 2
     // after the player does the action, keep the tip for 3 more seconds
     if (cur && !endAt && cur.did(start)) {
-      if (cur.id === "notes") return finish();
+      if (cur.id === "notes") return found.filter(Boolean).length < 2 ? (SK.lastClue.read = 0, hide()) : finish();
       done[cur.id] = 1; save(); endAt = performance.now() + 3000;
     }
     if (endAt && performance.now() >= endAt) return hide();
@@ -7161,7 +7180,13 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
     // keep the current tip unless a more urgent one appears
     if (next && (!cur || (!cur.slow && (next.slow || next.id === "notes")))) {
       cur = next; start = { x: player.x, y: player.y }; shownAt = performance.now(); endAt = 0;
-      el("coachText").innerHTML = touch ? cur.m : cur.pc;
+      // name what the tip is aimed at: the nearest enemy
+      const foeNow = (SK.enemies || []).slice().sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y))[0];
+      const name = e => e && e.kind === "boss" ? "the Phantom" : "the ghost";
+      const close = (SK.enemies || []).filter(e => Math.hypot(e.x - player.x, e.y - player.y) < 170);
+      const names = [...new Set(close.map(name))], many = names.length > 1 ? "the Phantom and ghosts" : name(foeNow).replace("ghost", "ghosts");
+      const hunterNear = cur.id === "nova" && SK.killer && Math.hypot(SK.killer.x - player.x, SK.killer.y - player.y) < 140;
+      el("coachText").innerHTML = (touch ? cur.m : cur.pc).replace("{one}", name(foeNow)).replace("{many}", many) + (hunterNear ? " and stop Shadow Hunter" : "");
     }
     if (cur && cur.id === "notes" && !cur.when()) return hide(); // no clue on this floor any more
     el("nbBtn").classList.toggle("coach-glow", !!cur && cur.id === "notes");
