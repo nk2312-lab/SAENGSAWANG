@@ -1593,7 +1593,7 @@ const rooms = [
 
 const missions = [
   "Meet the staff at the service desk.",
-  "Take the stairs on the right. Inspect suspicious spots in each room.",
+  "Take the elevator on the right. Inspect suspicious spots in each room.",
   "All four letters found! Your notebook is ready. Choose the right meaning.",
   "Case closed!"
 ];
@@ -3158,7 +3158,7 @@ function talkPolice() {
     ], () => askLastGap(() => showFinalEndModal(justCleared)));
     return;
   }
-  say([{who:"police", text:"Detective, the rooms are up the stairs on the right. Good luck!"}]);
+  say([{who:"police", text:"Detective, take the elevator on the right to the rooms. Good luck!"}]);
 }
 
 /* Legacy brass-key & non-word ghost lamp branches removed in Mini Soul Knight redesign */
@@ -3313,7 +3313,7 @@ function layoutLobby(W, H) {
   const cH = Math.round(Math.max(190, Math.min(260, vh * 0.36))), cW = Math.round(cH * 1.54);
   const cCy = Math.round(wallH + (vh - wallH) * 0.58);
   Object.assign(LB, {s, vw, vh, wallH, cx, deskY: 175, cW, cH, cCy,
-    px: Math.max(70, Math.round(cx - cW / 2 - 140)), py: cCy - 20,
+    px: Math.max(70, Math.round(cx - cW / 2 - 140)), py: Math.round(vh * 0.72) - 40,
     sx: Math.round(vw - 180), sy: wallH + 110, minY: wallH + 95});
 }
 layoutLobby(1000, 680);
@@ -4428,7 +4428,7 @@ guideRing.style.cssText = "position:fixed;z-index:30;border-radius:50%;backgroun
 document.body.appendChild(guideRing);
 // same floating glow as the "Clue found!" tip
 const guideLabel = document.createElement("div");
-guideLabel.style.cssText = "position:fixed;z-index:9001;width:max-content;max-width:96vw;white-space:nowrap;color:#fff4d6;font:9px/1.6 'Press Start 2P',Kanit,monospace;pointer-events:none;display:none;animation:coachWord 1.2s ease-in-out infinite";
+guideLabel.style.cssText = "position:fixed;z-index:9001;width:max-content;max-width:min(96vw,440px);text-align:center;color:#fff4d6;font:9px/1.6 'Press Start 2P',Kanit,monospace;pointer-events:none;display:none;animation:coachWord 1.2s ease-in-out infinite";
 document.body.appendChild(guideLabel);
 function guideTargets() {
   const touch = document.documentElement.classList.contains("touch");
@@ -4436,7 +4436,7 @@ function guideTargets() {
   const drops = kind => (SK.drops || []).filter(d => d.kind === kind);
   return [
     ["phantom", (SK.enemies || []).filter(e => e.kind === "boss"), fire + " to defeat " + (SK.bossKind === "final" ? "Pink Cat-Eared Phantom!" : "Phantom!")],
-    ["hunter", SK.killer ? [SK.killer] : [], nova + " to stop Shadow Hunter for 3 seconds!"],
+    ["hunter", SK.killer ? [SK.killer] : [], "Shadow Hunter can't die! " + nova + " to stop it for 3 seconds or " + dash + " to escape!"],
     ["darkghost", ghostMode && ghost && !ghostBanished ? [ghost] : [], "This ghost can't be shot. Keep away, " + dash + " to escape!"],
     ["shootable", (SK.enemies || []).filter(e => e.kind !== "boss"), (touch ? "Press Fire to shoot" : "Press SPACE to shoot")],
     ["clue", drops("clue"), "Walk to the letter to get a clue!"],
@@ -6301,6 +6301,48 @@ function drawPerson(x,y,body,hat) {
   ctx.restore();
 }
 
+// worn-out guest lounge: patched sofas, a stained table and an old water dispenser
+function drawOldSofa(x, y) {
+  const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+  R("rgba(30,18,20,.25)", -4, 56, 158, 8);
+  R("#5f4a40", 8, 0, 134, 30); R("#6d574a", 12, 4, 62, 24); R("#665044", 78, 7, 60, 21);   // sagging back
+  R("#4f3c34", 0, 16, 18, 40); R("#4f3c34", 132, 16, 18, 40);                              // arms
+  R("#77604f", 18, 30, 56, 18); R("#6f594a", 76, 34, 56, 14); R("#4f3c34", 18, 48, 114, 8);
+  R("#8b7a55", 92, 11, 20, 14); R("#3a2a24", 94, 9, 3, 4); R("#3a2a24", 104, 23, 3, 4);    // patch and stitches
+  R("#c9b98f", 34, 37, 12, 3); R("#c9b98f", 40, 40, 9, 3);                                 // torn stuffing
+  R("#2e211d", 8, 56, 8, 6); R("#2e211d", 134, 56, 8, 6);
+}
+function drawOldTable(x, y) {
+  const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+  R("#6b4a35", 0, 0, 70, 12); R("#4d3426", 4, 12, 6, 16); R("#4d3426", 60, 12, 6, 16);
+  R("#d8cfb6", 12, -8, 9, 9); R("#8a6a48", 40, 3, 14, 3); R("#b9ad8e", 34, -3, 22, 4);      // cup, stain, old paper
+}
+function drawOldCooler(x, y) {
+  const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+  R("rgba(30,18,20,.25)", -4, 84, 46, 6);
+  R("#7fa8b3", 7, 0, 24, 28); R("#a9c9ce", 11, 4, 5, 18); R("#5f8793", 12, 28, 14, 6);     // water bottle
+  R("#cfc6ab", 0, 34, 38, 52); R("#b3a98e", 30, 34, 8, 52);                                // yellowed body
+  R("#4a3e3a", 6, 44, 24, 18); R("#3f6f9e", 9, 46, 6, 6); R("#a5483f", 21, 46, 6, 6);      // taps
+  R("#e8e0c8", 14, 55, 7, 7); R("#8a5a3a", 4, 74, 8, 9); R("#8a5a3a", 26, 66, 3, 12);      // cup and rust
+}
+function drawArmchair(x, y) {
+  const R = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+  R("#5f4a40", 6, 0, 38, 24); R("#4f3c34", 0, 14, 10, 30); R("#4f3c34", 40, 14, 10, 30);
+  R("#77604f", 10, 24, 30, 14); R("#4f3c34", 10, 38, 30, 6); R("#2e211d", 3, 44, 6, 5); R("#2e211d", 41, 44, 6, 5);
+}
+function drawLounge(x, y) {
+  drawOldSofa(x + 40, y); drawArmchair(x + 14, y + 72); drawArmchair(x + 166, y + 72);
+  drawOldTable(x + 80, y + 92);
+}
+function drawKeyRack(x, y) {
+  ctx.fillStyle = "#3a2825"; ctx.fillRect(x, y, 100, 50);
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
+    ctx.fillStyle = "#6b4a3c"; ctx.fillRect(x + 8 + c * 23, y + 6 + r * 21, 18, 17);
+    if ((c + r * 3) % 4) { ctx.fillStyle = "#d8b766"; ctx.fillRect(x + 14 + c * 23, y + 10 + r * 21, 6, 4); ctx.fillRect(x + 16 + c * 23, y + 14 + r * 21, 2, 6); }
+  }
+}
+// draw something k times bigger while (x, y), usually its foot, stays put
+function bigger(x, y, k, fn) { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y); fn(); ctx.restore(); }
 function drawLobby() {
   const {vw, vh, wallH, cx, cW, cH, cCy, px, py, sx, sy} = LB;
   ctx.fillStyle = "#5a3e3a"; ctx.fillRect(0,0,vw,wallH);
@@ -6324,19 +6366,33 @@ function drawLobby() {
   ctx.fillStyle = "#3a2825"; ctx.fillRect(cx-170,14+signDy,340,56);
   ctx.fillStyle = "#f2d58b"; ctx.font = '14px "Press Start 2P"'; ctx.textAlign = "center"; ctx.fillText("THE SPIRIT INN",cx,50+signDy); ctx.textAlign = "left";
   drawWindow(cx-380,42); drawWindow(cx+300,42); drawLantern(cx-210,0,3,10); drawLantern(cx+210,0,3,10);
-  drawCandles(cx-260,86); drawPlant(60,wallH+10);
+  bigger(78, wallH+50, 1.35, () => drawPlant(60,wallH+10));
 
+  // mirrored seating areas in the front corners, keys behind the desk, water by the wall
+  bigger(cx - 180, 113, 1.25, () => drawKeyRack(cx - 280, 88));
+  for (const px0 of [cx - 182, cx + 156]) bigger(px0 + 18, wallH + 48, 1.35, () => drawPlant(px0, wallH + 8));
+  bigger(cx + 237, wallH + 44, 1.35, () => drawOldCooler(cx + 218, wallH - 46));
+  const ls = Math.min(vh < 540 ? 0.85 : 1.2, (vw - 20 - (cx + cW / 2)) / 202);
+  // left set up by the plant, right set just under the stairs
+  for (const [lx, ly] of [[12, wallH + 44], [vw - 10 - 216 * ls, sy + 108]]) { ctx.save(); ctx.translate(lx, ly); ctx.scale(ls, ls); drawLounge(0, 0); ctx.restore(); }
+
+  bigger(cx, 230, 1.2, () => {
   drawPerson(cx,185,"#a2c4a0","#5b3b2e");
   ctx.fillStyle = "#a66b55"; ctx.fillRect(cx-126,186,252,12);
   ctx.fillStyle = "#845548"; ctx.fillRect(cx-120,198,240,32);
   ctx.fillStyle = "#e7c76a"; ctx.fillRect(cx+60,176,14,10);
   ctx.fillStyle = "#f2d58b"; ctx.font = '8px "Press Start 2P"'; ctx.textAlign = "center"; ctx.fillText("SERVICE",cx,219); ctx.textAlign = "left";
+  });
 
-  for (let i=0;i<5;i++) { ctx.fillStyle = i%2 ? "#8c5a48" : "#a66b55"; ctx.fillRect(sx,sy+i*18,110,18); }
-  ctx.fillStyle = "#f2d58b"; ctx.font = '8px "Press Start 2P"'; ctx.fillText("ROOMS 1-4",sx-8,sy-12); { const tx = sx - 8 + ctx.measureText("ROOMS 1-4 ").width; for (let r = 0; r < 4; r++) ctx.fillRect(tx + (3 - r), sy - 20 + r * 2, r * 2 + 1, 2); }
+  { const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(sx + x, sy + y - 24, w, h); };
+    R("#3a2825", -8, -36, 126, 144); R("#e7c76a", 0, -6, 110, 3);                     // frame
+    R("#14101c", 34, -30, 42, 18); R("#ff6a4a", 51, -26, 8, 3); R("#ff6a4a", 48, -23, 14, 3); R("#ff6a4a", 45, -20, 20, 3);
+    R("#8d7b72", 4, 0, 50, 104); R("#8d7b72", 56, 0, 50, 104); R("#a9968a", 10, 6, 6, 92); R("#a9968a", 62, 6, 6, 92);
+    R("#5a4a46", 46, 44, 4, 18); R("#5a4a46", 60, 44, 4, 18);
+    ctx.fillStyle = "#f2d58b"; ctx.font = '8px "Press Start 2P"'; ctx.textAlign = "center"; ctx.fillText("ELEVATOR", sx + 55, sy - 66); ctx.textAlign = "left"; }
 
   drawPerson(px,py,"#3e5f8a","#22304a");
-  ctx.fillStyle = "#f2d58b"; ctx.fillText("POLICE",px-32,py+38);
+  ctx.fillStyle = "#f2d58b"; ctx.font = '8px "Press Start 2P"'; ctx.fillText("POLICE",px-32,py+38);
   ctx.fillStyle = "#4a332e"; ctx.fillRect(cx-60,vh-16,120,16);
 }
 
@@ -6352,7 +6408,7 @@ function drawPrompt(o) {
 function bubbleK() {
   const ctxScale = scene === "lobby" ? LB.s : (scene === "rooms" ? CAM.z : 1);
   const base = Math.min(2.2, Math.max(1, 800 / canvas.getBoundingClientRect().width));
-  const m = (DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) ? 1.1 : DEV === "tablet" ? .9 : 1;
+  const m = (DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) ? 1.1 : DEV === "tablet" ? (scene === "lobby" ? 1.35 : .9) : 1;
   return base * m / ctxScale;
 }
 try { document.fonts && document.fonts.load('800 14px Kanit'); } catch (e) {}   // make sure the pixel font is ready for the canvas bubble
