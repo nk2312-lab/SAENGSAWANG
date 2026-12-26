@@ -4421,7 +4421,8 @@ function updateCombat(dt) {
 }
 
 // ===== First-encounter guides: anything new on screen gets a tip, twice per kind, on any floor =====
-let guideCount = {}, guideSeen = new WeakSet(), guideNow = null;
+let guideCount = {}; try { guideCount = JSON.parse(sessionStorage.getItem("ss_guide_count")) || {}; } catch (e) {} // survives reloads
+let guideSeen = new WeakSet(), guideNow = null;
 const guideRing = document.createElement("div");
 guideRing.style.cssText = "position:fixed;z-index:30;border-radius:50%;background:radial-gradient(circle,rgba(255,216,115,.45),rgba(255,216,115,.18) 45%,transparent 70%);box-shadow:0 0 24px 8px rgba(255,216,115,.3);pointer-events:none;display:none";
 document.body.appendChild(guideRing);
@@ -4459,21 +4460,20 @@ function guideTick() {
   const now = Date.now();
   guideButton(guideNow && now <= guideNow.until ? guideNow.btn : null);
   if (!guideNow || now > guideNow.until) {
-    guideNow = null; guideRing.style.display = guideLabel.style.display = "none";
+    guideNow = null; window.litObj = null; guideRing.style.display = guideLabel.style.display = "none";
     if (hintMsg && now < hintMsg.until) return; // let the current message finish
     for (const [type, list, text] of guideTargets()) {
       if ((guideCount[type] || 0) >= 2) continue;
       const o = list.find(x => !guideSeen.has(x) && visible(x));
       if (!o) continue;
-      guideSeen.add(o); guideCount[type] = (guideCount[type] || 0) + 1;
+      guideSeen.add(o); guideCount[type] = (guideCount[type] || 0) + 1; try { sessionStorage.setItem("ss_guide_count", JSON.stringify(guideCount)); } catch (e) {}
       guideNow = { o, until: now + 4500, btn: { shootable: "shootBtn", phantom: "shootBtn", hunter: "novaBtn", darkghost: "dashBtn" }[type] }; guideLabel.textContent = text;
       break;
     }
     return;
   }
   const q = at(guideNow.o), d = 48 * zx;
-  Object.assign(guideRing.style, { display: visible(guideNow.o) ? "block" : "none", width: d + "px", height: d + "px",
-    left: cr.left + q.x - d / 2 - 3 + "px", top: cr.top + q.y - d / 2 - 3 + "px" });
+  window.litObj = guideNow.o; // drawn glowing on the canvas
   // beside the target (flips left near the edge) and always kept on screen
   guideLabel.style.display = "block";
   const w = guideLabel.offsetWidth, x = q.x + d / 2 + 8 + w <= cr.width - 8 ? q.x + d / 2 + 8 : q.x - d / 2 - 8 - w;
@@ -5825,8 +5825,6 @@ function drawShadowHunter() {
   const bob = k.stun > 0 ? 0 : Math.sin(Date.now() / 130) * 2;
   ctx.save();
   ctx.translate(k.x, k.y + bob);
-  ctx.fillStyle = "rgba(195, 52, 70, 0.25)";
-  ctx.beginPath(); ctx.arc(0, -14, 22, 0, 6.283); ctx.fill();
   ctx.fillStyle = k.stun > 0 ? "#594c66" : "#1f1224";
   ctx.beginPath(); ctx.arc(0, -18, 12, Math.PI, 0);
   ctx.lineTo(13, 6); ctx.lineTo(-13, 6); ctx.closePath(); ctx.fill();
@@ -5839,6 +5837,12 @@ function drawShadowHunter() {
   ctx.restore();
 }
 
+// same pulsing gold glow as the NOTES button, following the object's own shape
+function glowIf(o) {
+  const on = !!o && o === window.litObj;
+  ctx.shadowColor = on ? "#ffd873" : "transparent";
+  ctx.shadowBlur = on ? 18 + 12 * Math.sin(performance.now() / 190) : 0;
+}
 function drawRoomsScene() {
   drawBuildingStructure();
   rooms.forEach((r, i) => {
@@ -5893,14 +5897,10 @@ function drawRoomsScene() {
   });
 
   if (!playerHidden) sortList.push({ sortY: player.y + 8, draw: drawPlayer });
-  SK.enemies.forEach(en => sortList.push({ sortY: en.y + 6, draw: () => drawCombatEnemy(en) }));
-  if (ghostMode && ghost && !ghostBanished) sortList.push({ sortY: ghost.y + 6, draw: drawGhost });
+  SK.enemies.forEach(en => sortList.push({ sortY: en.y + 6, draw: () => { glowIf(en); drawCombatEnemy(en); glowIf(null); } }));
+  if (ghostMode && ghost && !ghostBanished) sortList.push({ sortY: ghost.y + 6, draw: () => { glowIf(ghost); drawGhost(); glowIf(null); } });
   if (SK.killer) sortList.push({ sortY: SK.killer.y + 6, draw: () => {
-    ctx.save(); const k = SK.killer, rad = 34 + 6 * Math.sin(performance.now() / 150);
-    const g = ctx.createRadialGradient(k.x, k.y - 14, 4, k.x, k.y - 14, rad);
-    g.addColorStop(0, "rgba(255,227,136,.75)"); g.addColorStop(1, "rgba(255,227,136,0)");
-    ctx.fillStyle = g; ctx.fillRect(k.x - rad, k.y - 14 - rad, rad * 2, rad * 2); ctx.restore();
-    drawShadowHunter();
+    glowIf(SK.killer); drawShadowHunter(); glowIf(null);
     ctx.save(); ctx.font = "8px 'Press Start 2P', monospace"; ctx.textAlign = "center";
     // only the stun status is drawn here; the NOVA instruction is the glowing guide label
     if (SK.killer.stun > 0) {
@@ -5918,11 +5918,13 @@ function drawRoomsScene() {
 
   // Breakable wooden loot crates
   SK.crates.forEach(cr => {
+    glowIf(cr);
     ctx.fillStyle = "rgba(18, 12, 20, 0.36)"; ctx.fillRect(cr.x - 10, cr.y + 8, 20, 5);
     ctx.fillStyle = "#7d5536"; ctx.fillRect(cr.x - 10, cr.y - 10, 20, 19);
     ctx.strokeStyle = "#472c1c"; ctx.lineWidth = 2; ctx.strokeRect(cr.x - 10, cr.y - 10, 20, 19);
     ctx.fillStyle = "#c9965e"; ctx.fillRect(cr.x - 8, cr.y - 8, 16, 4); ctx.fillRect(cr.x - 8, cr.y - 1, 16, 2);
     ctx.fillStyle = "#ffe388"; ctx.fillRect(cr.x - 2, cr.y - 2, 4, 4);
+    glowIf(null);
   });
 
   const tt = Date.now() / 1000;
@@ -5991,6 +5993,7 @@ function drawRoomsScene() {
 
   // Drops (starter scroll, clue envelopes with blood stain underneath, coins, hearts, bonus orbs)
   SK.drops.forEach(dr => {
+    glowIf(dr);
     const by = dr.y + Math.sin(dr.bob) * 3;
     if (dr.kind === "starter") {
       ctx.fillStyle = "rgba(255, 224, 120, 0.36)";
@@ -6019,9 +6022,10 @@ function drawRoomsScene() {
       ctx.fillStyle = "#ffe388"; ctx.beginPath(); ctx.arc(dr.x, by, 5, 0, 6.283); ctx.fill();
     }
   });
+  glowIf(null);
 
   // Auto-aim lock-on pixel reticle
-  if (SK.targetEnemy && scene === "rooms") {
+  if (SK.targetEnemy && SK.targetEnemy !== window.litObj && scene === "rooms") {
     const tx = SK.targetEnemy.x, ty = SK.targetEnemy.y - 10;
     ctx.strokeStyle = "rgba(255, 228, 130, 0.85)"; ctx.lineWidth = 1.6;
     const rad = 14 + Math.sin(tt * 10) * 2;
@@ -7085,7 +7089,7 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
 (function () {
   const KEY = "ss_coach_v1", el = id => document.getElementById(id);
   let done = {};
-  try { if (location.hash === "#tutorial") { sessionStorage.removeItem(KEY); sessionStorage.removeItem("ss_coach_l2_v1"); sessionStorage.removeItem(KEY + "_seen"); sessionStorage.removeItem("ss_coach_l2_v1_seen"); } done = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) {}
+  try { if (location.hash === "#tutorial") { sessionStorage.removeItem(KEY); sessionStorage.removeItem("ss_coach_l2_v1"); sessionStorage.removeItem(KEY + "_seen"); sessionStorage.removeItem("ss_guide_count"); sessionStorage.removeItem("ss_coach_l2_v1_seen"); } done = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) {}
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
   const near = r => (SK.enemies || []).filter(e => Math.hypot(e.x - player.x, e.y - player.y) < r).length;
   const K = k => "<kbd>" + k + "</kbd>";
