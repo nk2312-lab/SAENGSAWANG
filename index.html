@@ -1975,7 +1975,7 @@ function enterHauntedFloor() {
   beginGhostFloor(true);
   SK.drops.forEach(d => { if (d.placed) { d.x = rooms[d.room].letter.x; d.y = rooms[d.room].letter.y; } });
   say([{who:"detective", text:"The lights went out! This floor is haunted."},
-       {who:"detective", text:"The phantom cannot be shot. Keep away from it and collect the letters!"}]);
+       {who:"detective", text:"That ghost cannot be shot. Keep away from it and collect the letters!"}]);
 }
 function enterFloor() {
   if (caseNo > 1 && !SK.bossFloor && isHauntedFloor()) { enterHauntedFloor(); return; }
@@ -1990,7 +1990,7 @@ function enterFloor() {
     hintMsg = { text: "Footsteps on Floor 1... something just entered the hotel.", until: Date.now() + 4200 };
   } else if (SK.bossFloor && !SK.bossDefeated) {
     SFX.spawnSting();
-    hintMsg = { text: SK.bossKind === "final" ? "FINAL BOSS: Pink Cat-Eared Phantom guards the elevator!" : "MID-BOSS: Defeat the Phantom in the center hall!", until: Date.now() + 3800 };
+    hintMsg = { text: (document.documentElement.classList.contains("touch") ? "Hold FIRE" : "Hold SPACE") + (SK.bossKind === "final" ? " to defeat Pink Cat-Eared Phantom!" : " to defeat Phantom!"), until: Date.now() + 5000 };
   } else {
     // no intro hint: the mission bar already explains the clues
   }
