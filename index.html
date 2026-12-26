@@ -3840,7 +3840,7 @@ function spawnShadowHunter() {
   if (SK.killer) return;
   SK.killer = { x: ROOM_GEO.cx, y: ROOM_GEO.botY - 24, dir: "u", stun: 0, flash: 0 };
   SFX.killerThud();
-  hintMsg = { text: document.documentElement.classList.contains("touch") ? "Shadow Hunter! It can't die. Tap DASH to escape or NOVA to stun it (3s)!" : "Shadow Hunter! It can't die. SHIFT to dash away or Q (Nova) to stun it (3s)!", until: Date.now() + 6000 };
+  hintMsg = { text: document.documentElement.classList.contains("touch") ? "Shadow Hunter! It can't die. Tap NOVA to stop Shadow Hunter for 3 seconds, or DASH to escape!" : "Shadow Hunter! It can't die. Press Q (Nova) to stop Shadow Hunter for 3 seconds, or SHIFT to dash away!", until: Date.now() + 6000 };
 }
 function clearRoomWave(ri) {
   SK.roomState[ri] = "cleared";
@@ -5825,11 +5825,17 @@ function drawRoomsScene() {
   SK.enemies.forEach(en => sortList.push({ sortY: en.y + 6, draw: () => drawCombatEnemy(en) }));
   if (ghostMode && ghost && !ghostBanished) sortList.push({ sortY: ghost.y + 6, draw: drawGhost });
   if (SK.killer) sortList.push({ sortY: SK.killer.y + 6, draw: () => {
+    ctx.save(); const k = SK.killer, rad = 34 + 6 * Math.sin(performance.now() / 150);
+    const g = ctx.createRadialGradient(k.x, k.y - 14, 4, k.x, k.y - 14, rad);
+    g.addColorStop(0, "rgba(255,227,136,.75)"); g.addColorStop(1, "rgba(255,227,136,0)");
+    ctx.fillStyle = g; ctx.fillRect(k.x - rad, k.y - 14 - rad, rad * 2, rad * 2); ctx.restore();
     drawShadowHunter();
     ctx.save(); ctx.font = "8px 'Press Start 2P', monospace"; ctx.textAlign = "center";
-    const tip = SK.killer.stun > 0 ? "STUNNED!" : (document.documentElement.classList.contains("touch") ? "TAP NOVA = STUN" : "PRESS Q = STUN");
+    const tip = SK.killer.stun > 0 ? "STUNNED!" : (document.documentElement.classList.contains("touch") ? "TAP NOVA TO STOP SHADOW HUNTER" : "PRESS Q TO STOP SHADOW HUNTER");
     ctx.lineWidth = 3; ctx.strokeStyle = "#14101c"; ctx.strokeText(tip, SK.killer.x, SK.killer.y - 44);
-    ctx.fillStyle = "#ffe388"; ctx.fillText(tip, SK.killer.x, SK.killer.y - 44); ctx.restore();
+    ctx.fillStyle = "#ffe388"; ctx.fillText(tip, SK.killer.x, SK.killer.y - 44);
+    if (!(SK.killer.stun > 0)) { ctx.strokeText("FOR 3 SECONDS", SK.killer.x, SK.killer.y - 33); ctx.fillText("FOR 3 SECONDS", SK.killer.x, SK.killer.y - 33); }
+    ctx.restore();
   } });
 
   sortList.sort((a, b) => a.sortY - b.sortY);
@@ -6922,6 +6928,19 @@ function spectre(c,x,y,z,t,al,ears,eye){c.save();c.translate(x,y+Math.sin(t*2.4)
 drawGhost=()=>{const t=Date.now()/1000;
  if(L.p==="wind"){ctx.strokeStyle="rgba(255,50,80,.75)";ctx.lineWidth=5;ctx.setLineDash([10,7]);ctx.beginPath();ctx.moveTo(ghost.x,ghost.y);ctx.lineTo(ghost.x+L.x*150,ghost.y+L.y*150);ctx.stroke();ctx.setLineDash([])}
  spectre(ctx,ghost.x,ghost.y-6,.85,t,L.p==="stun"?.45:.95,ghostRound>=3,L.p==="stun"?"#8fd4e8":"#ff3658")};
+// glowing guideline from the player to the ghost, with arrows flowing toward it
+const drawGhostBody=drawGhost;
+drawGhost=()=>{drawGhostBody();if(ghostBanished)return;
+ const dx=ghost.x-player.x,dy=ghost.y-player.y,d=Math.hypot(dx,dy);if(d<50)return;
+ const t=Date.now()/1000,p=.5+.5*Math.sin(t*5);
+ ctx.save();ctx.lineCap="round";ctx.shadowColor="#ff3658";ctx.shadowBlur=14+10*p;
+ ctx.strokeStyle="rgba(255,90,120,"+(.55+.35*p)+")";ctx.lineWidth=3;ctx.setLineDash([10,10]);ctx.lineDashOffset=-t*40;
+ ctx.beginPath();ctx.moveTo(player.x+dx/d*18,player.y+dy/d*18);ctx.lineTo(ghost.x-dx/d*26,ghost.y-dy/d*26);ctx.stroke();
+ ctx.translate(ghost.x-dx/d*30,ghost.y-dy/d*30);ctx.rotate(Math.atan2(dy,dx));ctx.fillStyle="#ff8aa0";
+ ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-7,-8);ctx.lineTo(-7,8);ctx.fill();
+ ctx.beginPath();ctx.setLineDash([]);ctx.restore();
+ ctx.save();ctx.shadowColor="#ff3658";ctx.shadowBlur=18;ctx.strokeStyle="rgba(255,90,120,"+(.35+.45*p)+")";ctx.lineWidth=2;
+ ctx.beginPath();ctx.arc(ghost.x,ghost.y,26+5*p,0,7);ctx.stroke();ctx.restore()};
 function drawPillar(x,y){const g=ctx.createLinearGradient(x-16,0,x+16,0);g.addColorStop(0,"#2a2236");g.addColorStop(.4,"#8d80a8");g.addColorStop(1,"#1b1524");
  glow(ctx,x,y-52,45,"rgba(120,200,255,.3)");ctx.fillStyle=g;ctx.fillRect(x-14,y-48,28,56);ctx.fillRect(x-19,y+4,38,9);ctx.fillRect(x-19,y-54,38,8);
  ctx.fillStyle="#bfe9ff";ctx.beginPath();ctx.ellipse(x,y-58,4,7+Math.sin(Date.now()/120+x),0,0,TAU);ctx.fill()}
@@ -7024,6 +7043,18 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
   const baseUpdate = update;
   update = k => baseUpdate(cur && cur.slow && !endAt && performance.now() - shownAt < 6000 ? k * 0.2 : k);
 
+  const foe = document.createElement("div");
+  foe.style.cssText = "position:fixed;z-index:30;border-radius:50%;border:3px solid #ffd873;box-shadow:0 0 22px 8px #ffd873,inset 0 0 16px #ffd873;pointer-events:none;display:none";
+  document.body.appendChild(foe);
+  function markFoe() {
+    const e = cur && ["dash", "shoot", "nova"].includes(cur.id) && !el("coachCard").hidden &&
+      (SK.enemies || []).slice().sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y))[0];
+    foe.style.display = e ? "block" : "none";
+    if (!e) return;
+    const cr = canvas.getBoundingClientRect(), z = CAM.z * cr.width / canvas.width, d = 48 * z;
+    Object.assign(foe.style, { width: d + "px", height: d + "px", left: cr.left + (e.x - CAM.x) * z - d / 2 - 3 + "px",
+      top: cr.top + (e.y - 14 - CAM.y) * CAM.z * cr.height / canvas.height - d / 2 - 3 + "px", opacity: .7 + .3 * Math.sin(performance.now() / 150) });
+  }
   function place() {
     const touch = document.documentElement.classList.contains("touch");
     const ring = el("coachRing"), card = el("coachCard");
@@ -7061,6 +7092,7 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
   }
   function tick() {
     requestAnimationFrame(tick);
+    markFoe();
     if (scene !== "rooms" || isPortrait()) return hide();
     if (firstVisit === null) { // decided once per page load, when Level 1 is first played
       try { firstVisit = !sessionStorage.getItem(KEY + "_seen"); sessionStorage.setItem(KEY + "_seen", "1"); } catch (e) { firstVisit = true; }
