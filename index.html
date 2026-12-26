@@ -814,7 +814,8 @@ html.touch #actBtn.ctx-small {
 body.on-title #touchPad, body.on-level2 #touchPad { display: none !important; }
 body.on-intro #touchPad, body.on-intro #touchPad * { visibility: hidden !important; }
 body.on-lobby #shootBtn, body.on-lobby #dashBtn, body.on-lobby #novaBtn { display: none !important; }
-html.touch body.on-lobby #actBtn.ctx-small { right: 18px !important; bottom: 18px !important; width: 72px !important; height: 72px !important; border-radius: 50% !important; }
+html.touch body.on-lobby #actBtn.ctx-small { right: 18px !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 26px) !important; width: var(--ctl) !important; height: var(--ctl) !important; border-radius: 50% !important; font-size: 12px !important; }   /* same size as the joystick */
+html.dev-tablet.touch body.on-lobby #actBtn.ctx-small { bottom: calc(env(safe-area-inset-bottom, 0px) + 34px) !important; }
 /* ===== Bold, unmistakable Soul Knight HP / Shield / Combo HUD ===== */
 #skHud {
   position: fixed; z-index: 112; left: calc(env(safe-area-inset-left, 0px) + 10px);
