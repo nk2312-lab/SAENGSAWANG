@@ -1055,6 +1055,7 @@ html.ios-web #rotOverlay .rot-ios, html.ios-web #rotOverlay .rot-small { width: 
 </div>
 <div id="clueToast" onclick="openNotebook()"></div>
 <style>#retryBanner{font-family:"Press Start 2P",monospace!important;font-weight:400!important;letter-spacing:0!important;-webkit-font-smoothing:none}</style>
+<style>html body #guideLabel,html body #coachCard,html body #coachCard *{font-size:clamp(9px,1.9vmin,15px)!important}html body #guideLabel{max-width:min(96vw,50em)!important}</style>
 <div id="retryBanner" class="hidden"></div>
 
 <!-- Soul-Knight style Buff Pick Modal -->
@@ -3102,7 +3103,7 @@ function walkTo(tx, ty, cb) { clearInput(); auto = {tx, ty, cb}; }
 function goScene(sc) {
   scene = sc; clearInput();
   if (sc === "rooms") { player.x = ROOM_GEO.sx; player.y = ROOM_GEO.sy; player.dir = "d"; }
-  else { player.x = LB.sx; player.y = LB.sy + 55; player.dir = "u"; }
+  else { player.x = LB.vw - 110; player.y = LB.minY + 40; player.dir = "l"; }
 }
 
 function talkStaff() {
@@ -3195,7 +3196,7 @@ function interactables() {
   return [
     {x:LB.cx, y:LB.deskY, click:55, near:110, label:"TALK", act:talkStaff},
     {x:LB.px, y:LB.py, click:45, near:100, label:"TALK", act:talkPolice},
-    {x:LB.sx + 55, y:LB.sy + 45, click:55, near:100, label:"ROOMS", act:() => { SFX.click(); goScene("rooms"); snapCam(); SFX.syncAmbience(); }}
+    {x:LB.vw - 55, y:LB.wallH + 80, click:65, near:100, label:"ROOMS", act:() => { SFX.click(); goScene("rooms"); snapCam(); SFX.syncAmbience(); }}
   ];
 }
 
@@ -4429,6 +4430,7 @@ document.body.appendChild(guideRing);
 // same floating glow as the "Clue found!" tip
 const guideLabel = document.createElement("div");
 guideLabel.style.cssText = "position:fixed;z-index:9001;width:max-content;max-width:min(96vw,440px);text-align:center;color:#fff4d6;font:9px/1.6 'Press Start 2P',Kanit,monospace;pointer-events:none;display:none;animation:coachWord 1.2s ease-in-out infinite";
+guideLabel.id = "guideLabel";
 document.body.appendChild(guideLabel);
 function guideTargets() {
   const touch = document.documentElement.classList.contains("touch");
@@ -5841,7 +5843,8 @@ function drawShadowHunter() {
 function glowIf(o) {
   const on = !!o && o === window.litObj;
   ctx.shadowColor = on ? "#ffd873" : "transparent";
-  ctx.shadowBlur = on ? 18 + 12 * Math.sin(performance.now() / 190) : 0;
+  const size = on ? Math.min(2.2, Math.max(1, Math.min(innerWidth, innerHeight) / 390)) * canvas.width / (canvas.getBoundingClientRect().width || canvas.width) : 0;
+  ctx.shadowBlur = size * (18 + 12 * Math.sin(performance.now() / 190));
 }
 function drawRoomsScene() {
   drawBuildingStructure();
@@ -6343,6 +6346,21 @@ function drawKeyRack(x, y) {
 }
 // draw something k times bigger while (x, y), usually its foot, stays put
 function bigger(x, y, k, fn) { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y); fn(); ctx.restore(); }
+// right-hand wall seen at an angle: u runs along the wall, v is height above its floor line
+function drawSideElevator(vw, wallH) {
+  ctx.save(); ctx.translate(vw - 150, wallH); ctx.transform(1, 1.2, 0, 1, 0, 0);
+  const R = (c, u, v, w, h) => { ctx.fillStyle = c; ctx.fillRect(u, v, w, h); };
+  R("#4a302e", 0, -wallH - 180, 150, wallH + 170);                                   // side wall
+  for (let u = 26; u < 150; u += 42) R("#63423c", u, -wallH - 170, 3, wallH + 170);
+  R("#2b1d1c", 0, -6, 150, 6); R("#6b4a42", 0, -wallH - 170, 3, wallH + 170);        // skirting and corner
+  ctx.translate(40, 0);
+  R("#2e211f", 14, -140, 82, 140); R("#e7c76a", 18, -116, 74, 3);                    // frame
+  R("#14101c", 36, -136, 38, 16); R("#ff6a4a", 52, -133, 6, 3); R("#ff6a4a", 49, -130, 12, 3); R("#ff6a4a", 46, -127, 18, 3);
+  R("#8d7b72", 20, -110, 34, 110); R("#8d7b72", 56, -110, 34, 110); R("#a9968a", 25, -104, 5, 98); R("#a9968a", 61, -104, 5, 98);
+  R("#5a4a46", 49, -64, 3, 18); R("#5a4a46", 58, -64, 3, 18);
+  ctx.fillStyle = "#f2d58b"; ctx.font = '8px "Press Start 2P"'; ctx.textAlign = "center"; ctx.fillText("ELEVATOR", 55, -148);
+  ctx.restore();
+}
 function drawLobby() {
   const {vw, vh, wallH, cx, cW, cH, cCy, px, py, sx, sy} = LB;
   ctx.fillStyle = "#5a3e3a"; ctx.fillRect(0,0,vw,wallH);
@@ -6365,7 +6383,7 @@ function drawLobby() {
   }
   ctx.fillStyle = "#3a2825"; ctx.fillRect(cx-170,14+signDy,340,56);
   ctx.fillStyle = "#f2d58b"; ctx.font = '14px "Press Start 2P"'; ctx.textAlign = "center"; ctx.fillText("THE SPIRIT INN",cx,50+signDy); ctx.textAlign = "left";
-  drawWindow(cx-380,42); drawWindow(cx+300,42); drawLantern(cx-210,0,3,10); drawLantern(cx+210,0,3,10);
+  drawWindow(cx-380,42); drawLantern(cx-210,0,3,10); drawLantern(cx+210,0,3,10);
   bigger(78, wallH+50, 1.35, () => drawPlant(60,wallH+10));
 
   // mirrored seating areas in the front corners, keys behind the desk, water by the wall
@@ -6384,12 +6402,7 @@ function drawLobby() {
   ctx.fillStyle = "#f2d58b"; ctx.font = '8px "Press Start 2P"'; ctx.textAlign = "center"; ctx.fillText("SERVICE",cx,219); ctx.textAlign = "left";
   });
 
-  { const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(sx + x, sy + y - 24, w, h); };
-    R("#3a2825", -8, -36, 126, 144); R("#e7c76a", 0, -6, 110, 3);                     // frame
-    R("#14101c", 34, -30, 42, 18); R("#ff6a4a", 51, -26, 8, 3); R("#ff6a4a", 48, -23, 14, 3); R("#ff6a4a", 45, -20, 20, 3);
-    R("#8d7b72", 4, 0, 50, 104); R("#8d7b72", 56, 0, 50, 104); R("#a9968a", 10, 6, 6, 92); R("#a9968a", 62, 6, 6, 92);
-    R("#5a4a46", 46, 44, 4, 18); R("#5a4a46", 60, 44, 4, 18);
-    ctx.fillStyle = "#f2d58b"; ctx.font = '8px "Press Start 2P"'; ctx.textAlign = "center"; ctx.fillText("ELEVATOR", sx + 55, sy - 66); ctx.textAlign = "left"; }
+  drawSideElevator(vw, wallH);
 
   drawPerson(px,py,"#3e5f8a","#22304a");
   ctx.fillStyle = "#f2d58b"; ctx.font = '8px "Press Start 2P"'; ctx.fillText("POLICE",px-32,py+38);
