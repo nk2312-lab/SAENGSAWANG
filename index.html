@@ -1754,7 +1754,7 @@ function nextCase() {
   if (!queue.length) {
     const idx = CASES.map((_,i) => i).filter(i => l1Mode === "all" || missed1.includes(CASES[i].word));
     queue = shuffle(idx.length ? idx : CASES.map((_,i) => i)); runTotal = queue.length; caseNo = 0; score = 0;
-    seenWords = []; runRes = {all: {}, gap: {}}; gapNeed = gapRand(); ghostClearedFloors = new Set(); ghostRound = 0; runMistakes = 0; ghostCatches = 0;
+    seenWords = []; runRes = {all: {}, gap: {}}; gapNeed = gapRand(); guideCount = {}; ghostClearedFloors = new Set(); ghostRound = 0; runMistakes = 0; ghostCatches = 0;
     pendingPoliceReport = false;
     floorFireflies = [];
     resetCombatStats(true);
@@ -4414,6 +4414,53 @@ function updateCombat(dt) {
     nCd.textContent = SK.novaCd > 0 ? Math.ceil(SK.novaCd) : "";
   }
 }
+
+// ===== First-encounter guides: anything new on screen gets a tip, twice per kind, on any floor =====
+let guideCount = {}, guideSeen = new WeakSet(), guideNow = null;
+const guideRing = document.createElement("div");
+guideRing.style.cssText = "position:fixed;z-index:30;border-radius:50%;border:3px solid #ffd873;box-shadow:0 0 16px 5px #ffd873;pointer-events:none;display:none";
+document.body.appendChild(guideRing);
+function guideTargets() {
+  const touch = document.documentElement.classList.contains("touch");
+  const fire = touch ? "Hold FIRE" : "Hold SPACE", nova = touch ? "Tap NOVA" : "Press Q", dash = touch ? "DASH" : "SHIFT";
+  const drops = kind => (SK.drops || []).filter(d => d.kind === kind);
+  return [
+    ["phantom", (SK.enemies || []).filter(e => e.kind === "boss"), fire + " to defeat " + (SK.bossKind === "final" ? "Pink Cat-Eared Phantom!" : "Phantom!")],
+    ["hunter", SK.killer ? [SK.killer] : [], nova + " to stop Shadow Hunter for 3 seconds!"],
+    ["darkghost", ghostMode && ghost && !ghostBanished ? [ghost] : [], "This ghost can't be shot. Keep away, " + dash + " to escape!"],
+    ["chaser", (SK.enemies || []).filter(e => e.kind === "chaser"), "This ghost chases you! " + fire + " to shoot it!"],
+    ["spitter", (SK.enemies || []).filter(e => e.kind === "spitter"), "This ghost spits at you! Dodge and " + fire + "!"],
+    ["clue", drops("clue"), "Walk to the letter to get a clue!"],
+    ["heart", drops("heart"), "Walk to the heart to heal!"],
+    ["coin", drops("coin"), "Walk to the coin to collect gold!"],
+    ["crate", SK.crates || [], "Shoot the crate to find items!"]
+  ];
+}
+function guideTick() {
+  requestAnimationFrame(guideTick);
+  if (scene !== "rooms" || anyModal() || dialogue) { guideRing.style.display = "none"; return; }
+  const cr = canvas.getBoundingClientRect(), zx = CAM.z * cr.width / canvas.width, zy = CAM.z * cr.height / canvas.height;
+  const at = o => ({ x: (o.x - CAM.x) * zx, y: (o.y - 10 - CAM.y) * zy });
+  const visible = o => { const q = at(o); return q.x > 20 && q.y > 20 && q.x < cr.width - 20 && q.y < cr.height - 20; };
+  const now = Date.now();
+  if (!guideNow || now > guideNow.until) {
+    guideNow = null; guideRing.style.display = "none";
+    if (hintMsg && now < hintMsg.until) return; // let the current message finish
+    for (const [type, list, text] of guideTargets()) {
+      if ((guideCount[type] || 0) >= 2) continue;
+      const o = list.find(x => !guideSeen.has(x) && visible(x));
+      if (!o) continue;
+      guideSeen.add(o); guideCount[type] = (guideCount[type] || 0) + 1;
+      guideNow = { o, until: now + 4500 }; hintMsg = { text, until: now + 4500 };
+      break;
+    }
+    return;
+  }
+  const q = at(guideNow.o), d = 48 * zx;
+  Object.assign(guideRing.style, { display: visible(guideNow.o) ? "block" : "none", width: d + "px", height: d + "px",
+    left: cr.left + q.x - d / 2 - 3 + "px", top: cr.top + q.y - d / 2 - 3 + "px" });
+}
+setTimeout(guideTick, 0);
 
 function update(k) {
   k = k || 1;
