@@ -1543,19 +1543,25 @@ const SFX = (() => {
   const liftOpen = () => { noise(0.8, 0.14, 700); tone(90, 0.7, "sine", 0.1, 60); tone(1568, 1.0, "sine", 0.36, null, 0.15); tone(3136, 0.5, "sine", 0.11, null, 0.15); };
   let introG = null;
   function introStop() { if (!introG) return; const g = introG, t = ctxA.currentTime; introG = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.15); setTimeout(() => g.disconnect(), 900); }
-  function introBuild() {   // suspense swell in front of the tower
+  function introBuild() {   // howling, whistling wind in front of the tower
     if (muted || document.hidden) return;
     const c = ensure(); if (!c || !master) return;
     introStop();
-    const t = c.currentTime, g = introG = c.createGain(), f = c.createBiquadFilter();
-    g.gain.setValueAtTime(0.02, t); g.gain.linearRampToValueAtTime(0.28, t + 7.8); g.gain.linearRampToValueAtTime(0, t + 8.8); g.connect(master);
-    f.type = "lowpass"; f.frequency.setValueAtTime(180, t); f.frequency.exponentialRampToValueAtTime(1600, t + 7.8); f.connect(g);
-    [55, 55.6, 82.4].forEach(hz => { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(hz, t); o.frequency.exponentialRampToValueAtTime(hz * 1.5, t + 8); o.connect(f); o.start(t); o.stop(t + 9); });
-    [0.3, 1.9, 3.3, 4.5, 5.5, 6.3, 6.9, 7.4, 7.8].forEach(at => {   // drum beats that speed up
-      const o = c.createOscillator(), e = c.createGain();
-      o.frequency.setValueAtTime(110, t + at); o.frequency.exponentialRampToValueAtTime(38, t + at + 0.3);
-      e.gain.setValueAtTime(2.2, t + at); e.gain.exponentialRampToValueAtTime(0.01, t + at + 0.4);
-      o.connect(e); e.connect(g); o.start(t + at); o.stop(t + at + 0.45);
+    const t = c.currentTime, g = introG = c.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 1.2); g.gain.setValueAtTime(1, t + 7.6); g.gain.linearRampToValueAtTime(0, t + 9); g.connect(master);
+    const len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    // [filter, sharpness (higher = more whistle), volume, pitch path over ~9s]
+    [["lowpass", 0.7, 0.14, [300, 520, 280, 600, 320]],
+     ["bandpass", 28, 1.4, [700, 1150, 800, 1350, 750]],
+     ["bandpass", 40, 1.0, [1500, 1100, 1900, 1300, 1700]]].forEach(([type, q, vol, path]) => {
+      const n = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain();
+      n.buffer = buf; n.loop = true; f.type = type; f.Q.value = q;
+      f.frequency.setValueAtTime(path[0], t);
+      path.slice(1).forEach((hz, i) => f.frequency.exponentialRampToValueAtTime(hz, t + (i + 1) * 2.2));
+      v.gain.setValueAtTime(vol * 0.4, t);
+      [1, 0.35, 1.1, 0.5].forEach((k, i) => v.gain.linearRampToValueAtTime(vol * k, t + (i + 1) * 2.1));   // gusts
+      n.connect(f); f.connect(v); v.connect(g); n.start(t, Math.random()); n.stop(t + 9.2);
     });
   }
   const elevator = glitch => {
