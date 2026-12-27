@@ -5134,7 +5134,7 @@ function drawIntro() {
   if (t >= INTRO_LEN) { finishIntro(); return; }
   const u = H / 680, cx = W / 2, hz = H * 0.70;
   const c01 = x => Math.max(0, Math.min(1, x)), ease = x => { x = c01(x); return x * x * (3 - 2 * x); };
-  const oy = -(1 - ease(t / 3.8)) * H * 0.40;                    // the camera tilts up from the street to the roof
+  const oy = 0;                                                   // no camera tilt: the whole tower is in view from the start
   const sg = ctx.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, "#01121f"); sg.addColorStop(0.55, "#04324f"); sg.addColorStop(1, "#0a4a70");
   ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.translate(0, Math.round(oy));
