@@ -1549,7 +1549,7 @@ const SFX = (() => {
     const c = ensure(); if (!c || !master) return;
     introStop();
     const t = c.currentTime, g = introG = c.createGain();
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.2, t + 1.2); g.gain.setValueAtTime(0.2, t + 7.6); g.gain.linearRampToValueAtTime(0, t + 9); g.connect(master);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.08, t + 1.2); g.gain.setValueAtTime(0.08, t + 7.6); g.gain.linearRampToValueAtTime(0, t + 9); g.connect(master);
     const len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     // [filter, sharpness (higher = more whistle), volume, pitch path over ~9s]
@@ -5228,8 +5228,7 @@ function drawIntro() {
     const fs = Math.max(10, Math.round(14 * Math.min(u, W / 760)));
     ctx.font = fs + 'px "Press Start 2P"';
     const full = ctx.measureText(c[2]).width + 32, n = Math.min(c[2].length, Math.floor((t - c[0]) * 22));
-    ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(W * 0.03, H - fs * 4.2, full, fs * 2.6);
-    ctx.fillStyle = "#f2d58b"; ctx.fillText(c[2].slice(0, n), W * 0.03 + 16, H - fs * 4.2 + fs * 1.75);
+    ctx.fillStyle = "#f2d58b"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6; ctx.fillText(c[2].slice(0, n), W * 0.03 + 16, H - fs * 4.2 + fs * 1.75); ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
   }
   const fa = t < 0.5 ? 1 - t / 0.5 : (t > INTRO_LEN - 1 ? t - (INTRO_LEN - 1) : 0);
   if (fa > 0) { ctx.fillStyle = "rgba(0,0,0," + Math.min(1, fa).toFixed(3) + ")"; ctx.fillRect(0, 0, W, H); }
@@ -7660,7 +7659,7 @@ const gShow = k => {
   })();
 })();
 </script>
-<style>#liftMsg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7000;pointer-events:none;width:max-content;max-width:86vw;box-sizing:border-box;padding:16px 20px;border:3px solid #e7c76a;border-radius:12px;background:rgba(35,32,47,.85);color:#fff3c4;font:clamp(11px,2.6vmin,20px)/1.9 'Press Start 2P',monospace;text-align:center;animation:liftGlow 1.2s ease-in-out infinite alternate}#liftMsg[hidden]{display:none}@keyframes liftGlow{from{box-shadow:0 0 6px #ffd45c;text-shadow:0 0 4px #ffd45c}to{box-shadow:0 0 24px #ffd45c;text-shadow:0 0 14px #ffd45c}}</style>
+<style>#liftMsg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7000;pointer-events:none;width:max-content;max-width:86vw;box-sizing:border-box;color:#fff3c4;font:clamp(11px,2.6vmin,20px)/1.9 'Press Start 2P',monospace;text-align:center;animation:liftGlow 1.2s ease-in-out infinite alternate}#liftMsg[hidden]{display:none}@keyframes liftGlow{from{text-shadow:0 2px 2px #000,0 0 4px #ffb52e}to{text-shadow:0 2px 2px #000,0 0 18px #ffd45c,0 0 30px #ffb52e}}</style>
 <div id="liftMsg" hidden role="status">Take the elevator and report to the police!</div>
 <script>(function () {
 const gSt = {};
