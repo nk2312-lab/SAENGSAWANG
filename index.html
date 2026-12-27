@@ -7340,8 +7340,22 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
     { id: "notes", btn: "nbBtn", pc: "Clue found! Click NOTES to read it", m: "Clue found! Tap NOTES to read it",
       when: () => caseNo === 1 && found.filter(Boolean).length <= 2 && el("nbBtn").classList.contains("show") && !!SK.lastClue && performance.now() - SK.lastClue.read < 4000, did: () => !el("meetingModal").classList.contains("hidden") }
   ];
+const gSt = {};
+const gN = () => { try { return JSON.parse(localStorage.getItem("ss_guide_n")) || {}; } catch (e) { return gMem; } };
+let gMem = {};
+const gLeft = k => !!(gSt[k] && gSt[k].on) || (gN()[k] || 0) < 2;
+const gOff = pre => { for (const k in gSt) if (k.startsWith(pre) && gSt[k].on) { gSt[k].on = false; gSt[k].at = Date.now(); } };
+const gShow = k => {
+  const t = gSt[k] || (gSt[k] = { on: false, at: 0 });
+  if (t.on) return true;
+  if (Date.now() - t.at >= 1000) {
+    const n = gN(); if ((n[k] || 0) >= 2) return false;
+    n[k] = (n[k] || 0) + 1; gMem = n; try { localStorage.setItem("ss_guide_n", JSON.stringify(n)); } catch (e) {}
+  }
+  return (t.on = true);
+};
   let cur = null, start = null, shownAt = 0, endAt = 0, word = null, skipped = false;
-  const hide = () => { document.querySelectorAll(".coach-lit").forEach(e => e.classList.remove("coach-lit")); el("nbBtn").classList.remove("coach-glow"); cur = null; endAt = 0; el("coachRing").hidden = el("coachCard").hidden = true; };
+  const hide = () => { gOff("c1_"); document.querySelectorAll(".coach-lit").forEach(e => e.classList.remove("coach-lit")); el("nbBtn").classList.remove("coach-glow"); cur = null; endAt = 0; el("coachRing").hidden = el("coachCard").hidden = true; };
   const finish = () => { done[cur.id] = 1; save(); hide(); };
   const used = () => { if (cur && cur.id === "use") finish(); };
   addEventListener("keydown", e => { if (e.code === "KeyF") used(); }, true);
@@ -7416,11 +7430,11 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
     const touch = document.documentElement.classList.contains("touch");
     // one message on screen at a time: stay hidden while the top message or a glowing guide is up
     if (!el("hunterWarn")?.hidden || (hintMsg && Date.now() < hintMsg.until) || (guideNow && Date.now() <= guideNow.until)) {
-      el("coachRing").hidden = el("coachCard").hidden = true;
+      gOff("c1_"); el("coachRing").hidden = el("coachCard").hidden = true;
       document.querySelectorAll(".coach-lit").forEach(e => e.classList.remove("coach-lit"));
       return;
     }
-    const next = STEPS.find(s => !done[s.id] && s.when());
+    const next = STEPS.find(s => !done[s.id] && s.when() && gLeft("c1_" + s.id));
     // keep the current tip unless a more urgent one appears
     if (next && (!cur || (!cur.slow && (next.slow || next.id === "notes")))) {
       cur = next; start = { x: player.x, y: player.y }; shownAt = performance.now(); endAt = 0;
@@ -7436,6 +7450,7 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
     el("nbBtn").classList.toggle("coach-glow", !!cur && cur.id === "notes");
     if (!cur) return;
     if (cur.id !== "notes" && !endAt && performance.now() - shownAt > 13000) return finish(); // NOTES glows until clicked
+    gOff("c1_" + (cur.id === "notes" ? "" : "notes")); if (!gShow("c1_" + cur.id)) return hide();
     place();
   }
   requestAnimationFrame(tick);
@@ -7461,8 +7476,22 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
     { id: "look", when: () => true, pc: "Click the screen, then move the mouse to look around", m: "Drag the screen to turn", did: s => Math.abs(yaw - s.yaw) > 0.5 },
     { id: "map", when: () => true, el: "map", pc: "Press M or click the map to enlarge it", m: "Tap the map to enlarge it", did: () => id("map").classList.contains("big") }
   ];
+const gSt = {};
+const gN = () => { try { return JSON.parse(localStorage.getItem("ss_guide_n")) || {}; } catch (e) { return gMem; } };
+let gMem = {};
+const gLeft = k => !!(gSt[k] && gSt[k].on) || (gN()[k] || 0) < 2;
+const gOff = pre => { for (const k in gSt) if (k.startsWith(pre) && gSt[k].on) { gSt[k].on = false; gSt[k].at = Date.now(); } };
+const gShow = k => {
+  const t = gSt[k] || (gSt[k] = { on: false, at: 0 });
+  if (t.on) return true;
+  if (Date.now() - t.at >= 1000) {
+    const n = gN(); if ((n[k] || 0) >= 2) return false;
+    n[k] = (n[k] || 0) + 1; gMem = n; try { localStorage.setItem("ss_guide_n", JSON.stringify(n)); } catch (e) {}
+  }
+  return (t.on = true);
+};
   let cur = null, s = null, endAt = 0, word = null, skipped = false;
-  const hide = () => { document.querySelectorAll(".coach-lit").forEach(e => e.classList.remove("coach-lit")); ring.hidden = card.hidden = true; };
+  const hide = () => { gOff("l2_"); document.querySelectorAll(".coach-lit").forEach(e => e.classList.remove("coach-lit")); ring.hidden = card.hidden = true; };
   const used = () => { if (s) s.used = true; };
   addEventListener("keydown", e => { if (e.code === "KeyE") used(); }, true);
   addEventListener("pointerup", e => { if (e.target.id === "c" || e.target.id === "pr") used(); }, true);
@@ -7475,7 +7504,7 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
     const n = solved.filter(Boolean).length;
     if (n >= 2 || skipped) return hide();
     if (word !== n) { word = n; done = {}; cur = null; endAt = 0; }
-    const next = STEPS.find(t => !done[t.id] && t.when());
+    const next = STEPS.find(t => !done[t.id] && t.when() && gLeft("l2_" + t.id));
     // door and letter tips interrupt the general ones, and leave when you walk away
     if (cur && !endAt && cur.el === "pr" && !cur.when()) cur = null;
     if (next && (!cur || (next.el === "pr" && cur.el !== "pr"))) {
@@ -7483,6 +7512,7 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
       card.firstChild.textContent = touch ? cur.m : cur.pc;
     }
     if (!cur) return hide();
+    if (!gShow("l2_" + cur.id)) { cur = null; return hide(); }
     card.hidden = false;
     const t = cur.el && id(cur.el), r = t && t.getBoundingClientRect();
     // map tip sits beside the minimap; the others stay in the upper middle
@@ -7535,16 +7565,33 @@ html body #solveTip{font-size:clamp(10px,2.2vmin,17px)}
 <script>
 /* all 4 letters found: glow NOTES and say so, without opening it */
 (function () {
+const gSt = {};
+const gN = () => { try { return JSON.parse(localStorage.getItem("ss_guide_n")) || {}; } catch (e) { return gMem; } };
+let gMem = {};
+const gLeft = k => !!(gSt[k] && gSt[k].on) || (gN()[k] || 0) < 2;
+const gOff = pre => { for (const k in gSt) if (k.startsWith(pre) && gSt[k].on) { gSt[k].on = false; gSt[k].at = Date.now(); } };
+const gShow = k => {
+  const t = gSt[k] || (gSt[k] = { on: false, at: 0 });
+  if (t.on) return true;
+  if (Date.now() - t.at >= 1000) {
+    const n = gN(); if ((n[k] || 0) >= 2) return false;
+    n[k] = (n[k] || 0) + 1; gMem = n; try { localStorage.setItem("ss_guide_n", JSON.stringify(n)); } catch (e) {}
+  }
+  return (t.on = true);
+};
+
   const el = id => document.getElementById(id), tip = el("solveTip"), btn = el("nbBtn");
   (function tick() {
     requestAnimationFrame(tick);
     const ready = scene === "rooms" && !caseSolved && found.filter(Boolean).length >= 3 && !dialogue && !anyModal() && !ghostCutscene;
     const retry = SK.retry && scene === "rooms" && !caseSolved && !dialogue && !anyModal() && !ghostCutscene;
-    btn.classList.toggle("solve-glow", ready || retry);
-    // one message at a time: the text waits for any other tip (the button keeps glowing)
+        // one message at a time: the text waits for any other tip (the button keeps glowing)
     const busy = (hintMsg && Date.now() < hintMsg.until) || (guideNow && Date.now() <= guideNow.until) ||
       !el("coachCard").hidden || !el("hunterWarn").hidden;
-    tip.hidden = !retry && (!ready || busy);
+    const on = !retry && ready && !busy && gShow("notes");
+    if (!on) gOff("notes");
+    btn.classList.toggle("solve-glow", on || retry);
+    tip.hidden = !retry && !on;
     if (tip.hidden) return;
     tip.textContent = retry ? "Try again!" : (document.documentElement.classList.contains("touch") ? "Tap" : "Click") + " NOTES to solve the case!" + (found.every(Boolean) || floorPaid ? "" : " Or find 1 more clue for Gold x4.");
     const r = btn.getBoundingClientRect();
@@ -7555,6 +7602,22 @@ html body #solveTip{font-size:clamp(10px,2.2vmin,17px)}
 </script>
 <style>#liftMsg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7000;pointer-events:none;width:max-content;max-width:86vw;box-sizing:border-box;padding:16px 20px;border:3px solid #e7c76a;border-radius:12px;background:rgba(35,32,47,.85);color:#fff3c4;font:clamp(11px,2.6vmin,20px)/1.9 'Press Start 2P',monospace;text-align:center;animation:liftGlow 1.2s ease-in-out infinite alternate}#liftMsg[hidden]{display:none}@keyframes liftGlow{from{box-shadow:0 0 6px #ffd45c;text-shadow:0 0 4px #ffd45c}to{box-shadow:0 0 24px #ffd45c;text-shadow:0 0 14px #ffd45c}}</style>
 <div id="liftMsg" hidden role="status">Take the elevator and report to the police!</div>
-<script>setInterval(() => { document.getElementById("liftMsg").hidden = !(reportAtLift() && !dialogue && !anyModal()); }, 200);</script>
+<script>(function () {
+const gSt = {};
+const gN = () => { try { return JSON.parse(localStorage.getItem("ss_guide_n")) || {}; } catch (e) { return gMem; } };
+let gMem = {};
+const gLeft = k => !!(gSt[k] && gSt[k].on) || (gN()[k] || 0) < 2;
+const gOff = pre => { for (const k in gSt) if (k.startsWith(pre) && gSt[k].on) { gSt[k].on = false; gSt[k].at = Date.now(); } };
+const gShow = k => {
+  const t = gSt[k] || (gSt[k] = { on: false, at: 0 });
+  if (t.on) return true;
+  if (Date.now() - t.at >= 1000) {
+    const n = gN(); if ((n[k] || 0) >= 2) return false;
+    n[k] = (n[k] || 0) + 1; gMem = n; try { localStorage.setItem("ss_guide_n", JSON.stringify(n)); } catch (e) {}
+  }
+  return (t.on = true);
+};
+setInterval(() => { const el = document.getElementById("liftMsg"); const on = reportAtLift() && !dialogue && !anyModal() && gShow("lift"); if (!on) gOff("lift"); el.hidden = !on; }, 200);
+})();</script>
 </body>
 </html>
