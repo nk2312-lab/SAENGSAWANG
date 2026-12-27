@@ -7590,7 +7590,7 @@ const gShow = k => {
       !el("coachCard").hidden || !el("hunterWarn").hidden;
     const on = !retry && ready && !busy && gShow("notes");
     if (!on) gOff("notes");
-    btn.classList.toggle("solve-glow", on || retry);
+    btn.classList.toggle("solve-glow", on || retry || (ready && found.every(Boolean)));   // 4/4: always glows, text only the first 2 times
     tip.hidden = !retry && !on;
     if (tip.hidden) return;
     tip.textContent = retry ? "Try again!" : (document.documentElement.classList.contains("touch") ? "Tap" : "Click") + " NOTES to solve the case!" + (found.every(Boolean) || floorPaid ? "" : " Or find 1 more clue for Gold x4.");
