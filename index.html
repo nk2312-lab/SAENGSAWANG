@@ -6476,11 +6476,11 @@ function crewPlan() {
   return {
     groups: [
       [{k:"csi", a:[cx-150, wallH+106], b:[cx-28, wallH+120], say:"Blood sample ready."}, {k:"sleuth", a:[cx+140, wallH+106], b:[cx+30, wallH+120], say:"Send it to the lab."}],
-      [{k:"officer", a:[cx+262, cCy-30], b:[cx+200, cCy+18], say:"Exit is sealed."}, {k:"csi", a:[cx+96, cCy+22], b:[cx+146, cCy+18], say:"Good. Keep watch."}],
+      [{k:"officer", a:[px-46, py], b:[px-46, py], say:"Exit is sealed."}],   // stands with the police officer, clear of the sofa
       [{k:"sleuth", a:[px-78, py+48], b:[px+6, py+76], say:"Any witnesses?"}, {k:"csi", a:[px+160, py+60], b:[px+62, py+76], say:"Not yet, sir."}],
       [{k:"photo", a:[cx-62, cCy+46], b:[cx+58, cCy+52], say:"Photos done."}]
     ],
-    still: [{k:"kneel", x:cx-cW/2+112, y:cCy+8}, {k:"kneel", x:cx+232, y:cCy+66}, {k:"officer", x:cx-232, y:wallH+100},
+    still: [{k:"csi", x:cx+146, y:cCy+18}, {k:"kneel", x:cx-cW/2+112, y:cCy+8}, {k:"kneel", x:cx+232, y:cCy+66}, {k:"officer", x:cx-232, y:wallH+100},
             {k:"officer", x:cx-112, y:gy}, {k:"officer", x:cx+112, y:gy}]
   };
 }
