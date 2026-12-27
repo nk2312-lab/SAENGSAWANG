@@ -7596,6 +7596,7 @@ const gShow = k => {
     tip.textContent = retry ? "Try again!" : (document.documentElement.classList.contains("touch") ? "Tap" : "Click") + " NOTES to solve the case!" + (found.every(Boolean) || floorPaid ? "" : " Or find 1 more clue for Gold x4.");
     const r = btn.getBoundingClientRect();
     tip.style.top = r.bottom + 12 + "px";
+    tip.style.left = "0px";   // measure at full width, or the old position squeezes the text
     tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.right - tip.offsetWidth)) + "px";
   })();
 })();
