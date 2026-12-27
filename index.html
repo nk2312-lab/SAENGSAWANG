@@ -1563,13 +1563,6 @@ const SFX = (() => {
       (k === 4 ? [0.1, 1, 0.3, 0] : [1, 0.7, 1.15, 0.8]).forEach((m, i) => v.gain.linearRampToValueAtTime(vol * m, t + (i + 1) * 2.1));
       n.connect(f); f.connect(v); v.connect(g); n.start(t, Math.random() * 1.9); n.stop(t + 9.2);
     });
-    for (let at = 0.4; at < 8.4; at += 0.7 + Math.random() * 0.7)          // leaves rustling: clusters of tiny crackles
-      for (let j = 0; j < 14; j++) {
-        const n = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(), st = t + at + Math.random() * 0.55;
-        n.buffer = buf; f.type = "highpass"; f.frequency.value = 2500 + Math.random() * 2500;
-        v.gain.setValueAtTime(0.05 + Math.random() * 0.1, st); v.gain.exponentialRampToValueAtTime(0.001, st + 0.05);
-        n.connect(f); f.connect(v); v.connect(g); n.start(st, Math.random() * 1.9); n.stop(st + 0.06);
-      }
   }
   const elevator = glitch => {
     noise(0.55, 0.055, 260);
