@@ -5040,11 +5040,7 @@ function drawElevatorHub() {
   ctx.strokeStyle = "#3f384a"; ctx.lineWidth = 1.5; ctx.strokeRect(ex - 16, ey - 37, 32, 13);
   ctx.fillStyle = ghostMode ? (ghostBanished ? "#9fd4ad" : "#ff3658") : (ready ? (Math.floor(Date.now() / 380) % 2 ? "#9fd4ad" : "#e7c76a") : "#ff6a4a");
   ctx.font = '9px "Press Start 2P"'; ctx.textAlign = "center"; ctx.fillText(f, ex, ey - 27); ctx.textAlign = "left";
-  if (reportAtLift()) {
-    ctx.save(); ctx.font = '10px "Press Start 2P", monospace'; ctx.textAlign = "center";
-    ctx.shadowColor = "#ffd45c"; ctx.shadowBlur = 10 + 8 * Math.sin(Date.now() / 220); ctx.fillStyle = "#fff3c4";
-    ctx.fillText("REPORT TO THE POLICE!", ex, ey - 46); ctx.fillText("REPORT TO THE POLICE!", ex, ey - 46); ctx.restore();
-  }
+
 
   ctx.fillStyle = "#2d2834"; ctx.fillRect(ex + 24, ey - 5, 8, 15);
   ctx.fillStyle = ready ? "#9fd4ad" : (ghostMode ? "#ff2e55" : "#e7c76a");
@@ -7555,5 +7551,8 @@ html body #solveTip{font-size:clamp(10px,2.2vmin,17px)}
   })();
 })();
 </script>
+<style>#liftMsg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7000;pointer-events:none;width:max-content;max-width:86vw;box-sizing:border-box;padding:16px 20px;border:3px solid #e7c76a;border-radius:12px;background:rgba(35,32,47,.85);color:#fff3c4;font:clamp(11px,2.6vmin,20px)/1.9 'Press Start 2P',monospace;text-align:center;animation:liftGlow 1.2s ease-in-out infinite alternate}#liftMsg[hidden]{display:none}@keyframes liftGlow{from{box-shadow:0 0 6px #ffd45c;text-shadow:0 0 4px #ffd45c}to{box-shadow:0 0 24px #ffd45c;text-shadow:0 0 14px #ffd45c}}</style>
+<div id="liftMsg" hidden role="status">Take the elevator and report to the police!</div>
+<script>setInterval(() => { document.getElementById("liftMsg").hidden = !(reportAtLift() && !dialogue && !anyModal()); }, 200);</script>
 </body>
 </html>
