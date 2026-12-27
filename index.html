@@ -6577,9 +6577,9 @@ function bubbleK() {
   const ctxScale = scene === "lobby" ? LB.s : (scene === "rooms" ? CAM.z : 1);
   const base = Math.min(2.2, Math.max(1, 800 / canvas.getBoundingClientRect().width));
   const m = (DEV === "mobile" || Math.min(innerWidth, innerHeight) < 600) ? 1.1 : DEV === "tablet" ? (scene === "lobby" ? 1.35 : .9) : 1;
-  // large tablets only: bubble 10% smaller
-  const bigTab = document.documentElement.classList.contains("touch") && Math.min(screen.width, screen.height) >= 700;
-  return base * m * (bigTab ? .9 : 1) / ctxScale;
+  // all tablets: bubble 10% smaller
+  const isTab = DEV === "tablet" || (document.documentElement.classList.contains("touch") && Math.min(screen.width, screen.height) >= 600);
+  return base * m * (isTab ? .9 : 1) / ctxScale;
 }
 try { document.fonts && document.fonts.load('800 14px Kanit'); } catch (e) {}   // make sure the pixel font is ready for the canvas bubble
 const BUBBLE_FONT = '800 14px Kanit, sans-serif';
