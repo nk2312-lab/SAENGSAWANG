@@ -1055,6 +1055,7 @@ html.ios-web #rotOverlay .rot-ios, html.ios-web #rotOverlay .rot-small { width: 
 </div>
 <div id="clueToast" onclick="openNotebook()"></div>
 <style>#retryBanner{font-family:"Press Start 2P",monospace!important;font-weight:400!important;letter-spacing:0!important;-webkit-font-smoothing:none}</style>
+<style>html body #coachSkip{font-family:'Press Start 2P',Kanit,monospace}</style>
 <style>html body #guideLabel,html body #coachCard,html body #coachCard *{font-size:clamp(10px,2.2vmin,17px)!important}html body #guideLabel{max-width:min(96vw,50em)!important}</style>
 <div id="retryBanner" class="hidden"></div>
 
@@ -2738,6 +2739,7 @@ function stage2Html() {
     + "#cCard,#cCard *,#s2tip{letter-spacing:0!important}#s2tip{font-family:'Press Start 2P',Kanit,monospace!important}"
     + "html body #cCard{font-family:Kanit,sans-serif!important;font-weight:400!important}html body #cCard div{font-family:'Press Start 2P',Kanit,monospace!important}"
     + "html body #cCard,html body #cCard *{font-size:clamp(10px,2.2vmin,17px)!important;line-height:1.45!important;white-space:normal!important}"
+    + "html body #cCard button{font-family:'Press Start 2P',Kanit,monospace!important}"
     + "html body #cCard{background:none!important;border:0!important;box-shadow:none!important;width:max-content;max-width:96vw;color:#fff4d6}"
     + "</style></head>";
   html = html.replace("</head>", () => fonts);
