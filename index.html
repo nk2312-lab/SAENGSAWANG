@@ -6521,6 +6521,15 @@ function crewStep() {
 // people are solid: the detective slides around them instead of walking through
 function keepClear() {
   if (auto && auto.duck) return;
+  // the sofas, chairs and tables are solid: push the detective's feet out by the nearest open side
+  for (const [x0, y0, x1, y1] of LB.solid || []) {
+    const F = 14, L = x0 - 10, R = x1 + 10, T = y0 + 4, B = y1 + 6, fy = player.y + F;
+    if (player.x <= L || player.x >= R || fy <= T || fy >= B) continue;
+    const out = [[L, player.y], [R, player.y], [player.x, T - F], [player.x, B - F]]
+      .filter(([x, y]) => x >= 12 && x <= Math.min(LB.vw - 12, LB.vw - 194 + (y - LB.wallH) / 1.2) && y >= LB.minY && y <= LB.vh - 12)
+      .sort((a, b) => Math.hypot(a[0] - player.x, a[1] - player.y) - Math.hypot(b[0] - player.x, b[1] - player.y))[0];
+    if (out) { player.x = out[0]; player.y = out[1]; }
+  }
   for (const n of crewNow) {
     const dx = (player.x - n.x) / 30, dy = (player.y - n.y) / 22, d = Math.hypot(dx, dy);
     if (d >= 1) continue;
@@ -6605,6 +6614,7 @@ function drawLobby() {
   const ls = Math.min(vh < 540 ? 0.85 : 1.2, (vw - 20 - (cx + cW / 2)) / 202);
   // left set up by the plant, right set just under the stairs
   for (const [lx, ly] of [[12, wallH + 44], [Math.max(cx + cW / 2 - 8, vw - 10 - 216 * ls - 30), sy + 68]]) { ctx.save(); ctx.translate(lx, ly); ctx.scale(ls, ls); drawLounge(0, 0); ctx.restore(); }
+  LB.solid = [[12, wallH + 44], [Math.max(cx + cW / 2 - 8, vw - 10 - 216 * ls - 30), sy + 68]].map(([lx, ly]) => [lx + 14 * ls, ly, lx + 216 * ls, ly + 120 * ls]);
 
   bigger(cx, 230, 1.2, () => {
   drawCsi(cx,185); drawSleuth(cx-148,212);
