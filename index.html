@@ -5051,7 +5051,7 @@ function floorOver(i) {
 }
 
 function reportAtLift() { return pendingPoliceReport && scene === "rooms" && !(SK.bossFloor && !SK.bossDefeated); }
-setInterval(() => { const v = scene === "intro" || reportAtLift() ? "hidden" : "", m = $("missionBar"); if (m && m.style.visibility !== v) m.style.visibility = v; }, 200);
+setInterval(() => { const v = scene === "intro" || reportAtLift() ? "hidden" : "", m = $("missionBar"); if (m && m.style.visibility !== v) m.style.visibility = v; $("score").closest("div").style.visibility = scene === "intro" ? "hidden" : ""; }, 200);
 function drawElevatorHub() {
   const ex = ROOM_GEO.ex, ey = ROOM_GEO.ey;
   const bossLock = SK.bossFloor && !SK.bossDefeated;
@@ -5120,7 +5120,7 @@ let introT0 = 0;
 const INTRO_LEN = 8.6;
 function startIntro() {
   scene = "intro"; dialogue = null; active = null; auto = null;
-  applyCanvasMode(); introT0 = performance.now(); setStage(0); SFX.introBuild(); $("missionBar").style.visibility = "hidden";
+  applyCanvasMode(); introT0 = performance.now(); setStage(0); SFX.introBuild(); $("missionBar").style.visibility = "hidden"; $("score").closest("div").style.visibility = "hidden";
 }
 function finishIntro() { if (scene === "intro") { SFX.introStop(); beginLobby(); } }
 const pixCv = document.createElement("canvas");
@@ -5225,7 +5225,7 @@ function drawIntro() {
   const caps = [[0.9, 3.5, "THE HOLLOW TOWER"], [3.5, 6.3, (runTotal === 10 ? "10" : String(runTotal)) + " FLOORS. ABANDONED."], [6.3, 8.4, "ONE CASE ON EVERY FLOOR."]];
   const c = caps.find(x => t >= x[0] && t < x[1]);
   if (c) {
-    const fs = Math.max(10, Math.round(14 * Math.min(u, W / 760)));
+    const fs = Math.max(13, Math.round(19 * Math.min(u, W / 760)));   // opening captions, about 35% larger
     ctx.font = fs + 'px "Press Start 2P"';
     const full = ctx.measureText(c[2]).width + 32, n = Math.min(c[2].length, Math.floor((t - c[0]) * 22));
     ctx.fillStyle = "#f2d58b"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6; ctx.fillText(c[2].slice(0, n), W * 0.03 + 16, H - fs * 4.2 + fs * 1.75); ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
