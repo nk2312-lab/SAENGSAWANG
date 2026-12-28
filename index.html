@@ -5051,7 +5051,7 @@ function floorOver(i) {
 }
 
 function reportAtLift() { return pendingPoliceReport && scene === "rooms" && !(SK.bossFloor && !SK.bossDefeated); }
-setInterval(() => { const v = reportAtLift() ? "hidden" : "", m = $("missionBar"); if (m && m.style.visibility !== v) m.style.visibility = v; }, 200);
+setInterval(() => { const v = scene === "intro" || reportAtLift() ? "hidden" : "", m = $("missionBar"); if (m && m.style.visibility !== v) m.style.visibility = v; }, 200);
 function drawElevatorHub() {
   const ex = ROOM_GEO.ex, ey = ROOM_GEO.ey;
   const bossLock = SK.bossFloor && !SK.bossDefeated;
@@ -5120,7 +5120,7 @@ let introT0 = 0;
 const INTRO_LEN = 8.6;
 function startIntro() {
   scene = "intro"; dialogue = null; active = null; auto = null;
-  applyCanvasMode(); introT0 = performance.now(); setStage(0); SFX.introBuild();
+  applyCanvasMode(); introT0 = performance.now(); setStage(0); SFX.introBuild(); $("missionBar").style.visibility = "hidden";
 }
 function finishIntro() { if (scene === "intro") { SFX.introStop(); beginLobby(); } }
 const pixCv = document.createElement("canvas");
