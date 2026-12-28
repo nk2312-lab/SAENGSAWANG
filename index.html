@@ -1579,7 +1579,7 @@ const SFX = (() => {
       crowd.buffer = crowdBuf; crowd.loop = true; crowd.loopStart = 0.05; crowd.loopEnd = 18.6; crowd.connect(crowdGain); crowdGain.connect(master); crowd.start();
     }
     const swell = 1 + 0.4 * Math.sin(ctxA.currentTime * 0.8) + 0.2 * Math.sin(ctxA.currentTime * 0.33);   // the crowd gets louder and quieter
-    crowdGain.gain.setTargetAtTime((dialogue ? 0.013 : 0.034) * swell, ctxA.currentTime, 0.4);
+    crowdGain.gain.setTargetAtTime((dialogue ? 0.0225 : 0.0576) * swell, ctxA.currentTime, 0.4);
     if (!dialogue && Math.random() < 0.03) { noise(0.35, 0.011, 2500); tone(1250, 0.08, "square", 0.009); tone(950, 0.1, "square", 0.009, null, 0.12); }
   }, 250);
   const elevator = glitch => {
@@ -5225,10 +5225,10 @@ function drawIntro() {
   const caps = [[0.9, 3.5, "THE HOLLOW TOWER"], [3.5, 6.3, (runTotal === 10 ? "10" : String(runTotal)) + " FLOORS. ABANDONED."], [6.3, 8.4, "ONE CASE ON EVERY FLOOR."]];
   const c = caps.find(x => t >= x[0] && t < x[1]);
   if (c) {
-    const fs = Math.max(13, Math.round(19 * Math.min(u, W / 760)));   // opening captions, about 35% larger
+    const fs = Math.max(12, Math.round(17 * Math.min(u, W / 760)));   // opening captions, about 35% larger
     ctx.font = fs + 'px "Press Start 2P"';
     const full = ctx.measureText(c[2]).width + 32, n = Math.min(c[2].length, Math.floor((t - c[0]) * 22));
-    ctx.fillStyle = "#f2d58b"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6; ctx.fillText(c[2].slice(0, n), W * 0.03 + 16, H - fs * 4.2 + fs * 1.75); ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#f2d58b"; ctx.shadowColor = "#000"; ctx.shadowBlur = 6; ctx.fillText(c[2].slice(0, n), W * 0.03 + 16, H - fs * 1.4); ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
   }
   const fa = t < 0.5 ? 1 - t / 0.5 : (t > INTRO_LEN - 1 ? t - (INTRO_LEN - 1) : 0);
   if (fa > 0) { ctx.fillStyle = "rgba(0,0,0," + Math.min(1, fa).toFixed(3) + ")"; ctx.fillRect(0, 0, W, H); }
