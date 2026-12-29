@@ -1055,7 +1055,7 @@ html.ios-web #rotOverlay .rot-ios, html.ios-web #rotOverlay .rot-small { width: 
 </div>
 <div id="clueToast" onclick="openNotebook()"></div>
 <style>#retryBanner{font-family:"Press Start 2P",monospace!important;font-weight:400!important;letter-spacing:0!important;-webkit-font-smoothing:none}</style>
-<style>html body #missionBar.soon>*{display:none!important}html body #missionBar.soon::after{content:'Case will show up here';display:block;padding:6px 4px;color:#fff4d6;font:clamp(12px,2.6vmin,21px)/1.45 'Press Start 2P',Kanit,monospace;animation:coachWord 1.2s ease-in-out infinite}html body #missionBar.soon{background:none!important;border:0!important;box-shadow:none!important}</style>
+<style>html body #missionBar.soon{display:none!important}</style>
 <style>html body #coachSkip{font-family:'Press Start 2P',Kanit,monospace}</style>
 <style>html body #guideLabel,html body #coachCard,html body #coachCard *{font-size:clamp(12px,2.6vmin,21px)!important}html body #guideLabel{max-width:min(96vw,50em)!important}</style>
 <div id="retryBanner" class="hidden"></div>
@@ -5052,7 +5052,7 @@ function floorOver(i) {
 function reportAtLift() { return pendingPoliceReport && scene === "rooms" && !(SK.bossFloor && !SK.bossDefeated); }
 // first visit to the lobby: the case is not revealed yet, only a glowing placeholder
 setInterval(() => { const m = $("missionBar"); if (m) m.classList.toggle("soon", scene === "lobby" && caseNo <= 1 && stage <= 1 && !pendingPoliceReport); }, 100);
-setInterval(() => { const v = scene === "intro" || reportAtLift() ? "hidden" : "", m = $("missionBar"); if (m && m.style.visibility !== v) m.style.visibility = v; $("score").closest("div").style.visibility = scene === "intro" ? "hidden" : ""; }, 200);
+setInterval(() => { const v = scene === "intro" || reportAtLift() ? "hidden" : "", m = $("missionBar"); if (m && m.style.visibility !== v) m.style.visibility = v; $("score").closest("div").style.visibility = scene === "intro" || scene === "lobby" ? "hidden" : ""; }, 100);
 function drawElevatorHub() {
   const ex = ROOM_GEO.ex, ey = ROOM_GEO.ey;
   const bossLock = SK.bossFloor && !SK.bossDefeated;
