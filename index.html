@@ -2739,8 +2739,8 @@ function stage2Html() {
     + "#cCard,#cCard *,#s2tip{letter-spacing:0!important}#s2tip{font-family:'Press Start 2P',Kanit,monospace!important}"
     + "html body #cCard{font-family:Kanit,sans-serif!important;font-weight:400!important}html body #cCard div{font-family:'Press Start 2P',Kanit,monospace!important}"
     + "html body #cCard,html body #cCard *{font-size:clamp(15px,3.6vmin,29px)!important;line-height:1.45!important;white-space:normal!important}"
-    + "html body #cCard button{font-family:'Press Start 2P',Kanit,monospace!important}"
-    + "html body #cCard{background:none!important;border:0!important;box-shadow:none!important;width:max-content;max-width:96vw;color:#fffbe6;animation:l2glow 1.1s ease-in-out infinite!important}@keyframes l2glow{0%,100%{text-shadow:0 2px 3px #000,0 0 6px #ffd873,0 0 14px #ffb52e,0 0 24px #ff9a00}50%{text-shadow:0 2px 3px #000,0 0 10px #fff3b0,0 0 24px #ffd873,0 0 44px #ffb52e,0 0 66px #ff8c00}}"
+    + "html body #cCard button{font-family:'Press Start 2P',Kanit,monospace!important;text-decoration:none!important;text-shadow:inherit!important}"
+    + "html body #cCard{background:none!important;border:0!important;box-shadow:none!important;width:max-content;max-width:96vw;color:#fffbe6;animation:l2glow 1.1s ease-in-out infinite!important}@keyframes l2glow{0%,100%{text-shadow:0 2px 2px #000,0 0 6px rgba(255,216,115,.7)}50%{text-shadow:0 2px 2px #000,0 0 16px #ffd873,0 0 30px #ffb52e}}"
     + "</style></head>";
   html = html.replace("</head>", () => fonts);
   const play = JSON.stringify({gap: REVIEW_SENTENCES[2], mode: l2Mode, missed: s2Missed, resume: s2Resume ? {solved: s2Resume.solved, tries: s2Resume.tries, score: s2Resume.score, lives: s2Resume.lives, bodies: s2Resume.bodies} : null}).replace(/</g, "\u003c");
