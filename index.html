@@ -6342,7 +6342,10 @@ window.addEventListener("resize", () => { const h = document.getElementById("skH
 function drawMiniMap() {
   if (scene !== "rooms") return;
   // left column: HP box with NOTES under it. right column: mini map, same width and top edge
-  const hb = $("skHud").getBoundingClientRect(), note = $("nbBtn");
+  // pull the HP box up under SCORE, left edges aligned (NOTES follows below it)
+  const hudEl = $("skHud"), sb = $("score").closest("div").getBoundingClientRect();
+  if (sb.width && hudEl.offsetWidth) { const z = parseFloat(getComputedStyle(hudEl).zoom) || 1; hudEl.style.setProperty("left", sb.left / z + "px", "important"); hudEl.style.setProperty("top", (sb.bottom + 6) / z + "px", "important"); }
+  const hb = hudEl.getBoundingClientRect(), note = $("nbBtn");
   if (note && hb.width) { note.style.left = Math.round(hb.left) + "px"; note.style.right = "auto"; note.style.width = Math.round(hb.width) + "px"; note.style.justifyContent = "center"; note.style.boxSizing = "border-box"; note.style.top = Math.round(hb.bottom + 8) + "px"; }
   if (CAM.z <= 1) return;
   const W = canvas.width, H = canvas.height;
