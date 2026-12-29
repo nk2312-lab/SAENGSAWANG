@@ -6607,6 +6607,8 @@ function drawLobby() {
       signDy = top - 14;
     }
   }
+  // no banner above it on the first visit: centre the sign on the wall
+  if (document.getElementById("missionBar").classList.contains("soon")) signDy = Math.round((wallH - 56) / 2) - 14;
   ctx.fillStyle = "#3a2825"; ctx.fillRect(cx-170,14+signDy,340,56);
   ctx.fillStyle = "#f2d58b"; ctx.font = '14px "Press Start 2P"'; ctx.textAlign = "center"; ctx.fillText("THE SPIRIT INN",cx,50+signDy); ctx.textAlign = "left";
   drawWindow(cx-380,42); drawLantern(cx-210,0,3,10); drawLantern(cx+210,0,3,10);
