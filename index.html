@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script>/* replay the glowing guide on every visit */try{localStorage.removeItem("ss_guide_count");localStorage.removeItem("ss_guide_n")}catch(e){}</script>
+<head><script>/* guide on first visit only; #reset or #tutorial shows it again */try{if(location.hash==="#reset"||location.hash==="#tutorial"){["ss_visited","ss_guide_count","ss_guide_n"].forEach(k=>localStorage.removeItem(k));["ss_coach_v1","ss_coach_v1_seen","ss_coach_l2_v1","ss_coach_l2_v1_seen"].forEach(k=>sessionStorage.removeItem(k))}window.noGuide=!!localStorage.getItem("ss_visited");localStorage.setItem("ss_visited","1")}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4531,7 +4531,7 @@ function guideTick() {
     const coach = document.getElementById("coachCard");
     if (coach && !coach.hidden) return; // one tip on screen at a time
     for (const [type, list, text] of guideTargets()) {
-      if ((guideCount[type] || 0) >= 2) continue;
+      if (window.noGuide || (guideCount[type] || 0) >= 2) continue;
       const o = list.find(x => !guideSeen.has(x) && visible(x));
       if (!o) continue;
       guideSeen.add(o); guideCount[type] = (guideCount[type] || 0) + 1; try { localStorage.setItem("ss_guide_count", JSON.stringify(guideCount)); } catch (e) {}
@@ -7420,7 +7420,7 @@ const gShow = k => {
   const t = gSt[k] || (gSt[k] = { on: false, at: 0 });
   if (t.on) return true;
   if (Date.now() - t.at >= 1000) {
-    const n = gN(); if ((n[k] || 0) >= 2) return false;
+    const n = gN(); if (window.noGuide || (n[k] || 0) >= 2) return false;
     n[k] = (n[k] || 0) + 1; gMem = n; try { localStorage.setItem("ss_guide_n", JSON.stringify(n)); } catch (e) {}
   }
   return (t.on = true);
@@ -7556,7 +7556,7 @@ const gShow = k => {
   const t = gSt[k] || (gSt[k] = { on: false, at: 0 });
   if (t.on) return true;
   if (Date.now() - t.at >= 1000) {
-    const n = gN(); if ((n[k] || 0) >= 2) return false;
+    const n = gN(); if (window.noGuide || (n[k] || 0) >= 2) return false;
     n[k] = (n[k] || 0) + 1; gMem = n; try { localStorage.setItem("ss_guide_n", JSON.stringify(n)); } catch (e) {}
   }
   return (t.on = true);
@@ -7645,7 +7645,7 @@ const gShow = k => {
   const t = gSt[k] || (gSt[k] = { on: false, at: 0 });
   if (t.on) return true;
   if (Date.now() - t.at >= 1000) {
-    const n = gN(); if ((n[k] || 0) >= 2) return false;
+    const n = gN(); if (window.noGuide || (n[k] || 0) >= 2) return false;
     n[k] = (n[k] || 0) + 1; gMem = n; try { localStorage.setItem("ss_guide_n", JSON.stringify(n)); } catch (e) {}
   }
   return (t.on = true);
@@ -7684,7 +7684,7 @@ const gShow = k => {
   const t = gSt[k] || (gSt[k] = { on: false, at: 0 });
   if (t.on) return true;
   if (Date.now() - t.at >= 1000) {
-    const n = gN(); if ((n[k] || 0) >= 2) return false;
+    const n = gN(); if (window.noGuide || (n[k] || 0) >= 2) return false;
     n[k] = (n[k] || 0) + 1; gMem = n; try { localStorage.setItem("ss_guide_n", JSON.stringify(n)); } catch (e) {}
   }
   return (t.on = true);
@@ -7839,7 +7839,7 @@ const draw=()=>{const[get,t]=T[cur],e=get(),r=box(e);txt.textContent=t;ov.style.
  card.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';card.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px'};
 const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='background:none;border:0;padding:8px;color:#fff3b0;font:inherit;text-decoration:underline;text-shadow:inherit;cursor:pointer';b.onclick=()=>{b.blur();f()};row.appendChild(b)};
 btn('SKIP',hide);btn('OK',next);
-const start=list=>{queue=list.filter(k=>!seen[k]);queue.forEach(k=>seen[k]=1);if(!queue.length)return;window.tut=1;player.moving=false;next()};
+const start=list=>{queue=list.filter(k=>!seen[k]);queue.forEach(k=>seen[k]=1);if(!queue.length||window.noGuide)return;window.tut=1;player.moving=false;next()};
 setInterval(()=>{const c=document.body.classList,play=scene==='rooms'&&!c.contains('on-title')&&!c.contains('on-level2');
  if(c.contains('on-title'))seen={};
  if(!play||dialogue||anyModal()){if(cur){seen[cur]=0;queue.forEach(k=>seen[k]=0);hide()}return}
