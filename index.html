@@ -7492,6 +7492,7 @@ const gShow = k => {
     markFoe();
     if ((scene !== "rooms" && scene !== "lobby") || isPortrait()) return hide();
     if (cur && cur.id === "move" && scene !== "lobby") return hide(); // joystick tip belongs to the lobby
+    if (scene === "lobby" && (auto || dialogue)) return hide(); // the scripted walk must not count as the player moving
     if (caseNo > 2 || skipped) return hide(); // tips on the first two words only
     if (word !== caseNo) { word = caseNo; done = {}; cur = null; endAt = 0; } // show them again on word 2
     // after the player does the action, keep the tip for 3 more seconds
