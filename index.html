@@ -7765,7 +7765,7 @@ const save=()=>{try{localStorage.setItem('pw',JSON.stringify(C))}catch(e){}};
 const b=document.createElement('button');b.className='pxbtn';b.style.cssText='position:fixed;left:50%;top:26%;transform:translateX(-50%);z-index:43;display:none;min-width:0';document.body.appendChild(b);
 window.addPower=()=>{C.n++;save()};
 const de=damageEnemy;damageEnemy=(en,...a)=>{const had=SK.enemies.includes(en);de(en,...a);if(had&&!SK.enemies.includes(en)&&++C.k>=40){C.k=0;addPower()}else save()};
-const ready=()=>C.n>0&&scene==='rooms'&&!dialogue&&!anyModal()&&!window.chant&&buffCount()<MAX_BUFFS;
+const ready=()=>!window.shopOpen&&!window.tut&&C.n>0&&scene==='rooms'&&!dialogue&&!anyModal()&&!window.chant&&buffCount()<MAX_BUFFS;
 const use=()=>{if(!ready())return;C.n--;save();b.style.display='none';openBuffChoice("SHAMAN'S POWER",()=>{if(SK.hp<SK.maxHp)SK.hp++;updateHud()})};
 b.onclick=()=>{b.blur();use()};addEventListener('keydown',e=>{if(e.code==='KeyP')use()});
 setInterval(()=>{const c=document.body.classList;if(b.dataset.n!=C.n){b.dataset.n=C.n;b.innerHTML='<svg width="28" height="28" viewBox="0 0 10 10" shape-rendering="crispEdges" style="vertical-align:middle"><rect x="3" y="0" width="1" height="1" fill="#1d1030"/><rect x="4" y="0" width="1" height="1" fill="#1d1030"/><rect x="5" y="0" width="1" height="1" fill="#1d1030"/><rect x="6" y="0" width="1" height="1" fill="#1d1030"/><rect x="2" y="1" width="1" height="1" fill="#1d1030"/><rect x="3" y="1" width="1" height="1" fill="#b57bff"/><rect x="4" y="1" width="1" height="1" fill="#b57bff"/><rect x="5" y="1" width="1" height="1" fill="#b57bff"/><rect x="6" y="1" width="1" height="1" fill="#b57bff"/><rect x="7" y="1" width="1" height="1" fill="#1d1030"/><rect x="1" y="2" width="1" height="1" fill="#1d1030"/><rect x="2" y="2" width="1" height="1" fill="#b57bff"/><rect x="3" y="2" width="1" height="1" fill="#ffffff"/><rect x="4" y="2" width="1" height="1" fill="#ffffff"/><rect x="5" y="2" width="1" height="1" fill="#b57bff"/><rect x="6" y="2" width="1" height="1" fill="#b57bff"/><rect x="7" y="2" width="1" height="1" fill="#b57bff"/><rect x="8" y="2" width="1" height="1" fill="#1d1030"/><rect x="1" y="3" width="1" height="1" fill="#1d1030"/><rect x="2" y="3" width="1" height="1" fill="#b57bff"/><rect x="3" y="3" width="1" height="1" fill="#ffffff"/><rect x="4" y="3" width="1" height="1" fill="#b57bff"/><rect x="5" y="3" width="1" height="1" fill="#b57bff"/><rect x="6" y="3" width="1" height="1" fill="#b57bff"/><rect x="7" y="3" width="1" height="1" fill="#7a46c0"/><rect x="8" y="3" width="1" height="1" fill="#1d1030"/><rect x="1" y="4" width="1" height="1" fill="#1d1030"/><rect x="2" y="4" width="1" height="1" fill="#b57bff"/><rect x="3" y="4" width="1" height="1" fill="#b57bff"/><rect x="4" y="4" width="1" height="1" fill="#b57bff"/><rect x="5" y="4" width="1" height="1" fill="#b57bff"/><rect x="6" y="4" width="1" height="1" fill="#7a46c0"/><rect x="7" y="4" width="1" height="1" fill="#7a46c0"/><rect x="8" y="4" width="1" height="1" fill="#1d1030"/><rect x="2" y="5" width="1" height="1" fill="#1d1030"/><rect x="3" y="5" width="1" height="1" fill="#b57bff"/><rect x="4" y="5" width="1" height="1" fill="#7a46c0"/><rect x="5" y="5" width="1" height="1" fill="#7a46c0"/><rect x="6" y="5" width="1" height="1" fill="#7a46c0"/><rect x="7" y="5" width="1" height="1" fill="#1d1030"/><rect x="3" y="6" width="1" height="1" fill="#1d1030"/><rect x="4" y="6" width="1" height="1" fill="#1d1030"/><rect x="5" y="6" width="1" height="1" fill="#1d1030"/><rect x="6" y="6" width="1" height="1" fill="#1d1030"/><rect x="2" y="7" width="1" height="1" fill="#a86a12"/><rect x="3" y="7" width="1" height="1" fill="#ffd34d"/><rect x="4" y="7" width="1" height="1" fill="#ffd34d"/><rect x="5" y="7" width="1" height="1" fill="#ffd34d"/><rect x="6" y="7" width="1" height="1" fill="#ffd34d"/><rect x="7" y="7" width="1" height="1" fill="#a86a12"/><rect x="1" y="8" width="1" height="1" fill="#a86a12"/><rect x="2" y="8" width="1" height="1" fill="#ffd34d"/><rect x="3" y="8" width="1" height="1" fill="#ffd34d"/><rect x="4" y="8" width="1" height="1" fill="#ffd34d"/><rect x="5" y="8" width="1" height="1" fill="#ffd34d"/><rect x="6" y="8" width="1" height="1" fill="#ffd34d"/><rect x="7" y="8" width="1" height="1" fill="#ffd34d"/><rect x="8" y="8" width="1" height="1" fill="#a86a12"/><rect x="1" y="9" width="1" height="1" fill="#a86a12"/><rect x="2" y="9" width="1" height="1" fill="#a86a12"/><rect x="3" y="9" width="1" height="1" fill="#a86a12"/><rect x="4" y="9" width="1" height="1" fill="#a86a12"/><rect x="5" y="9" width="1" height="1" fill="#a86a12"/><rect x="6" y="9" width="1" height="1" fill="#a86a12"/><rect x="7" y="9" width="1" height="1" fill="#a86a12"/><rect x="8" y="9" width="1" height="1" fill="#a86a12"/></svg><span>POWER x'+C.n+'</span>'}b.style.display=!c.contains('on-title')&&!c.contains('on-level2')&&ready()?'':'none'},200);
@@ -7775,7 +7775,8 @@ setInterval(()=>{const c=document.body.classList;if(b.dataset.n!=C.n){b.dataset.
 const FREE_R=160,FREE_W=2;const IR='<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABnUlEQVR4nO2WP0vDQBiHn4gODoKgSCnSkq2TdOmXqEMGd3c36Rco+QLBRZzt3iGD3Z27FCe3UpFSioLg4NAhDnLp5XKXXIyNS3/T2/Tufs/7h0tgq63+WU7RDV+fr5H8+2X6DEDDbQGwf3Ba6EzrxbKxaqqTLUjuIjVjnbKA8kCsAWyy1qkUgE32qnSgWRA7pj+67ZpV6YWhUMNtpaqUdZaWrNuuRZcXHQC867uEoTCxVXhzBcBgOGY0WaT8dq1PsjD+DWAugMhAroRJsrHYlydjC0QsWiGUB6IaD4bjONa1wAjQ73m8vX9we/8YP1dhTJJN+z0PAD8IiwOo8oPQCkDsnc7mALjNuhEiNQNy9sdHhwBxbHqeFefJeA/IB5SJYV2JQgDwk0mZWJReqN/zUpdSAkDtfRVVMFagbPYmqVWoZAaEdFXY6AzYKBNgE1WwBqgi+0yAv8he7bnbrKduw+0MJABGk4XjByF+EFY2Aw5AtFpGzt5J3JdotYzOO2fo3ohFNJ3NE2/Ch/ETsk8MIEyBxAKbD1NbyYMnJ/wNPWolyZlIbjoAAAAASUVORK5CYII=" width="32" height="32" style="image-rendering:pixelated;vertical-align:middle">',IW='<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACE0lEQVR4nO2WT0sCQRjGny1PfYKlY9BFUZby5FliWUg8RoeIDh4ExUP1IaKDePQQ0UE6hRSKtzx5ihBEj90U74G3mA4y6zvjzOyqS0T0wML82Znn974zs7PAv/6KWCvF1hm3pWq88fbWmmxjUeNVIFgrxfgTqXFYiI0BNoWgAD8OwVopxj7v58+mAOtARA4QFsJz7EXaCcCqXspjeN3+sLgZLXcnM3iOzTzH1hoF9cuyTJ2qiV5670J969UV6uPDLgCg4MaF9nZ/qvSKBZnKhip1xilCUAYA1Dsj4Z2CG2cqECtMlFTHmYOltlIxawRM5moURICwAOBrNjGumWxaKmYxaPaQzGcAQCi7Z7cAgM7DpRaEQigBTFHqjGnZJBnC3wOqKJUT5DO+ma7MZcoGVwwAtnd2Lc+xGd84g+ey8JI8URDE1VMv0JhL2JEmCJVWXQ7VHhA+RPlK1T+/yVxN2L0q8YhNZXmughtHvlL1+4QM1O8fGQA0q5V5XTrLuqyook/mamhcpHF69+Yb8yABoHB+sjgFXJ5jM0rHQXxACYiKmjUu0uhOZkK/PC9fgqUvoW4QjUIrYiyP1ckIAADD4QiJxCJ9tC73A8B+QP9wKGZx6YKQlyFq0fQDiuu43Z9azWoFnnskgkVQl80Bw3UcdSZU5kYADgGE31A6Y0D/P2AEkEHCwtDjqzNeCUAHo1OQ6a/SNyTahs9AU8hgAAAAAElFTkSuQmCC" width="32" height="32" style="image-rendering:pixelated;vertical-align:middle">';let rice=FREE_R,water=FREE_W,floor=0,trickle=0;
 const cls=c=>document.body.classList.contains(c);
 const hud=document.createElement('div');hud.style.cssText='position:fixed;left:8px;top:32%;z-index:40;font:bold 13px monospace;color:#fffbea;background:#000a;padding:4px 8px;border-radius:8px;pointer-events:none;display:none';
-const shop=document.createElement('div');shop.style.cssText='position:fixed;inset:0;z-index:60;background:#000c;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#ffe9a0;font:bold 16px monospace';
+const shop=document.createElement('div');shop.style.cssText='position:fixed;inset:0;z-index:9000;background:#0d0a14;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#ffe9a0;font:bold 16px monospace';
+shop.id='shopBox';
 const info=document.createElement('div');info.style.textAlign='center';info.className='pxinfo';shop.appendChild(info);
 const coin=()=>goldIcon().replace('width="14" height="14"','width="22" height="22" style="vertical-align:middle"');
 const btn=(t,f)=>{const b=document.createElement('button');b.className='pxbtn';b.innerHTML=t;b.onclick=()=>{b.blur();f()};shop.appendChild(b)};
@@ -7786,7 +7787,7 @@ document.body.append(hud,shop);
 window.bonusRice=()=>{rice+=FREE_R;spawnFloat(player.x,player.y-48,'RICE +'+FREE_R+'!','#fff3b0')};
 const fb=fireBlaster;fireBlaster=(...a)=>{if(window.shopOpen)return;if(rice<=0){if(performance.now()-(window.noRice||0)>900){window.noRice=performance.now();spawnFloat(player.x,player.y-34,'OUT OF RICE!','#ffd34d')}return}const n=SK.bullets.length;fb(...a);if(SK.bullets.length>n)rice--};
 const nv=triggerNova;triggerNova=(...a)=>{if(water<=0||window.shopOpen)return;const c=SK.novaCd;nv(...a);if(SK.novaCd>c)water--};
-const up=update;update=(...a)=>{if(!window.shopOpen)up(...a)};
+const up=update;update=(...a)=>{if(!window.shopOpen&&!window.tut)up(...a)};
 setInterval(()=>{const play=scene==='rooms'&&!cls('on-title')&&!cls('on-level2');
  if(play&&!dialogue&&floorNo()!==floor){const n=floorNo(),next=floor&&n>floor;if(n===1||!floor){rice=FREE_R;water=FREE_W}floor=n;rice=Math.max(rice,FREE_R);water=Math.max(water,FREE_W);if(next){window.shopOpen=1;show();shop.style.display='flex'}}
  if(play&&SK.hp<=0){rice=Math.max(rice,FREE_R);water=Math.max(water,FREE_W)}
@@ -7812,19 +7813,30 @@ drawShadowHunter=()=>{const k=SK.killer,b=Math.sin(Date.now()/130)*2,R=(x,y,w,h,
 })();</script>
 <style>.gz{animation:gzGlow .6s ease-in-out infinite alternate!important;opacity:1!important}@keyframes gzGlow{from{box-shadow:0 0 6px 2px #ffd84a}to{box-shadow:0 0 28px 12px #ffd84a}}</style>
 <script>(()=>{
-// glowing guide for the new features: each tip once per visit
-const box=document.createElement('div');box.style.cssText='position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:70;display:none;max-width:80vw;padding:10px 16px;background:#000d;color:#fff3b0;border:3px solid #ffd84a;font:11px/1.7 "Press Start 2P",monospace;text-align:center;pointer-events:none';document.body.appendChild(box);
-const $=q=>document.querySelector(q),shown=e=>e&&e.getBoundingClientRect().width>0,seen={};let cur=null,until=0;
-const tips=[
- ['shop',()=>window.shopOpen&&$('.pxbtn'),'SHOP: spend your fee on rice and holy water, then press GO.'],
- ['water',()=>SK.enemies.length>=3&&$('#novaBtn'),'WATER splashes all around you. Uses are limited.'],
- ['ban',()=>$('#banBtn.on'),'BANISH is glowing! Tap it to clear the ghosts on this floor.'],
- ['power',()=>[...document.querySelectorAll('button.pxbtn')].find(b=>b.textContent.includes('POWER')),'POWER ready! Tap it and choose one ability.'],
- ['rice',()=>SK.enemies.length&&$('#shootBtn'),'RICE is limited. Solve a case to get 160 more.']];
-const end=()=>{cur&&cur.classList.remove('gz');cur=null;box.style.display='none'};
-setInterval(()=>{const c=document.body.classList;if(c.contains('on-title')||c.contains('on-level2')||scene!=='rooms'||dialogue||anyModal()){end();return}
- if(cur){if(performance.now()>until||!shown(cur))end();return}
- for(const[k,get,text]of tips){if(seen[k]||(window.shopOpen&&k!=='shop'))continue;const e=get();if(shown(e)){seen[k]=1;cur=e;e.classList.add('gz');box.textContent=text;box.style.display='';until=performance.now()+5000;break}}},300);
+// step-by-step glowing guide for the new features: waits for NEXT, game paused
+const ov=document.createElement('div');ov.id='tutBox';ov.style.cssText='position:fixed;inset:0;z-index:9500;display:none';
+const card=document.createElement('div');card.style.cssText='position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:min(520px,84vw);padding:16px;background:#14101cf2;color:#fff3b0;border:4px solid #ffd84a;font:12px/1.9 "Press Start 2P",monospace;text-align:center';
+const ring=document.createElement('div');ring.className='gz';ring.style.cssText='position:absolute;box-sizing:border-box;border-radius:50%;border:4px solid #ffd84a;pointer-events:none';
+const txt=document.createElement('div'),row=document.createElement('div');row.style.cssText='display:flex;justify-content:center;gap:14px;margin-top:8px';card.append(txt,row);ov.append(ring,card);document.body.appendChild(ov);
+const steps=[['shootBtn','RICE: throw it at ghosts. It is limited! Solving a case gives +160.'],
+ ['novaBtn','HOLY WATER (Q): splashes all around you. Only a few uses per floor.'],
+ ['banBtn','BANISH (B): clears ghosts. Works on 2 floors only. Tap it when it glows.'],
+ [null,'POWER (P): banish 40 ghosts or solve 3 cases in a row, then tap the POWER box to pick an ability.'],
+ [null,'SHOP: between floors, spend your fee (the coin, not SCORE) on more rice and holy water.']];
+let at=0,done=0;
+const close=()=>{done=1;window.tut=0;ov.style.display='none'};
+const draw=()=>{const[id,t]=steps[at];txt.textContent=(at+1)+'/'+steps.length+'  '+t;const e=id&&document.getElementById(id),r=e&&e.getBoundingClientRect();
+ if(r&&r.width){ring.style.display='';Object.assign(ring.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'})}else ring.style.display='none'};
+const btn=(t,f)=>{const b=document.createElement('button');b.className='pxbtn';b.textContent=t;b.style.minWidth='110px';b.onclick=()=>{b.blur();f()};row.appendChild(b)};
+btn('SKIP',close);btn('NEXT',()=>{if(++at>=steps.length)close();else draw()});
+setInterval(()=>{const c=document.body.classList,play=scene==='rooms'&&!c.contains('on-title')&&!c.contains('on-level2');
+ if(c.contains('on-title')){done=0;at=0}
+ if(!play){window.tut=0;ov.style.display='none';return}
+ if(!done&&!dialogue&&!anyModal()&&!window.shopOpen){if(!window.tut){window.tut=1;ov.style.display='';player.moving=false}draw()}},300);
 })();</script>
+<style>body:has(#tutBox:not([style*="display: none"])) :is(#coachCard,#coachRing,#guideLabel){display:none!important}</style>
+<style>body:has(#shopBox[style*="display: flex"]) :is(#coachCard,#coachRing,#guideLabel,#hunterWarn,#banBtn){display:none!important}</style>
+<style>/* score is shown only in the final report */div:has(> span > #score){visibility:hidden!important}</style>
+<style>/* score is shown only on the end report */div:has(> span > #score){visibility:hidden!important}</style>
 </body>
 </html>
