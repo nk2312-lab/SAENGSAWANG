@@ -2012,7 +2012,7 @@ function beginLobby() {
     {who:"staff", text:"The ghosts haunt this building. Banish them while we search for the letters."},
     {who:"staff", text:"You need at least 3 of the 4 letters to answer."},
     {who:"staff", text:"I will pay your fee. Beat a ghost or break a crate, then collect it: 4 gold each."},
-    {who:"staff", text:"Your own power awakens after you banish 10 ghosts, or solve 3 cases in a row."},
+    {who:"staff", text:"Your own power awakens after you banish 40 ghosts, or solve 3 cases in a row."},
     {who:"staff", text:"Then pick 1 of 3 magic charms. You also heal 1 heart."},
     {who:"staff", text:"When the POWER button appears, press it."},
     {who:"detective", side:"left", text:"Leave the spirits to me. Together we will solve this case."}
@@ -4311,7 +4311,7 @@ function updateCombat(dt) {
       if (en.pauseT <= -0.25) en.pauseT = 0.7 + Math.random() * 1.1;
       const moveFactor = en.pauseT > 0 ? 1 : 0.35;
       const ang = Math.atan2(dy, dx) + Math.sin(en.wobblePh) * 0.25 + (d > 75 ? Math.sin(en.flankAng) * 0.42 : 0);
-      const spd = 76 * sc * moveFactor * dt * (en.sk || 1);
+      const spd = 103 * sc * moveFactor * dt * (en.sk || 1);
       const nx = en.x + Math.cos(ang) * spd, ny = en.y + Math.sin(ang) * spd;
       if (canStandRooms(nx, en.y)) en.x = nx;
       if (canStandRooms(en.x, ny)) en.y = ny;
@@ -4320,8 +4320,8 @@ function updateCombat(dt) {
       const want = d < 95 ? -1 : (d > 175 ? 1 : 0);
       const strafe = Math.sin(en.wobblePh * 0.5) * 0.65;
       const ang = Math.atan2(dy, dx);
-      const vx = (Math.cos(ang) * want - Math.sin(ang) * strafe) * 52 * sc * dt * (en.sk || 1);
-      const vy = (Math.sin(ang) * want + Math.cos(ang) * strafe) * 52 * sc * dt * (en.sk || 1);
+      const vx = (Math.cos(ang) * want - Math.sin(ang) * strafe) * 70 * sc * dt * (en.sk || 1);
+      const vy = (Math.sin(ang) * want + Math.cos(ang) * strafe) * 70 * sc * dt * (en.sk || 1);
       if (canStandRooms(en.x + vx, en.y)) en.x += vx;
       if (canStandRooms(en.x, en.y + vy)) en.y += vy;
       if (en.telegraph > 0) {
@@ -7737,7 +7737,7 @@ setInterval(()=>{tag.style.display=on()&&(performance.now()<(window.xpT||0)||win
 let F;try{F=JSON.parse(localStorage.getItem('banF'))}catch(e){}
 if(!F){const a=[1,2,3,4,5,6,7,8,9,10].sort(()=>Math.random()-.5);F=a.slice(0,2);try{localStorage.setItem('banF',JSON.stringify(F))}catch(e){}}
 let used=0,busy=0;const foes=()=>SK.enemies.filter(e=>e.kind!=='boss');
-const b=document.createElement('button');b.textContent='✨ BANISH (B)';b.style.cssText='position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:45;display:none;padding:10px 18px;border-radius:24px;border:3px solid #fff3b0;background:#5a3a10;color:#fff3b0;font:bold 16px sans-serif;box-shadow:0 0 18px #ffd84a';
+const b=document.createElement('button');b.id='banBtn';b.innerHTML='<svg width="26" height="26" viewBox="0 0 9 9" shape-rendering="crispEdges" fill="currentColor"><path d="M4 0h1v3h-1zM4 6h1v3h-1zM0 4h3v1h-3zM6 4h3v1h-3zM3 3h3v3h-3zM1 1h1v1h-1zM7 1h1v1h-1zM1 7h1v1h-1zM7 7h1v1h-1z"/></svg><span>BANISH</span>';
 const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:44;pointer-events:none;opacity:0';document.body.append(v,b);
 const ready=()=>scene==='rooms'&&F.includes(floorNo())&&used!==floorNo()&&foes().length&&!dialogue&&!anyModal()&&!busy;
 const cast=()=>{if(!ready())return;used=floorNo();busy=1;b.style.display='none';const targets=foes();window.chant=1;SFX.chant&&SFX.chant();setTimeout(()=>{
@@ -7745,19 +7745,22 @@ const cast=()=>{if(!ready())return;used=floorNo();busy=1;b.style.display='none';
  setTimeout(()=>{v.style.transition='background 1.2s,opacity 1.2s';v.style.background='#000';v.style.opacity=.92},450);
  setTimeout(()=>{for(const e of targets)if(SK.enemies.includes(e))damageEnemy(e,9999,0,0,0);v.style.transition='opacity 1s';v.style.opacity=0;busy=0;window.chant=0},1750)},1500)};
 b.onclick=()=>{b.blur();cast()};addEventListener('keydown',e=>{if(e.code==='KeyB')cast()});
-setInterval(()=>{b.style.display=!document.body.classList.contains('on-title')&&!document.body.classList.contains('on-level2')&&ready()?'':'none'},200);
+setInterval(()=>{const c=document.body.classList,play=scene==='rooms'&&!c.contains('on-title')&&!c.contains('on-level2')&&!dialogue&&!anyModal()&&!window.shopOpen;
+ b.style.display=play?'flex':'none';if(!play)return;b.classList.toggle('on',!!ready());
+ const n=document.getElementById('novaBtn'),r=n&&n.getBoundingClientRect();
+ if(r&&r.width){b.style.width=b.style.height=r.width+'px';b.style.left=(r.left-r.width-14)+'px';b.style.top=r.top+'px'}else{b.style.width=b.style.height='66px';b.style.left=(innerWidth-90)+'px';b.style.top=(innerHeight-180)+'px'}},200);
 })();</script>
 <script>(()=>{
-// shaman's own power: earned by 10 banished ghosts or 3 cases solved in a row
+// shaman's own power: earned by 40 banished ghosts or 3 cases solved in a row
 let C={n:0,k:0};try{C=JSON.parse(localStorage.getItem('pw'))||C}catch(e){}
 const save=()=>{try{localStorage.setItem('pw',JSON.stringify(C))}catch(e){}};
-const b=document.createElement('button');b.style.cssText='position:fixed;left:50%;top:26%;transform:translateX(-50%);z-index:43;display:none;padding:8px 16px;border-radius:22px;border:3px solid #bfe8ff;background:#1d2b4a;color:#e8f7ff;font:bold 14px sans-serif';document.body.appendChild(b);
+const b=document.createElement('button');b.className='pxbtn';b.style.cssText='position:fixed;left:50%;top:26%;transform:translateX(-50%);z-index:43;display:none;min-width:0';document.body.appendChild(b);
 window.addPower=()=>{C.n++;save()};
-const de=damageEnemy;damageEnemy=(en,...a)=>{const had=SK.enemies.includes(en);de(en,...a);if(had&&!SK.enemies.includes(en)&&++C.k>=10){C.k=0;addPower()}else save()};
+const de=damageEnemy;damageEnemy=(en,...a)=>{const had=SK.enemies.includes(en);de(en,...a);if(had&&!SK.enemies.includes(en)&&++C.k>=40){C.k=0;addPower()}else save()};
 const ready=()=>C.n>0&&scene==='rooms'&&!dialogue&&!anyModal()&&!window.chant&&buffCount()<MAX_BUFFS;
 const use=()=>{if(!ready())return;C.n--;save();b.style.display='none';openBuffChoice("SHAMAN'S POWER",()=>{if(SK.hp<SK.maxHp)SK.hp++;updateHud()})};
 b.onclick=()=>{b.blur();use()};addEventListener('keydown',e=>{if(e.code==='KeyP')use()});
-setInterval(()=>{const c=document.body.classList;b.textContent='🔮 POWER x'+C.n+' (P)';b.style.display=!c.contains('on-title')&&!c.contains('on-level2')&&ready()?'':'none'},200);
+setInterval(()=>{const c=document.body.classList;if(b.dataset.n!=C.n){b.dataset.n=C.n;b.innerHTML='<svg width="28" height="28" viewBox="0 0 10 10" shape-rendering="crispEdges" style="vertical-align:middle"><rect x="3" y="0" width="1" height="1" fill="#1d1030"/><rect x="4" y="0" width="1" height="1" fill="#1d1030"/><rect x="5" y="0" width="1" height="1" fill="#1d1030"/><rect x="6" y="0" width="1" height="1" fill="#1d1030"/><rect x="2" y="1" width="1" height="1" fill="#1d1030"/><rect x="3" y="1" width="1" height="1" fill="#b57bff"/><rect x="4" y="1" width="1" height="1" fill="#b57bff"/><rect x="5" y="1" width="1" height="1" fill="#b57bff"/><rect x="6" y="1" width="1" height="1" fill="#b57bff"/><rect x="7" y="1" width="1" height="1" fill="#1d1030"/><rect x="1" y="2" width="1" height="1" fill="#1d1030"/><rect x="2" y="2" width="1" height="1" fill="#b57bff"/><rect x="3" y="2" width="1" height="1" fill="#ffffff"/><rect x="4" y="2" width="1" height="1" fill="#ffffff"/><rect x="5" y="2" width="1" height="1" fill="#b57bff"/><rect x="6" y="2" width="1" height="1" fill="#b57bff"/><rect x="7" y="2" width="1" height="1" fill="#b57bff"/><rect x="8" y="2" width="1" height="1" fill="#1d1030"/><rect x="1" y="3" width="1" height="1" fill="#1d1030"/><rect x="2" y="3" width="1" height="1" fill="#b57bff"/><rect x="3" y="3" width="1" height="1" fill="#ffffff"/><rect x="4" y="3" width="1" height="1" fill="#b57bff"/><rect x="5" y="3" width="1" height="1" fill="#b57bff"/><rect x="6" y="3" width="1" height="1" fill="#b57bff"/><rect x="7" y="3" width="1" height="1" fill="#7a46c0"/><rect x="8" y="3" width="1" height="1" fill="#1d1030"/><rect x="1" y="4" width="1" height="1" fill="#1d1030"/><rect x="2" y="4" width="1" height="1" fill="#b57bff"/><rect x="3" y="4" width="1" height="1" fill="#b57bff"/><rect x="4" y="4" width="1" height="1" fill="#b57bff"/><rect x="5" y="4" width="1" height="1" fill="#b57bff"/><rect x="6" y="4" width="1" height="1" fill="#7a46c0"/><rect x="7" y="4" width="1" height="1" fill="#7a46c0"/><rect x="8" y="4" width="1" height="1" fill="#1d1030"/><rect x="2" y="5" width="1" height="1" fill="#1d1030"/><rect x="3" y="5" width="1" height="1" fill="#b57bff"/><rect x="4" y="5" width="1" height="1" fill="#7a46c0"/><rect x="5" y="5" width="1" height="1" fill="#7a46c0"/><rect x="6" y="5" width="1" height="1" fill="#7a46c0"/><rect x="7" y="5" width="1" height="1" fill="#1d1030"/><rect x="3" y="6" width="1" height="1" fill="#1d1030"/><rect x="4" y="6" width="1" height="1" fill="#1d1030"/><rect x="5" y="6" width="1" height="1" fill="#1d1030"/><rect x="6" y="6" width="1" height="1" fill="#1d1030"/><rect x="2" y="7" width="1" height="1" fill="#a86a12"/><rect x="3" y="7" width="1" height="1" fill="#ffd34d"/><rect x="4" y="7" width="1" height="1" fill="#ffd34d"/><rect x="5" y="7" width="1" height="1" fill="#ffd34d"/><rect x="6" y="7" width="1" height="1" fill="#ffd34d"/><rect x="7" y="7" width="1" height="1" fill="#a86a12"/><rect x="1" y="8" width="1" height="1" fill="#a86a12"/><rect x="2" y="8" width="1" height="1" fill="#ffd34d"/><rect x="3" y="8" width="1" height="1" fill="#ffd34d"/><rect x="4" y="8" width="1" height="1" fill="#ffd34d"/><rect x="5" y="8" width="1" height="1" fill="#ffd34d"/><rect x="6" y="8" width="1" height="1" fill="#ffd34d"/><rect x="7" y="8" width="1" height="1" fill="#ffd34d"/><rect x="8" y="8" width="1" height="1" fill="#a86a12"/><rect x="1" y="9" width="1" height="1" fill="#a86a12"/><rect x="2" y="9" width="1" height="1" fill="#a86a12"/><rect x="3" y="9" width="1" height="1" fill="#a86a12"/><rect x="4" y="9" width="1" height="1" fill="#a86a12"/><rect x="5" y="9" width="1" height="1" fill="#a86a12"/><rect x="6" y="9" width="1" height="1" fill="#a86a12"/><rect x="7" y="9" width="1" height="1" fill="#a86a12"/><rect x="8" y="9" width="1" height="1" fill="#a86a12"/></svg><span>POWER x'+C.n+'</span>'}b.style.display=!c.contains('on-title')&&!c.contains('on-level2')&&ready()?'':'none'},200);
 })();</script>
 <script>(()=>{
 // limited rice and holy water, free minimum every floor, shop between floors
@@ -7765,11 +7768,12 @@ const FREE_R=80,FREE_W=2;const IR='<img src="data:image/png;base64,iVBORw0KGgoAA
 const cls=c=>document.body.classList.contains(c);
 const hud=document.createElement('div');hud.style.cssText='position:fixed;left:8px;top:32%;z-index:40;font:bold 13px monospace;color:#fffbea;background:#000a;padding:4px 8px;border-radius:8px;pointer-events:none;display:none';
 const shop=document.createElement('div');shop.style.cssText='position:fixed;inset:0;z-index:60;background:#000c;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#ffe9a0;font:bold 16px monospace';
-const info=document.createElement('div');info.style.textAlign='center';shop.appendChild(info);
-const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='padding:10px 18px;min-width:230px;border-radius:10px;border:3px solid #ffe9a0;background:#3a2a14;color:#ffe9a0;font:inherit';b.onclick=()=>{b.blur();f()};shop.appendChild(b)};
-const show=()=>{info.innerHTML='SUPPLIES · FLOOR '+floor+'<br><br>Fee: '+SK.coins+'G<br>'+IR+' '+rice+' &nbsp; '+IW+' '+water};
+const info=document.createElement('div');info.style.textAlign='center';info.className='pxinfo';shop.appendChild(info);
+const coin=()=>goldIcon().replace('width="14" height="14"','width="22" height="22" style="vertical-align:middle"');
+const btn=(t,f)=>{const b=document.createElement('button');b.className='pxbtn';b.innerHTML=t;b.onclick=()=>{b.blur();f()};shop.appendChild(b)};
+const show=()=>{info.innerHTML='SUPPLIES · FLOOR '+floor+'<br><br>'+coin()+' '+SK.coins+'<br><br>'+IR+' '+rice+' &nbsp;&nbsp; '+IW+' '+water};
 const buy=(cost,f)=>{if(SK.coins<cost)return;SK.coins-=cost;f();saveGold();updateHud();show()};
-btn('Rice +30 · 12G',()=>buy(12,()=>rice+=30));btn('Holy water +1 · 16G',()=>buy(16,()=>water++));btn('GO',()=>{window.shopOpen=0;shop.style.display='none'});
+btn(IR+'<span>+30</span>'+coin()+'<span>12</span>',()=>buy(12,()=>rice+=30));btn(IW+'<span>+1</span>'+coin()+'<span>16</span>',()=>buy(16,()=>water++));btn('<span>GO</span><svg width="20" height="20" viewBox="0 0 8 8" shape-rendering="crispEdges" style="vertical-align:middle"><rect x="2" y="0" width="1" height="1" fill="#1d1030"/><rect x="2" y="1" width="1" height="1" fill="#1d1030"/><rect x="3" y="1" width="1" height="1" fill="#1d1030"/><rect x="2" y="2" width="1" height="1" fill="#1d1030"/><rect x="3" y="2" width="1" height="1" fill="#ffd34d"/><rect x="4" y="2" width="1" height="1" fill="#1d1030"/><rect x="2" y="3" width="1" height="1" fill="#1d1030"/><rect x="3" y="3" width="1" height="1" fill="#ffd34d"/><rect x="4" y="3" width="1" height="1" fill="#ffd34d"/><rect x="5" y="3" width="1" height="1" fill="#1d1030"/><rect x="2" y="4" width="1" height="1" fill="#1d1030"/><rect x="3" y="4" width="1" height="1" fill="#ffd34d"/><rect x="4" y="4" width="1" height="1" fill="#a86a12"/><rect x="5" y="4" width="1" height="1" fill="#1d1030"/><rect x="2" y="5" width="1" height="1" fill="#1d1030"/><rect x="3" y="5" width="1" height="1" fill="#a86a12"/><rect x="4" y="5" width="1" height="1" fill="#1d1030"/><rect x="2" y="6" width="1" height="1" fill="#1d1030"/><rect x="3" y="6" width="1" height="1" fill="#1d1030"/><rect x="2" y="7" width="1" height="1" fill="#1d1030"/></svg>',()=>{window.shopOpen=0;shop.style.display='none'});
 document.body.append(hud,shop);
 const fb=fireBlaster;fireBlaster=(...a)=>{if(rice<=0||window.shopOpen)return;const n=SK.bullets.length;fb(...a);if(SK.bullets.length>n)rice--};
 const nv=triggerNova;triggerNova=(...a)=>{if(water<=0||window.shopOpen)return;const c=SK.novaCd;nv(...a);if(SK.novaCd>c)water--};
@@ -7780,5 +7784,8 @@ setInterval(()=>{const play=scene==='rooms'&&!cls('on-title')&&!cls('on-level2')
  if(!play){window.shopOpen=0;shop.style.display='none'}
  hud.style.display=play?'':'none';if(hud.dataset.v!==rice+'|'+water){hud.dataset.v=rice+'|'+water;hud.innerHTML=IR+' '+rice+'<br>'+IW+' '+water}},250);
 })();</script>
+<style>.pxinfo{font:14px "Press Start 2P",monospace;line-height:1.6}.pxinfo img,.pxinfo svg{display:inline-block}.pxbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-width:260px;padding:10px 18px;border:0;border-radius:0;background:#3a2a14;color:#ffe9a0;font:12px "Press Start 2P",monospace;image-rendering:pixelated;cursor:pointer;box-shadow:0 -4px 0 #ffe9a0,0 4px 0 #ffe9a0,-4px 0 0 #ffe9a0,4px 0 0 #ffe9a0,inset 0 -4px 0 #1f1508;margin:4px}.pxbtn:active{transform-origin:center;filter:brightness(1.4)}.pxbtn img,.pxbtn svg{display:inline-block;flex:none}</style>
+<style>#banBtn{position:fixed;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border-radius:50%;border:2px solid #777;background:#222a;color:#888;opacity:.5;font:7px "Press Start 2P",monospace}
+#banBtn.on{opacity:1;border-color:#fff3b0;color:#fff3b0;background:#5a3a10cc;animation:banGlow 1s ease-in-out infinite alternate}@keyframes banGlow{from{box-shadow:0 0 6px #ffd84a}to{box-shadow:0 0 26px 8px #ffd84a}}</style>
 </body>
 </html>
