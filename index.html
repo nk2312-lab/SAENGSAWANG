@@ -1972,7 +1972,7 @@ function setupFloorEncounter() {
   const fin = isFinalBossFloor(caseNo, runTotal);
   SK.bossFloor = mid || fin;
   SK.crowd = Math.random() < 0.5 ? "few" : "many";
-  SK.twist = !SK.bossFloor && runTotal >= 5 && !isHauntedFloor() ? (caseNo === 4 || caseNo === 8 ? "blackout" : caseNo === 7 ? "hunter" : "") : "";
+  SK.twist = !SK.bossFloor && runTotal >= 5 && !isHauntedFloor() ? (caseNo === 4 || caseNo === 8 ? "blackout" : "") : "";
   SK.bossKind = fin ? "final" : (mid ? "mid" : "");
   SK.bossDefeated = false;
   SK.bossSpawned = false;
@@ -3224,7 +3224,7 @@ function searchSpot(ri, sp) {
   spawnFloat(player.x, player.y - 30, "Found it " + sp.place + "!", "#9fd4ad");
   roomDone();
 }
-const searchable = () => SK.activeRoom < 0 && !SK.ambush;
+const searchable = () => true;
 function roomDone() {
   if (!SK.notesLock) return;
   SK.notesLock = false;
@@ -3635,7 +3635,7 @@ const inWarpedDivider = (x, y) => ghostMode && ghostRound >= 3 && x >= ROOM_GEO.
 const inWalk = (x, y) => {
   // Lock doors only during an active wave inside a room (player is already safely >=24px past doorframe)
   for (let i = 0; i < 4; i++) {
-    if (SK.roomState[i] === "locked") {
+    if (false) {  // doors stay open: fighting is optional
       const d = ROOM_DOORS[i];
       if (d && x >= d.x - 14 && x <= d.x + 14 && y >= d.y1 && y <= d.y2) return false;
     }
@@ -3845,13 +3845,13 @@ function startRoomWave(ri) {
   if (SK.roomState[ri] !== "open" || SK.roomType[ri] === "search") return;
   SK.roomState[ri] = "locked";
   SK.activeRoom = ri;
-  SFX.doorSlam();
+  // no door slam
   SFX.spawnSting();
   spawnWave(ri, () => findSafeRoomSpawn(ri, 95));
 }
 function spawnWave(room, spot) {
   const d = diff();
-  const count = room >= 0 ? Math.max(1, (SK.crowd === "few" ? 2 : 3 + Math.floor(Math.random() * 2)) + d.add)
+  const count = room >= 0 ? Math.max(1, (SK.crowd === "few" ? 2 : 3 + Math.floor(Math.random() * 2)) + d.add + 2)
     : Math.max(2, Math.min(4, 2 + (caseNo >= 4 ? 1 : 0) + (caseNo >= 8 ? 1 : 0)) + d.add);
   const spitters = (d.spit && (caseNo >= 2 || Math.random() < 0.45)) ? Math.min(d.spit, count - 1) : 0;
   for (let k = 0; k < count; k++) {
@@ -4034,7 +4034,7 @@ function bulletHitsTallWall(x, y) {
   // bolts fly at chest height, the walk areas are measured at the feet: allow 22px above each area
   if (!ROOM_WALK.some(r => x >= r[0] - 2 && x <= r[2] + 2 && y >= r[1] - 22 && y <= r[3] + 2)) return true;
   for (let i = 0; i < 4; i++) {
-    if (SK.roomState[i] === "locked") {
+    if (false) {  // doors stay open: fighting is optional
       const d = ROOM_DOORS[i];
       if (d && x >= d.x - 10 && x <= d.x + 10 && y >= d.y1 && y <= d.y2) return true;
     }
@@ -4233,7 +4233,7 @@ function updateCombat(dt) {
         if (canStandRooms(SK.killer.x, ky)) SK.killer.y = ky;
         SK.killer.dir = Math.abs(kdx) > Math.abs(kdy) ? (kdx > 0 ? "r" : "l") : (kdy > 0 ? "d" : "u");
       }
-      if (kdDist < 20) damagePlayer(1);
+      if (kdDist < 20 && window.rivalSteal) rivalSteal();
     }
   }
 
@@ -4490,7 +4490,7 @@ function guideTargets() {
   const drops = kind => (SK.drops || []).filter(d => d.kind === kind);
   return [
     ["phantom", (SK.enemies || []).filter(e => e.kind === "boss"), fire + " to defeat " + (SK.bossKind === "final" ? "Pink Cat-Eared Phantom!" : "Phantom!")],
-    ["hunter", SK.killer ? [SK.killer] : [], "Shadow Hunter can't die! " + nova + " to stop it for 3 seconds or " + dash + " to escape!"],
+    ["hunter", SK.killer ? [SK.killer] : [], "A rival shaman wants your fee! Solve 2 cases in a row to beat him. " + nova + " to stop him for 3 seconds or " + dash + " to escape!"],
     ["darkghost", ghostMode && ghost && !ghostBanished ? [ghost] : [], "This ghost can't be shot. Keep away, " + dash + " to escape!"],
     ["shootable", (SK.enemies || []).filter(e => e.kind !== "boss"), (touch ? "Press Fire to shoot" : "Press SPACE to shoot")],
     ["clue", drops("clue"), "Walk to the letter to get a clue!"],
@@ -4848,7 +4848,7 @@ function chooseAnswer(i) {
     SFX.wrong(); SFX.hurt();
     runMistakes++;
     caseWrong = true;
-    SK.streak = 0; window.caseRun = 0;
+    SK.streak = 0; window.caseRun = 0; window.miss = (window.miss || 0) + 1; window.good = 0;
     rvMiss(1, cur.word);
     if (!missed1.includes(cur.word)) missed1.push(cur.word);
     opts[i].wrong = true;
@@ -4878,7 +4878,7 @@ function chooseAnswer(i) {
   let sealTier = 0, sealMult = 1, sealText = "SOLVED ✓";
   const repeat = floorPaid;   // floor was solved before a death: no second reward
   if (firstTry && !repeat) {
-    SK.streak = Math.min(4, SK.streak + 1); if ((window.caseRun = (window.caseRun || 0) + 1) % 3 === 0) window.addPower && addPower();
+    SK.streak = Math.min(4, SK.streak + 1); window.good = (window.good || 0) + 1; if (window.rival && window.good >= 2) window.rivalLeave(); if ((window.caseRun = (window.caseRun || 0) + 1) % 3 === 0) window.addPower && addPower();
     if (cluesUsed >= 4) { sealTier = 3; sealMult = 4; sealText = coinSvg("#ffcf3f", "#a86f12", "#fff3b0", "Gold") + " x4"; }
     else { sealTier = 2; sealMult = 2.5; sealText = coinSvg("#c9d3df", "#6b7788", "#ffffff", "Silver") + " x2.5"; }
     if (sealTier > (seals[cur.word] | 0)) seals[cur.word] = sealTier;
@@ -5474,7 +5474,7 @@ function drawBuildingStructure() {
 function drawDoorAndStatus(d) {
   const r = rooms[d.i];
   const st = SK.roomState[d.i];
-  const isLocked = st === "locked";
+  const isLocked = false;
   const midY = (d.y1 + d.y2) / 2;
 
   ctx.fillStyle = r.palette[1]; ctx.fillRect(d.x - 6, d.y1, 12, d.y2 - d.y1);
@@ -7512,7 +7512,7 @@ const gShow = k => {
       const close = (SK.enemies || []).filter(e => Math.hypot(e.x - player.x, e.y - player.y) < 170);
       const names = [...new Set(close.map(name))], many = names.length > 1 ? "the Phantom and ghosts" : name(foeNow).replace("ghost", "ghosts");
       const hunterNear = cur.id === "nova" && SK.killer && Math.hypot(SK.killer.x - player.x, SK.killer.y - player.y) < 140;
-      el("coachText").innerHTML = (touch ? cur.m : cur.pc).replace("{one}", name(foeNow)).replace("{many}", many) + (hunterNear ? " and stop Shadow Hunter" : "");
+      el("coachText").innerHTML = (touch ? cur.m : cur.pc).replace("{one}", name(foeNow)).replace("{many}", many) + (hunterNear ? " and stop the rival shaman" : "");
     }
     if (cur && cur.id === "notes" && !cur.when()) return hide(); // no clue on this floor any more
     el("nbBtn").classList.toggle("coach-glow", !!cur && cur.id === "notes");
@@ -7792,5 +7792,19 @@ setInterval(()=>{const play=scene==='rooms'&&!cls('on-title')&&!cls('on-level2')
 <style>.pxinfo{font:14px "Press Start 2P",monospace;line-height:1.6}.pxinfo img,.pxinfo svg{display:inline-block}.pxbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-width:260px;padding:10px 18px;border:0;border-radius:0;background:#3a2a14;color:#ffe9a0;font:12px "Press Start 2P",monospace;image-rendering:pixelated;cursor:pointer;box-shadow:0 -4px 0 #ffe9a0,0 4px 0 #ffe9a0,-4px 0 0 #ffe9a0,4px 0 0 #ffe9a0,inset 0 -4px 0 #1f1508;margin:4px}.pxbtn:active{transform-origin:center;filter:brightness(1.4)}.pxbtn img,.pxbtn svg{display:inline-block;flex:none}</style>
 <style>#banBtn{position:fixed;z-index:45;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border-radius:50%;border:2px solid #777;background:#222a;color:#888;opacity:.5;font:7px "Press Start 2P",monospace}
 #banBtn.on{opacity:1;border-color:#fff3b0;color:#fff3b0;background:#5a3a10cc;animation:banGlow 1s ease-in-out infinite alternate}@keyframes banGlow{from{box-shadow:0 0 6px #ffd84a}to{box-shadow:0 0 26px 8px #ffd84a}}</style>
+<script>(()=>{
+// rival shaman: comes after 2+ wrong answers and a slow case (2 minutes), steals the fee
+const NEED_MISS=2,SLOW=120,STEAL=20;let t=0,floor=0;
+window.rivalLeave=()=>{window.rival=0;window.miss=0;SK.killer=null;t=0;spawnFloat(player.x,player.y-50,'RIVAL GIVES UP!','#8ff')};
+window.rivalSteal=()=>{const n=Math.min(STEAL,SK.coins);SK.coins-=n;saveGold();updateHud();spawnFloat(player.x,player.y-36,n?'STOLEN -'+n+'G':'NO FEE? HMPH!','#ff6b6b');SK.killer=null;t=SLOW-45};
+setInterval(()=>{if(scene!=='rooms'){return}SK.killerFloor=0;
+ if(floorNo()!==floor){floor=floorNo();t=window.rival?SLOW-15:0;SK.killer=null}
+ if(dialogue||anyModal()||window.shopOpen||ghostMode||document.hidden)return;
+ t+=.5;if(!SK.killer&&t>=SLOW&&(window.rival||(window.miss||0)>=NEED_MISS)){if(!window.rival){window.rival=1;window.good=0}spawnShadowHunter();spawnFloat(player.x,player.y-50,'RIVAL SHAMAN! SOLVE 2 IN A ROW!','#ff6b6b')}},500);
+drawShadowHunter=()=>{const k=SK.killer,b=Math.sin(Date.now()/130)*2,R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};ctx.save();ctx.translate(k.x,k.y+b);if(k.stun>0)ctx.globalAlpha=.55;
+ R(-9,2,18,3,'#0006');R(-8,-6,5,9,'#1b1216');R(3,-6,5,9,'#1b1216');R(-11,-27,22,22,'#7a1620');R(-2,-27,4,22,'#d8a83a');R(-15,-26,5,15,'#5c0f18');R(10,-26,5,15,'#5c0f18');
+ R(-7,-39,14,13,'#c79a80');R(-5,-34,3,2,'#ff3030');R(2,-34,3,2,'#ff3030');R(-6,-29,12,5,'#ddd');R(-13,-43,26,4,'#15101a');R(-7,-51,14,9,'#15101a');R(-7,-45,14,2,'#d8a83a');
+ R(17,-34,3,40,'#3a2a1c');R(14,-41,9,8,'#e8e2d0');R(16,-38,2,2,'#900');R(20,-38,2,2,'#900');R(-19,-16,8,9,'#c9a267');R(-18,-19,6,3,'#ffd34d');ctx.restore()};
+})();</script>
 </body>
 </html>
