@@ -7814,9 +7814,9 @@ drawShadowHunter=()=>{const k=SK.killer,b=Math.sin(Date.now()/130)*2,R=(x,y,w,h,
 <style>.gz{animation:gzGlow .6s ease-in-out infinite alternate!important;opacity:1!important}@keyframes gzGlow{from{box-shadow:0 0 6px 2px #ffd84a}to{box-shadow:0 0 28px 12px #ffd84a}}</style>
 <script>(()=>{
 // step-by-step glowing guide for the new features: waits for NEXT, game paused
-const ov=document.createElement('div');ov.id='tutBox';ov.style.cssText='position:fixed;inset:0;z-index:9500;display:none';
-const card=document.createElement('div');card.style.cssText='position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:min(520px,84vw);padding:16px;background:#14101cf2;color:#fff3b0;border:4px solid #ffd84a;font:12px/1.9 "Press Start 2P",monospace;text-align:center';
-const ring=document.createElement('div');ring.className='gz';ring.style.cssText='position:absolute;box-sizing:border-box;border-radius:50%;border:4px solid #ffd84a;pointer-events:none';
+const ov=document.createElement('div');ov.id='tutBox';ov.style.cssText='position:fixed;inset:0;z-index:9500;display:none;background:#0006';
+const card=document.createElement('div');card.style.cssText='position:absolute;left:50%;top:80%;transform:translate(-50%,-50%);width:min(520px,60vw);padding:16px;color:#fff3b0;text-shadow:0 0 10px #ffb52e,0 0 3px #000,0 2px 2px #000;font:12px/1.9 "Press Start 2P",monospace;text-align:center';
+const ring=document.createElement('div');ring.className='gz';ring.style.cssText='position:absolute;box-sizing:border-box;border-radius:50%;pointer-events:none';
 const txt=document.createElement('div'),row=document.createElement('div');row.style.cssText='display:flex;justify-content:center;gap:14px;margin-top:8px';card.append(txt,row);ov.append(ring,card);document.body.appendChild(ov);
 const steps=[['shootBtn','RICE: throw it at ghosts. It is limited! Solving a case gives +160.'],
  ['novaBtn','HOLY WATER (Q): splashes all around you. Only a few uses per floor.'],
@@ -7827,7 +7827,7 @@ let at=0,done=0;
 const close=()=>{done=1;window.tut=0;ov.style.display='none'};
 const draw=()=>{const[id,t]=steps[at];txt.textContent=(at+1)+'/'+steps.length+'  '+t;const e=id&&document.getElementById(id),r=e&&e.getBoundingClientRect();
  if(r&&r.width){ring.style.display='';Object.assign(ring.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'})}else ring.style.display='none'};
-const btn=(t,f)=>{const b=document.createElement('button');b.className='pxbtn';b.textContent=t;b.style.minWidth='110px';b.onclick=()=>{b.blur();f()};row.appendChild(b)};
+const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='background:none;border:0;padding:8px;color:#fff3b0;font:inherit;text-decoration:underline;text-shadow:inherit;cursor:pointer';b.onclick=()=>{b.blur();f()};row.appendChild(b)};
 btn('SKIP',close);btn('NEXT',()=>{if(++at>=steps.length)close();else draw()});
 setInterval(()=>{const c=document.body.classList,play=scene==='rooms'&&!c.contains('on-title')&&!c.contains('on-level2');
  if(c.contains('on-title')){done=0;at=0}
