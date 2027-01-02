@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script>/* guide on first visit only; #reset or #tutorial shows it again */try{if(location.hash==="#reset"||location.hash==="#tutorial"){["ss_visited","ss_guide_count","ss_guide_n"].forEach(k=>localStorage.removeItem(k));["ss_coach_v1","ss_coach_v1_seen","ss_coach_l2_v1","ss_coach_l2_v1_seen"].forEach(k=>sessionStorage.removeItem(k))}window.noGuide=!!localStorage.getItem("ss_visited");localStorage.setItem("ss_visited","1")}catch(e){}</script>
+<head><script>/* guide on first visit only; #reset or #tutorial shows it again */try{if(location.hash==="#reset"||location.hash==="#tutorial"){["ss_joy_done","ss_visited","ss_guide_count","ss_guide_n"].forEach(k=>localStorage.removeItem(k));["ss_coach_v1","ss_coach_v1_seen","ss_coach_l2_v1","ss_coach_l2_v1_seen"].forEach(k=>sessionStorage.removeItem(k))}window.noGuide=!!localStorage.getItem("ss_visited");localStorage.setItem("ss_visited","1")}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2910,7 +2910,7 @@ function titleClick(x,y) { SFX.unlock();
     else titleMsg = {text: `Clear Level 1 first to unlock Level 2 (${learnedCount()}/${CASES.length} words).`, until: Date.now() + 2800};
   }
   else if (inRect(TITLE_BTN.reset, x, y)) {
-    if (Date.now() < resetArmed) { resetArmed = 0; learned = []; cleared1 = false; cleared2 = false; missed1 = []; missed2 = []; rv = {}; rvLast = {}; run1 = null; run2 = null; seals = {}; writeSave(); try { ["ss_visited","ss_guide_count","ss_guide_n"].forEach(k => localStorage.removeItem(k)); ["ss_coach_v1","ss_coach_v1_seen","ss_coach_l2_v1","ss_coach_l2_v1_seen"].forEach(k => sessionStorage.removeItem(k)); } catch (e) {} location.reload(); titleMsg = {text: "Progress reset.", until: Date.now() + 1800}; }
+    if (Date.now() < resetArmed) { resetArmed = 0; learned = []; cleared1 = false; cleared2 = false; missed1 = []; missed2 = []; rv = {}; rvLast = {}; run1 = null; run2 = null; seals = {}; writeSave(); try { ["ss_joy_done","ss_visited","ss_guide_count","ss_guide_n"].forEach(k => localStorage.removeItem(k)); ["ss_coach_v1","ss_coach_v1_seen","ss_coach_l2_v1","ss_coach_l2_v1_seen"].forEach(k => sessionStorage.removeItem(k)); } catch (e) {} location.reload(); titleMsg = {text: "Progress reset.", until: Date.now() + 1800}; }
     else { resetArmed = Date.now() + 3000; titleMsg = {text: "Tap RESET again to erase all progress.", until: Date.now() + 3000}; }
   }
 }
@@ -7407,20 +7407,20 @@ html body .coach-lit{opacity:1!important;animation:coachLit 1s ease-in-out infin
     { id: "shoot", slow: true, btn: "shootBtn", pc: "Hold " + K("Space") + " or click to throw rice at {one}", m: "Hold RICE to throw at {one}",
       when: () => false && near(280) > 0, did: () => SK.fireCd > 0 },
     { id: "move", btn: "joy", pc: "Move with " + K("W") + K("A") + K("S") + K("D") + " or the arrow keys", m: "Drag the joystick to move",
-      when: () => scene === "lobby", did: s => Math.hypot(player.x - s.x, player.y - s.y) > 60 },
+      when: () => scene === "lobby" && !localStorage.getItem("ss_joy_done"), did: s => Math.hypot(player.x - s.x, player.y - s.y) > 60 },
     { id: "notes", btn: "nbBtn", pc: "Clue found! Click NOTES to read it", m: "Clue found! Tap NOTES to read it",
       when: () => caseNo === 1 && found.filter(Boolean).length <= 2 && el("nbBtn").classList.contains("show") && !!SK.lastClue && performance.now() - SK.lastClue.read < 4000, did: () => !el("meetingModal").classList.contains("hidden") }
   ];
 const gSt = {};
 const gN = () => { try { return JSON.parse(localStorage.getItem("ss_guide_n")) || {}; } catch (e) { return gMem; } };
 let gMem = {};
-const gLeft = k => !!(gSt[k] && gSt[k].on) || (gN()[k] || 0) < 2;
+const gLeft = k => k === "c1_move" || !!(gSt[k] && gSt[k].on) || (gN()[k] || 0) < 2;
 const gOff = pre => { for (const k in gSt) if (k.startsWith(pre) && gSt[k].on) { gSt[k].on = false; gSt[k].at = Date.now(); } };
 const gShow = k => {
   const t = gSt[k] || (gSt[k] = { on: false, at: 0 });
   if (t.on) return true;
   if (Date.now() - t.at >= 1000) {
-    const n = gN(); if (window.noGuide || (n[k] || 0) >= 2) return false;
+    const n = gN(); if (k !== "c1_move" && (window.noGuide || (n[k] || 0) >= 2)) return false;
     n[k] = (n[k] || 0) + 1; gMem = n; try { localStorage.setItem("ss_guide_n", JSON.stringify(n)); } catch (e) {}
   }
   return (t.on = true);
@@ -7431,7 +7431,7 @@ const gShow = k => {
   const used = () => { if (cur && cur.id === "use") finish(); };
   addEventListener("keydown", e => { if (e.code === "KeyF") used(); }, true);
   addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("#actBtn")) used(); }, true);
-  el("coachSkip").onclick = () => { skipped = true; STEPS.forEach(s => done[s.id] = 1); save(); hide(); };
+  el("coachSkip").onclick = () => { skipped = true; localStorage.setItem("ss_joy_done", "1"); STEPS.forEach(s => done[s.id] = 1); save(); hide(); };
 
   // slow the world while a combat tip is up, so there is time to read and react
   const baseUpdate = update;
@@ -7498,6 +7498,7 @@ const gShow = k => {
     // after the player does the action, keep the tip for 3 more seconds
     if (cur && !endAt && cur.did(start)) {
       if (cur.id === "notes") return found.filter(Boolean).length < 2 ? (SK.lastClue.read = 0, hide()) : finish();
+      if (cur.id === "move") localStorage.setItem("ss_joy_done", "1");
       done[cur.id] = 1; save(); endAt = performance.now() + 3000;
     }
     if (endAt && performance.now() >= endAt) return hide();
@@ -7524,7 +7525,7 @@ const gShow = k => {
     if (cur && cur.id === "notes" && !cur.when()) return hide(); // no clue on this floor any more
     el("nbBtn").classList.toggle("coach-glow", !!cur && cur.id === "notes");
     if (!cur) return;
-    if (cur.id !== "notes" && !endAt && performance.now() - shownAt > 13000) return finish(); // NOTES glows until clicked
+    if (cur.id !== "notes" && cur.id !== "move" && !endAt && performance.now() - shownAt > 13000) return finish(); // NOTES glows until clicked
     gOff("c1_" + (cur.id === "notes" ? "" : "notes")); if (!gShow("c1_" + cur.id)) return hide();
     place();
   }
