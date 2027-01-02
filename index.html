@@ -7484,6 +7484,8 @@ const gShow = k => {
     }
     card.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px";
     card.style.top = Math.max(8, Math.min(innerHeight - h - 8, y)) + "px";
+    card.style.textAlign = "";
+    if (cur.id === "notes" && window.underNotes) window.underNotes(card);
   }
   function tick() {
     requestAnimationFrame(tick);
@@ -7497,7 +7499,7 @@ const gShow = k => {
       done[cur.id] = 1; save(); endAt = performance.now() + 3000;
     }
     if (endAt && performance.now() >= endAt) return hide();
-    if (dialogue || anyModal() || ghostCutscene) return hide();
+    if (dialogue || anyModal() || ghostCutscene || window.tut || window.shopOpen) return hide();
     const touch = document.documentElement.classList.contains("touch");
     // one message on screen at a time: stay hidden while the top message or a glowing guide is up
     if (!el("hunterWarn")?.hidden || (hintMsg && Date.now() < hintMsg.until) || (guideNow && Date.now() <= guideNow.until)) {
@@ -7635,6 +7637,12 @@ html body #solveTip{font-size:clamp(10px,2.2vmin,17px)}
 <div id="solveTip" hidden role="status"></div>
 <script>
 /* all 4 letters found: glow NOTES and say so, without opening it */
+window.underNotes = box => {
+  const n = document.getElementById("nbBtn").getBoundingClientRect(), h = document.getElementById("ammoHud");
+  const a = h && h.getBoundingClientRect();
+  const x = Math.max(n.left, a && a.width ? a.right + 10 : 0);
+  Object.assign(box.style, { left: x + "px", top: n.bottom + 12 + "px", transform: "none", textAlign: "left" });
+};
 (function () {
 const gSt = {};
 const gN = () => { try { return JSON.parse(localStorage.getItem("ss_guide_n")) || {}; } catch (e) { return gMem; } };
@@ -7665,10 +7673,7 @@ const gShow = k => {
     tip.hidden = !retry && !on;
     if (tip.hidden) return;
     tip.textContent = retry ? "Try again!" : (document.documentElement.classList.contains("touch") ? "Tap" : "Click") + " NOTES to solve the case!" + (found.every(Boolean) || floorPaid ? "" : " Or find 1 more clue for Gold x4.");
-    const r = btn.getBoundingClientRect();
-    tip.style.top = r.bottom + 12 + "px";
-    tip.style.left = "0px";   // measure at full width, or the old position squeezes the text
-    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.right - tip.offsetWidth)) + "px";
+    window.underNotes(tip);
   })();
 })();
 </script>
@@ -7774,7 +7779,7 @@ setInterval(()=>{const c=document.body.classList;if(b.dataset.n!=C.n){b.dataset.
 // limited rice and holy water, free minimum every floor, shop between floors
 const FREE_R=160,FREE_W=2;const IR='<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABnUlEQVR4nO2WP0vDQBiHn4gODoKgSCnSkq2TdOmXqEMGd3c36Rco+QLBRZzt3iGD3Z27FCe3UpFSioLg4NAhDnLp5XKXXIyNS3/T2/Tufs/7h0tgq63+WU7RDV+fr5H8+2X6DEDDbQGwf3Ba6EzrxbKxaqqTLUjuIjVjnbKA8kCsAWyy1qkUgE32qnSgWRA7pj+67ZpV6YWhUMNtpaqUdZaWrNuuRZcXHQC867uEoTCxVXhzBcBgOGY0WaT8dq1PsjD+DWAugMhAroRJsrHYlydjC0QsWiGUB6IaD4bjONa1wAjQ73m8vX9we/8YP1dhTJJN+z0PAD8IiwOo8oPQCkDsnc7mALjNuhEiNQNy9sdHhwBxbHqeFefJeA/IB5SJYV2JQgDwk0mZWJReqN/zUpdSAkDtfRVVMFagbPYmqVWoZAaEdFXY6AzYKBNgE1WwBqgi+0yAv8he7bnbrKduw+0MJABGk4XjByF+EFY2Aw5AtFpGzt5J3JdotYzOO2fo3ohFNJ3NE2/Ch/ETsk8MIEyBxAKbD1NbyYMnJ/wNPWolyZlIbjoAAAAASUVORK5CYII=" width="32" height="32" style="image-rendering:pixelated;vertical-align:middle">',IW='<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACE0lEQVR4nO2WT0sCQRjGny1PfYKlY9BFUZby5FliWUg8RoeIDh4ExUP1IaKDePQQ0UE6hRSKtzx5ihBEj90U74G3mA4y6zvjzOyqS0T0wML82Znn974zs7PAv/6KWCvF1hm3pWq88fbWmmxjUeNVIFgrxfgTqXFYiI0BNoWgAD8OwVopxj7v58+mAOtARA4QFsJz7EXaCcCqXspjeN3+sLgZLXcnM3iOzTzH1hoF9cuyTJ2qiV5670J969UV6uPDLgCg4MaF9nZ/qvSKBZnKhip1xilCUAYA1Dsj4Z2CG2cqECtMlFTHmYOltlIxawRM5moURICwAOBrNjGumWxaKmYxaPaQzGcAQCi7Z7cAgM7DpRaEQigBTFHqjGnZJBnC3wOqKJUT5DO+ma7MZcoGVwwAtnd2Lc+xGd84g+ey8JI8URDE1VMv0JhL2JEmCJVWXQ7VHhA+RPlK1T+/yVxN2L0q8YhNZXmughtHvlL1+4QM1O8fGQA0q5V5XTrLuqyook/mamhcpHF69+Yb8yABoHB+sjgFXJ5jM0rHQXxACYiKmjUu0uhOZkK/PC9fgqUvoW4QjUIrYiyP1ckIAADD4QiJxCJ9tC73A8B+QP9wKGZx6YKQlyFq0fQDiuu43Z9azWoFnnskgkVQl80Bw3UcdSZU5kYADgGE31A6Y0D/P2AEkEHCwtDjqzNeCUAHo1OQ6a/SNyTahs9AU8hgAAAAAElFTkSuQmCC" width="32" height="32" style="image-rendering:pixelated;vertical-align:middle">';let rice=FREE_R,water=FREE_W,floor=0,trickle=0;
 const cls=c=>document.body.classList.contains(c);
-const hud=document.createElement('div');hud.style.cssText='position:fixed;left:8px;top:32%;z-index:40;font:bold 13px monospace;color:#fffbea;background:#000a;padding:4px 8px;border-radius:8px;pointer-events:none;display:none';
+const hud=document.createElement('div');hud.id='ammoHud';hud.style.cssText='position:fixed;left:8px;top:32%;z-index:40;font:bold 13px monospace;color:#fffbea;background:#000a;padding:4px 8px;border-radius:8px;pointer-events:none;display:none';
 const shop=document.createElement('div');shop.style.cssText='position:fixed;inset:0;z-index:9000;background:#0d0a14;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:#ffe9a0;font:bold 16px monospace';
 shop.id='shopBox';
 const info=document.createElement('div');info.style.textAlign='center';info.className='pxinfo';shop.appendChild(info);
