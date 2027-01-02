@@ -7747,8 +7747,13 @@ const cast=()=>{if(!ready())return;used=floorNo();busy=1;b.style.display='none';
 b.onclick=()=>{b.blur();cast()};addEventListener('keydown',e=>{if(e.code==='KeyB')cast()});
 setInterval(()=>{const c=document.body.classList,play=scene==='rooms'&&!c.contains('on-title')&&!c.contains('on-level2')&&!dialogue&&!anyModal()&&!window.shopOpen;
  b.style.display=play?'flex':'none';if(!play)return;b.classList.toggle('on',!!ready());
- const n=document.getElementById('novaBtn'),r=n&&n.getBoundingClientRect();
- if(r&&r.width){b.style.width=b.style.height=r.width+'px';b.style.left=(r.left-r.width-14)+'px';b.style.top=r.top+'px'}else{b.style.width=b.style.height='66px';b.style.left=(innerWidth-90)+'px';b.style.top=(innerHeight-180)+'px'}},200);
+ const $i=id=>document.getElementById(id),rice=$i('shootBtn'),R=rice&&rice.getBoundingClientRect();
+ if(!R||!R.width){b.style.width=b.style.height='66px';b.style.left=(innerWidth-90)+'px';b.style.top=(innerHeight-180)+'px';return}
+ const cx=R.left+R.width/2,cy=R.top+R.height/2,nv=$i('novaBtn'),size=(nv&&nv.getBoundingClientRect().width)||R.width*.62,d=R.width/2+size/2+12;
+ const at=deg=>[cx+Math.cos(deg*Math.PI/180)*d,cy-Math.sin(deg*Math.PI/180)*d];
+ // dash, banish, holy water on an arc around rice
+ for(const[id,deg]of[['dashBtn',180],['novaBtn',90]]){const e=$i(id);if(!e)continue;const q=e.getBoundingClientRect();if(!q.width)continue;const[x,y]=at(deg),o=e.dataset.o?e.dataset.o.split(',').map(Number):[0,0],nx=o[0]+x-q.left-q.width/2,ny=o[1]+y-q.top-q.height/2;if(Math.abs(nx-o[0])>1||Math.abs(ny-o[1])>1){e.dataset.o=nx+','+ny;e.style.setProperty('translate',nx+'px '+ny+'px','important')}}
+ const[x,y]=at(135);b.style.width=b.style.height=size+'px';b.style.left=(x-size/2)+'px';b.style.top=(y-size/2)+'px'},200);
 })();</script>
 <script>(()=>{
 // shaman's own power: earned by 40 banished ghosts or 3 cases solved in a row
