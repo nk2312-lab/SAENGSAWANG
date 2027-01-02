@@ -7852,5 +7852,10 @@ setInterval(()=>{const c=document.body.classList,play=scene==='rooms'&&!c.contai
 <style>/* score is shown only in the final report */div:has(> span > #score){visibility:hidden!important}</style>
 <style>/* score is shown only on the end report */div:has(> span > #score){visibility:hidden!important}</style>
 <style>#tutBox div,#tutBox button{font-family:'Press Start 2P',Kanit,monospace!important;font-size:clamp(12px,2.6vmin,21px)!important;line-height:1.7!important;color:#fff4d6!important;text-shadow:0 2px 2px #000,0 0 14px #ffd873!important}</style>
+<style>/* all guides: same steady look, no blinking */
+html body :is(#coachCard,#cCard,#guideLabel){animation:none!important;color:#fff4d6!important;text-shadow:0 2px 2px #000,0 0 14px #ffd873!important}
+html body :is(#coachCard,#cCard) button{font-family:'Press Start 2P',Kanit,monospace!important;color:#fff4d6!important;text-transform:uppercase;text-decoration:underline!important;text-shadow:0 2px 2px #000,0 0 14px #ffd873!important}
+html body .coach-lit{animation:none!important;filter:brightness(1.4) drop-shadow(0 0 12px #ffd873)}
+</style>
 </body>
 </html>
